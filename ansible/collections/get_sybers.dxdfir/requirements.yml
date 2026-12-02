@@ -9,13 +9,16 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
-    # GoDFIR-toolz claude/dazzling-rubin-jla9v9 @ cf25565 (re-pin to its merge
-    # commit on main once merged): plaso and signatures read UAC collections —
+    # GoDFIR-toolz @ 7488f5c: #133 (the v0.3.0 content digests) on top of the
+    # #132 merge (c6b3f92) — on main once #133 merges (a merge commit keeps it
+    # reachable). #132: plaso and signatures read UAC collections —
     # godfir_plaso_uac_dir / _work_dir / _uac_parsers and godfir_signatures_uac_dir,
     # plaso v0.3.0 (gomount baked in, <item>/<item>.plaso, PLASO_VERSION 20261027)
-    # and signatures v0.3.0 (scan over a collection's [root]/). Both images need
-    # their Build & Push run before a lane pulls them; images.yml records no
-    # digest for them until then. godfir_run galaxy 0.2.9. Before that:
+    # and signatures v0.3.0 (scan over a collection's [root]/). godfir_run galaxy
+    # 0.2.9; images.yml records the releases + content digests:
+    #   plaso          v0.3.0  sha256:3196b67714fe2ec67360858876a7ab0febf2c87c23fc370dd35208f21e4dc9ff
+    #   signatures     v0.3.0  sha256:93e2138ed739fd9c6abe2c12d2fa4a05fe0980d11265b95d6652ea6d406119b4
+    # Before that:
     # GoDFIR-toolz main @ the #131 merge: the flat lane output, on top of the
     # evidence-identity capture. Lane records now land flat at
     # <subtool>/<asset-id>.jsonl — one file per (parser, evidence asset), the
@@ -39,7 +42,7 @@ collections:
     # every tool image by its :<release> tag, then
     # verify it against the content digest images.yml records. A commit SHA, not a
     # release tag — the collection is not tagged; move to the tag once it is cut.
-    version: cf255654b4fc176873483a2ac40f321a98587b21
+    version: 7488f5c7837323b4147794dadfcf5f08ce67f3dd
   - name: community.docker
     version: "3.13.10"
   # ansible.cfg enables its profile_tasks callback — a runtime dependency

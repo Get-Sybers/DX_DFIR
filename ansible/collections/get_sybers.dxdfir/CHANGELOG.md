@@ -13,8 +13,9 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   `godfir_plaso_work_dir` (`processed/_scratch/plaso[/<collection>]`), the
   disk-backed `/work` the plaso image stages a collection and spools a
   gzip'd one on. `requirements.yml` pins `get_sybers.godfir_run` to the
-  GoDFIR-toolz change that adds those inputs (plaso/signatures `v0.3.0`;
-  re-pin to its merge commit). The two playbooks' play names say so.
+  GoDFIR-toolz change that adds those inputs plus the recorded `v0.3.0`
+  content digests of the plaso and signatures images (GoDFIR-toolz #132,
+  #133). The two playbooks' play names say so.
 - **`dxdfir_export`'s gomount contract copy re-synced** with GoDFIR-toolz
   gomount v0.4.0: UAC collections, `stream --all`, `--hash` and the
   evidence-asset manifest keys. Descriptions only; the role's runs are
