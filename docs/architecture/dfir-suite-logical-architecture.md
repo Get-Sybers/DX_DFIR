@@ -34,7 +34,7 @@ The libraries they build on:
 - **gomount** — reads a disk image's volumes read-only, in userspace, without mounting. Image containers: E01/Ex01, raw, VMDK, VHDX, VHD, QCOW2, VDI, DMG, sparseimage. Filesystems: NTFS, ext2/3/4, XFS, vfat, APFS, HFS+. Verbs: `ls`, `cat`, `stat`, `tree`, `browse`, `identify`, `stream`, `materialise`, `timeline`, and an optional read-only NTFS `mount` over FUSE. It imports gopinfo. It is not a Go dependency of the engines: their Dockerfiles `go install` it and copy the binary to `/usr/local/bin/gomount`.
 - **gomemprocfs** — Go bindings to the MemProcFS `vmm` library through purego (no CGo). No get-sybers dependencies; among these repos only anamnesis uses it.
 
-Plaso, Zeek and the signatures lane (YARA, Suricata, Hayabusa) are not in these repositories; godfir-toolz builds their images and run roles alongside the Go engines.
+Plaso, Zeek and the signatures lane (YARA, Suricata, Hayabusa, Zircolite) are not in these repositories; godfir-toolz builds their images and run roles alongside the Go engines.
 
 ### 2 · Relationship engine
 

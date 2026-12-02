@@ -60,7 +60,7 @@ tool's contract; no host python).
             └── log2timeline/[<collection>/]<host>/   # <host>.plaso (also re-usable by Timesketch) + timeline.jsonl, side by side
             │
             └── detections/
-            │   └── [<collection>/]yara/ suricata/ hayabusa/  # <host>/: detection JSONL (YARA + the disk and UAC scan / Suricata EVE / Hayabusa Sigma)
+            │   └── [<collection>/]yara/ suricata/ hayabusa/ zircolite/  # <host>/: detection JSONL (YARA + the disk and UAC scan / Suricata EVE / Hayabusa Sigma / Zircolite Sigma)
             │   └── byakugan/                         # reserved for the engine's own detections
             │
             ├── _extracted/[<collection>/]<image>/    # the disk-image artefact export, a utility (staging: never a source, never shipped)

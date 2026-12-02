@@ -71,11 +71,12 @@ var Specs = []Spec{
 	{Name: "signatures", Title: "signatures", Kind: model.KindSpinner, OutLeaf: "detections",
 		// every raw subdir the lane reads (collection.LANES scopes the same set):
 		// suricata over pcaps, yara over memory and loose files (other_raw_data),
-		// hayabusa over event logs and disk images, and the scan (gomount | goyara)
-		// over every disk image, VM disk and UAC collection
-		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "other_raw_data", "UAC"},
+		// hayabusa over event logs and disk images, zircolite (Sigma) over event
+		// logs, Linux hosts, disk images and UAC collections, and the scan
+		// (gomount | goyara) over every disk image, VM disk and UAC collection
+		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "logs/linux", "other_raw_data", "UAC"},
 		Exts:         nil,
-		Summary:      "yara/suricata over files, memory and captures; hayabusa + the yara disk scan on every disk image; the yara scan over UAC collections"},
+		Summary:      "yara/suricata over files, memory and captures; hayabusa, zircolite and the yara disk scan on every disk image; zircolite over Windows and Linux hosts and UAC collections; the yara scan over UAC collections"},
 }
 
 // Groups are the names that expand to several lanes: `all` is every lane in
@@ -175,7 +176,7 @@ func LaneWords() []string {
 // <leaf>/<collection> for a collection-scoped run — the same rule group_vars
 // applies to every lane's output root (<leaf>{{ dxdfir_scope }}). The
 // detection lane follows it too: its sub-tool trees sit under the collection
-// (detections/<collection>/{yara,suricata,hayabusa}/<item>/).
+// (detections/<collection>/{yara,suricata,hayabusa,zircolite}/<item>/).
 func (s Spec) outDir(repoRoot, collection string) string {
 	if collection != "" {
 		return filepath.Join(repoRoot, "data_store", "processed", s.OutLeaf, collection)
@@ -243,10 +244,11 @@ func (s Spec) countDone(outDir string) int {
 		return countFilesNamed(outDir, "log2timeline.jsonl")
 	case "signatures":
 		// spinner: count the sub-tools whose output has landed — each writes a
-		// file of its own name (suricata's and hayabusa's index, yara's and the
-		// scan's records), found at any depth under the lane's output root
+		// file of its own name (suricata's and hayabusa's index, yara's, the
+		// scan's and zircolite's records), found at any depth under the lane's
+		// output root
 		done := 0
-		for _, name := range []string{"suricata.jsonl", "hayabusa.jsonl", "yara.jsonl", "scan.jsonl"} {
+		for _, name := range []string{"suricata.jsonl", "hayabusa.jsonl", "yara.jsonl", "scan.jsonl", "zircolite.jsonl"} {
 			if countFilesNamed(outDir, name) > 0 {
 				done++
 			}

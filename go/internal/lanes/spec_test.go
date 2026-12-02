@@ -116,6 +116,9 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	// the scan over a UAC collection, and yara over loose files
 	touch(t, p("detections", "case-a", "yara", "uac-web01-linux-20260101000000.tar.gz", "scan.jsonl"), 3)
 	touch(t, p("detections", "case-a", "yara", "notes", "yara.jsonl"), 3)
+	// zircolite's records over a Linux host and a UAC collection: one sub-tool
+	touch(t, p("detections", "case-a", "zircolite", "lin01", "zircolite.jsonl"), 3)
+	touch(t, p("detections", "case-a", "zircolite", "uac-web01-linux-20260101000000.tar.gz", "zircolite.jsonl"), 3)
 	// another case's detections are not this run's
 	touch(t, p("detections", "case-b", "suricata", "cap9", "suricata.jsonl"), 3)
 
@@ -124,7 +127,7 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("windowlicker", "case-a", "_extracted", "x", "goevtx.jsonl"), 3)
 
 	want := map[string]int{
-		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "signatures": 4,
+		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "signatures": 5,
 	}
 	for name, n := range want {
 		s, _ := SpecByName(name)

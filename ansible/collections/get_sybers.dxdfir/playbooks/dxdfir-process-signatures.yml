@@ -2,7 +2,7 @@
 # The playbook holds the decisions; the imported get_sybers.godfir_run lane
 # reads its godfir_* inputs straight from group_vars (evidence geography) —
 # no wrapper role, no second variable namespace.
-- name: "DFIR | run the detection lanes (YARA + Suricata + Hayabusa + the disk and UAC scan)"
+- name: "DFIR | run the detection lanes (YARA + Suricata + Hayabusa + Zircolite + the disk and UAC scan)"
   hosts: "{{ dxdfir_hosts | default('localhost') }}"
   connection: "{{ dxdfir_connection | default('local') }}"
   gather_facts: true

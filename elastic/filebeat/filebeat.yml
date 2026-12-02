@@ -28,8 +28,8 @@ filebeat.inputs:
       # segment after the type, the engine or tool the second). On the
       # detections lane only suricata.jsonl and hayabusa.jsonl are indexes
       # (their records are eve.json and timeline.jsonl beside them):
-      # yara.jsonl and the disk/UAC scan's yara/<item>/scan.jsonl ARE the
-      # hit records, and ship
+      # yara.jsonl, the disk/UAC scan's yara/<item>/scan.jsonl and
+      # zircolite.jsonl ARE the hit records, and ship
       - '^/ingest/zeek/.*/zeek\.jsonl$'
       - '^/ingest/log2timeline/.*/(log2timeline|psort)\.jsonl$'
       - '^/ingest/detections/[^/]+/(suricata|hayabusa)/[^/]+/(suricata|hayabusa)\.jsonl$'

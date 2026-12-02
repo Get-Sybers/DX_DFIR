@@ -58,7 +58,8 @@ elastic/
    `index.default_pipeline` → **`logs-dxdfir-router`** and the stack-wide
    backstops) plus its own `@<lane>` model — and `@winlog`, the shared Windows
    Event Log model, wherever a lane projects onto `winlog.*` (`log2timeline`
-   and `windowlicker` normalise EVTX onto it, `detections` via Hayabusa).
+   and `windowlicker` normalise EVTX onto it, `detections` via Hayabusa and
+   Zircolite).
    There is no `winlog` stream of its own — it is a shared model, not a lane. A lane's fields are composed **only into its
    own stream**, so a bare per-protocol name (Zeek's `user`, `tls`, `severity`)
    never merges into another lane's mapping and collides with that lane's ECS

@@ -1,5 +1,5 @@
 {
-  "description": "The signatures lane (detections/<case>/<engine>/<item>/...): event.module is the engine (yara, suricata, hayabusa, or byakugan's reserved tree), event.dataset <engine>.alert — for Suricata <engine>.<event_type>, so suricata.alert is the alerts and suricata.flow, suricata.dns, ... the rest of its EVE output (event.kind event; stats metric); evidence time from the engine's own timestamp field (suricata: timestamp, hayabusa: Timestamp — YARA has none and keeps the ingest time); host.name from Hayabusa's Computer, for YARA the scanned item; an ECS projection of each engine's core fields (source/destination, rule.*, event.severity, message) next to the native ones. YARA's strings (every match offset) are capped at 200 per hit with the full count in yara.match_count — a single hit can carry hundreds of thousands, past the index's array-object limit.",
+  "description": "The signatures lane (detections/<case>/<engine>/<item>/...): event.module is the engine (yara, suricata, hayabusa, zircolite, or byakugan's reserved tree), event.dataset <engine>.alert — for Suricata <engine>.<event_type>, so suricata.alert is the alerts and suricata.flow, suricata.dns, ... the rest of its EVE output (event.kind event; stats metric); evidence time from the engine's own timestamp field (suricata: timestamp, hayabusa and zircolite: Timestamp — YARA has none and keeps the ingest time); host.name from Hayabusa's and Zircolite's Computer, for YARA (and Zircolite's auditd rows) the scanned item; Zircolite's own columns under zircolite.*; an ECS projection of each engine's core fields (source/destination, rule.*, event.severity, message) next to the native ones. YARA's strings (every match offset) are capped at 200 per hit with the full count in yara.match_count — a single hit can carry hundreds of thousands, past the index's array-object limit.",
   "_meta": {
     "managed_by": "dxdfir_stack",
     "source": "elastic/pipelines/logs-dxdfir-detections.json"
@@ -189,15 +189,16 @@
       "set": {
         "field": "host.name",
         "copy_from": "Computer",
-        "if": "ctx.Computer instanceof String",
-        "override": true
+        "if": "ctx.Computer instanceof String && !(ctx._tmp_engine == 'zircolite' && ctx.Computer == 'offline')",
+        "override": true,
+        "description": "Hayabusa's and Zircolite's Computer; Zircolite writes the placeholder `offline` on an auditd row (auditd records name no host), which is no host"
       }
     },
     {
       "set": {
         "field": "winlog.computer",
         "copy_from": "Computer",
-        "if": "ctx.Computer instanceof String",
+        "if": "ctx.Computer instanceof String && !(ctx._tmp_engine == 'zircolite' && ctx.Computer == 'offline')",
         "override": false
       }
     },
@@ -266,6 +267,32 @@
       }
     },
     {
+      "set": {
+        "description": "Zircolite's Tactics (tactic names) → threat.tactic.name, as Hayabusa's MitreTactics",
+        "field": "threat.tactic.name",
+        "copy_from": "Tactics",
+        "if": "ctx.Tactics instanceof List && !ctx.Tactics.isEmpty()",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "description": "Zircolite's Techniques (T-ids) → threat.technique.id, as Hayabusa's MitreTags",
+        "field": "threat.technique.id",
+        "copy_from": "Techniques",
+        "if": "ctx.Techniques instanceof List && !ctx.Techniques.isEmpty()",
+        "override": false
+      }
+    },
+    {
+      "script": {
+        "description": "Zircolite's own columns move under zircolite.*: LogType and SourceFile, and Details/ExtraFields, which are `key: value ¦ …` STRINGS where Hayabusa's Details is an object (mapped flattened). Its Tactics/Techniques are in threat.* now, and an auditd row's EventID is the record type (EXECVE), not a number: event.code already carries it, so the bare column goes rather than fight Hayabusa's numeric EventID.",
+        "lang": "painless",
+        "if": "ctx._tmp_engine == 'zircolite'",
+        "source": "Map names = ['LogType': 'log_type', 'SourceFile': 'source_file', 'Details': 'details', 'ExtraFields': 'extra_fields']; Map z = new HashMap(); for (def e : names.entrySet()) { def v = ctx.remove(e.getKey()); if (v != null) { z[e.getValue()] = v; } } if (!z.isEmpty()) { ctx.zircolite = z; } ctx.remove('Tactics'); ctx.remove('Techniques'); if (ctx.EventID != null && !(ctx.EventID instanceof Number)) { ctx.remove('EventID'); } for (String k : ['Channel', 'RecordID']) { if (ctx.containsKey(k) && ctx[k] == null) { ctx.remove(k); } }"
+      }
+    },
+    {
       "rename": {
         "description": "YARA's `rule` is a STRING (the rule name) that collides with the ECS rule object; move it aside",
         "field": "rule",
@@ -291,10 +318,10 @@
     },
     {
       "set": {
-        "description": "YARA rows name no host: the scanned item (the image or memory dump) stands in",
+        "description": "YARA rows name no host, nor do Zircolite's auditd rows: the scanned item (the image, memory dump, host folder or UAC collection) stands in",
         "field": "host.name",
         "copy_from": "labels.item",
-        "if": "ctx._tmp_engine == 'yara' && ctx.host?.name == null && ctx.labels?.item instanceof String",
+        "if": "(ctx._tmp_engine == 'yara' || ctx._tmp_engine == 'zircolite') && ctx.host?.name == null && ctx.labels?.item instanceof String",
         "override": false
       }
     },
