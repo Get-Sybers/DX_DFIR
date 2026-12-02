@@ -26,8 +26,8 @@ staged as `logs/<os>/<host>/`), and the tool's own items under that.
 | **gowindowlicker** (`windowlicker`, `lick`, `evtx`) | Windows hosts: loose event logs (`raw/logs/winevt/<host>/`) and disk images + VM exports (`raw/disk_images`, `raw/VM_files`), exported once by the shared [`dxdfir_export`](../../ansible/collections/get_sybers.dxdfir/roles/dxdfir_export/README.md) step | The [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) Windows parsers, each a sub-tool of one static-Go image (goevtx, gore, gosbe, gomft, goprefetch, goese, goamcache, goappcompat, gorb, gole, gojle, gowxt): one run per (parser, host) | `get-sybers/gowindowlicker` (+ `get-sybers/plaso` for the export) | `windowlicker/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` |
 | **godaemonhunter** (`daemonhunter`, `hunt`) | Linux and macOS hosts: loose logs / root trees (`raw/logs/linux/<host>/`), every disk image, run ON the image, and every **UAC collection** (`raw/UAC/`: the `uac-<host>-<os>-<ts>.tar.gz\|.tar\|.zip` the Unix-like Artifacts Collector writes), hunted ON like an image | The GoDFIR-toolz daemon matrix: Layer 1 (gohost, gousers, gonetwork; gomachost, gomacusers for a Mac) into a per-host knowledge store, then the daemon parsers (gojournal, goauditd, gowtmp, gosyslog, gounit, gocron, goshell, gotrash, goctl, golaunchd) enriched by it, one run per (parser, host); a Mac's System volume pulled in a second pass | `get-sybers/godaemonhunter` | `daemonhunter/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` + `knowledge/<host>/` |
 | **anamnesis** (`memory`) | Memory images (`raw/memory`) | [anamnesis](https://github.com/Get-Sybers/Anamnesis) (MemProcFS) | `get-sybers/anamnesis` | `anamnesis/[<collection>/]<image>/plugins/*.jsonl` + `car.db` |
-| **plaso** (`log2timeline`, `psort`) | Disk images + VM exports | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
-| **signatures** | loose files · memory · PCAPs · event-log hosts · disk images (+ their export) | YARA · Suricata replay · Hayabusa Sigma · gomount→goyara disk scan (four sub-tools of one image) | `get-sybers/signatures` | `detections/{yara,suricata,hayabusa}/[<collection>/]<host>/` |
+| **plaso** (`log2timeline`, `psort`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`), read by the image's baked gomount | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
+| **signatures** | loose files · memory · PCAPs · event-log hosts · disk images (+ their export) · UAC collections (the scan) | YARA · Suricata replay · Hayabusa Sigma · gomount→goyara disk scan (four sub-tools of one image) | `get-sybers/signatures` | `detections/[<collection>/]{yara,suricata,hayabusa}/<host>/` |
 
 `godfir-toolz` is a group alias: it runs `gowindowlicker` + `godaemonhunter`.
 Disk images are exported once into the shared stage
@@ -48,12 +48,32 @@ under `[root]/` with their paths intact, plus the collector's own output
 the archive, a `uac-<…>.log` acquisition log. Both land in the `UAC` lane
 (`raw/UAC/`, or `collections/<name>/UAC/`): `dx sort` claims them by
 **content** — the archive by UAC's own layout inside the zip/gzip/tar, the log
-by its banner — never by name. The lane feeds godaemonhunter alone: gomount
-reads the archive as an image whose root volume is the `[root]/` tree, so the
-layered run goes over a collection exactly as over a disk image (the same
-`linux-core` surface, the records under `daemonhunter/[<collection>/]<subtool>/<archive>/`,
-every record's `Origin` naming the archive and `[root]`). A collection made
-on a live host carries more than a disk does (`live_response/`: ps,
+by its banner — never by name. Three lanes read the archive itself, each
+through the gomount baked into its image, which reads it as an image whose
+root volume is the `[root]/` tree. Each confirms a collection by content
+(`gomount identify`) and skips a zip or tar of anything else:
+
+- **godaemonhunter** hunts on it exactly as on a disk image: the same
+  `linux-core` surface, the records under
+  `daemonhunter/[<collection>/]<subtool>/<archive>/`, every record's `Origin`
+  naming the archive and `[root]`.
+- **plaso** timelines it. The image stages the host's files and UAC's
+  `bodyfile/bodyfile.txt` under its disk-backed `/work`
+  (`processed/_scratch/plaso/`), runs `log2timeline` over that host root and
+  removes the stage. The output is `log2timeline/[<collection>/]<archive>/<archive>.plaso`
+  plus `timeline.jsonl`. The parser expression is the image's
+  `linux,macos,bodyfile,!filestat`. The bodyfile carries the host's real
+  file-system MAC times, and `filestat` would only report the staged copies'.
+  Because the stage root is the host root, plaso's preprocessing finds the
+  OS, hostname and timezone, and the Elastic pipeline maps each event's path
+  back to the host path. `godfir_plaso_uac_parsers` overrides the expression.
+- **signatures**' scan streams its `[root]/` files through goyara like an
+  image's volume: hits in `detections/[<collection>/]yara/<archive>/scan.jsonl`.
+
+A collection that already has output is not identified again on a rerun,
+except under `--force`. A gzip'd collection is decompressed into a spool on
+the run's disk-backed `/work`, never the 1 GiB tmpfs. A collection made on a
+live host carries more than a disk does (`live_response/`: ps,
 netstat/ss, systemctl, lsmod, who); that snapshot is not read yet
 ([godaemonhunter#8](https://github.com/Get-Sybers/godaemonhunter/issues/8)).
 Prefer UAC's `tar` output: its `zip` dereferences symlinks at collection time,

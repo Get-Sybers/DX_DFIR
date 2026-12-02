@@ -7,6 +7,20 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Added
 
+- **The plaso and signatures lanes read UAC collections.** `group_vars` wires
+  `godfir_plaso_uac_dir` and `godfir_signatures_uac_dir` to the `UAC` lane
+  (`dxdfir_uac_dir`, scoped per collection by the front-end), plus
+  `godfir_plaso_work_dir` (`processed/_scratch/plaso[/<collection>]`), the
+  disk-backed `/work` the plaso image stages a collection and spools a
+  gzip'd one on. `requirements.yml` pins `get_sybers.godfir_run` to the
+  GoDFIR-toolz change that adds those inputs plus the recorded `v0.3.0`
+  content digests of the plaso and signatures images (GoDFIR-toolz #132,
+  #133). The two playbooks' play names say so.
+- **`dxdfir_export`'s gomount contract copy re-synced** with GoDFIR-toolz
+  gomount v0.4.0: UAC collections, `stream --all`, `--hash` and the
+  evidence-asset manifest keys. Descriptions only; the role's runs are
+  unchanged.
+
 - **`dxdfir_evidence` discovers UAC collection archives.** Two new inputs,
   `dxdfir_evidence_archive_trees` (the trees to recurse — the inventory wires
   the `UAC` lane, `dxdfir_uac_dir`, taxonomy-driven like the other lanes) and

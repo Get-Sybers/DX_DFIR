@@ -7,6 +7,44 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+### Added
+- **log2timeline and signatures over UAC collections.** The plaso and
+  signatures lanes now read the `UAC` lane as well as godaemonhunter. Each
+  image reads the archive itself through its baked gomount, which needs
+  GoDFIR-toolz plaso and signatures `v0.3.0` and `get_sybers.godfir_run`
+  0.2.9. plaso timelines a collection's host files plus UAC's `bodyfile`
+  with `linux,macos,bodyfile,!filestat`: the bodyfile carries the host's real
+  file-system times, and `filestat` would only report the staging copies'.
+  The signatures scan streams a collection's files through goyara. `group_vars`
+  wires `godfir_plaso_uac_dir`, `godfir_signatures_uac_dir` and a disk-backed
+  `godfir_plaso_work_dir` (`processed/_scratch/plaso/`). `dx process UAC`
+  and collection-scoped runs pick up both lanes. The log2timeline ingest
+  pipeline maps a UAC event's path back to the host path, and a bodyfile
+  row's `file.path` to the file it describes. See
+  [processing lanes](docs/architecture/processing-lanes.md).
+
+### Fixed
+- **`dx process` counted no detections for a collection-scoped signatures
+  run.** The progress watcher looked under `detections/<sub-tool>/<collection>/`,
+  but the lane writes `detections/<collection>/<sub-tool>/` (group_vars'
+  `godfir_signatures_out_dir`, and the layout Filebeat routes). It now scopes
+  like every other lane (`detections/<collection>/`) and counts each
+  sub-tool's own output file there. The docs' layout lines say the same.
+- **`dx process logs` and `dx process other_raw_data` skipped the detection
+  lane.** Its spec listed only pcaps, disk images, VM files, memory and UAC,
+  though the lane also runs Hayabusa over `logs/winevt` and yara over
+  `other_raw_data`. The spec now reads every subdir the collection map scopes
+  for it, and a test holds every lane's spec and collection scoping to the
+  same set.
+
+### Changed
+- **Plaso timelines land beside their storage file.** With the new
+  `godfir_run` pin, an image's storage file is
+  `log2timeline/[<case>/]<image>/<image>.plaso`, and `timeline.jsonl` sits
+  beside it. The old image wrote `<image>/<stem>.plaso` and rendered the
+  timeline into a second `<image>_<stem>/` folder. Re-run with `--force` to
+  move an existing image's output.
+
 ## [0.7.0] - 2026-10-20
 
 The arc since 0.6.0: the host Python package is gone and the CLI is the Go `dx`

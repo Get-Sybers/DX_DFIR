@@ -62,12 +62,20 @@ var Specs = []Spec{
 		Exts:    dotset(".dmp", ".mem", ".lime", ".vmem", ".raw", ".dump", ".bin"),
 		Summary: "memory images -> plugin JSONL"},
 	{Name: "plaso", Title: "plaso", Kind: model.KindHeartbeat, OutLeaf: "log2timeline",
-		Aliases:      []string{"log2timeline", "psort"},
-		InputSubdirs: []string{"disk_images", "VM_files"}, Exts: imageExts(),
-		Summary: "disk images/VMs -> super timeline"},
+		Aliases: []string{"log2timeline", "psort"},
+		// the image reads each UAC collection (one item per archive), so the
+		// archives count beside the images
+		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
+		Exts:         append(imageExts(), archiveExts()...),
+		Summary:      "disk images/VMs and UAC collections -> super timeline"},
 	{Name: "signatures", Title: "signatures", Kind: model.KindSpinner, OutLeaf: "detections",
-		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory"}, Exts: nil,
-		Summary: "yara/suricata over files, memory and captures; hayabusa + the disk scan on every disk image"},
+		// every raw subdir the lane reads (collection.LANES scopes the same set):
+		// suricata over pcaps, yara over memory and loose files (other_raw_data),
+		// hayabusa over event logs and disk images, and the scan (gomount | goyara)
+		// over every disk image, VM disk and UAC collection
+		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "other_raw_data", "UAC"},
+		Exts:         nil,
+		Summary:      "yara/suricata over files, memory and captures; hayabusa + the yara disk scan on every disk image; the yara scan over UAC collections"},
 }
 
 // Groups are the names that expand to several lanes: `all` is every lane in
@@ -89,6 +97,14 @@ func init() {
 func imageExts() []string {
 	return dotset(".e01", ".ex01", ".raw", ".dd", ".img", ".vmdk", ".vhd",
 		".vhdx", ".qcow2", ".qcow", ".vdi", ".dmg", ".sparseimage", ".aff4", ".001", ".bin")
+}
+
+// archiveExts lists the containers a UAC collection comes in — the
+// dxdfir_evidence_archive_regex the roles discover them with (.tar.gz counts
+// by its last extension). The acquisition-log sidecar (uac-<…>.log) never
+// matches, so each collection counts once.
+func archiveExts() []string {
+	return dotset(".gz", ".tgz", ".tar", ".zip")
 }
 
 // imagePart matches the parts of ANOTHER image item — a VMDK's flat or split
@@ -156,14 +172,12 @@ func LaneWords() []string {
 }
 
 // outDir resolves the processed output directory for this lane: the leaf, or
-// <leaf>/<collection> for a collection-scoped run — the same rule the roles'
-// dxdfir_<lane>_collection default applies.
-//
-// The detection lane is the exception: its leaf holds one tree per sub-tool
-// and the collection sits under EACH of them (detections/<sub-tool>/<collection>/),
-// so its outDir is always the leaf and countDone scopes per sub-tool.
+// <leaf>/<collection> for a collection-scoped run — the same rule group_vars
+// applies to every lane's output root (<leaf>{{ dxdfir_scope }}). The
+// detection lane follows it too: its sub-tool trees sit under the collection
+// (detections/<collection>/{yara,suricata,hayabusa}/<item>/).
 func (s Spec) outDir(repoRoot, collection string) string {
-	if collection != "" && s.Name != "signatures" {
+	if collection != "" {
 		return filepath.Join(repoRoot, "data_store", "processed", s.OutLeaf, collection)
 	}
 	return filepath.Join(repoRoot, "data_store", "processed", s.OutLeaf)
@@ -207,7 +221,7 @@ func (s Spec) matchExt(path string) bool {
 // done markers each tool writes, at any depth (a collection-scoped run's
 // items sit under <leaf>/<collection>/, the host lanes' under
 // <subtool>/<host>/<item>/), never inside a `_`-prefixed staging directory.
-func (s Spec) countDone(outDir, collection string) int {
+func (s Spec) countDone(outDir string) int {
 	switch s.Name {
 	case "zeek":
 		// one output folder per capture; zeek.jsonl is the index that marks it done
@@ -228,13 +242,12 @@ func (s Spec) countDone(outDir, collection string) int {
 		// completion marker per image: log2timeline.jsonl (the index, written last)
 		return countFilesNamed(outDir, "log2timeline.jsonl")
 	case "signatures":
-		// spinner: count the terminal detection outputs that have landed
+		// spinner: count the sub-tools whose output has landed — each writes a
+		// file of its own name (suricata's and hayabusa's index, yara's and the
+		// scan's records), found at any depth under the lane's output root
 		done := 0
-		for _, sub := range [][2]string{
-			{"suricata", "suricata.jsonl"}, {"hayabusa", "hayabusa.jsonl"},
-			{"yara", "yara.jsonl"}, {"yara", "scan.jsonl"},
-		} {
-			if countFilesNamed(filepath.Join(outDir, sub[0], collection), sub[1]) > 0 {
+		for _, name := range []string{"suricata.jsonl", "hayabusa.jsonl", "yara.jsonl", "scan.jsonl"} {
+			if countFilesNamed(outDir, name) > 0 {
 				done++
 			}
 		}

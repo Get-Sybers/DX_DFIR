@@ -146,14 +146,15 @@ func (j *Job) runLane(ctx context.Context, updates chan<- model.Update, lane *mo
 	var tail []string
 	var curItem string // the file/host ansible last reported working on, if any
 	refresh := func() {
-		lane.Done = lr.Spec.countDone(outDir, lr.Collection)
+		lane.Done = lr.Spec.countDone(outDir)
 		if lane.Total > 0 && lane.Done > lane.Total {
 			lane.Total = lane.Done // outputs can exceed a stale denominator
 		}
 		switch lr.Spec.Kind {
 		case model.KindHeartbeat:
 			lane.Cur = largestFileMatching(outDir, func(n string) bool { return strings.HasSuffix(n, ".plaso") })
-			lane.Detail = fmt.Sprintf("%d/%d images · %s", lane.Done, lane.Total, humanElapsed(lane.Started))
+			// items: the disk images and the UAC collections alike
+			lane.Detail = fmt.Sprintf("%d/%d items · %s", lane.Done, lane.Total, humanElapsed(lane.Started))
 		case model.KindSpinner:
 			lane.Detail = "scanning · " + humanElapsed(lane.Started)
 		default:

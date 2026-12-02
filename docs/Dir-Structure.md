@@ -33,7 +33,7 @@ tool's contract; no host python).
         │   └── logs/winevt/<host>/                   # Windows event logs (.evtx), one folder per host
         │   └── logs/linux/<host>/                    # Linux logs / staged root trees, one folder per host
         │   └── logs/macOS/<host>/                    # macOS logs (staged; no lane reads them yet)
-        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (the godaemonhunter lane)
+        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (godaemonhunter, plaso, the signatures scan)
         │   └── disk_images/                          # Forensic disk images (E01, QCOW, AFF, raw)
         │   └── VM_files/                             # VM disk exports (one folder per VM)
         │   └── memory/                               # Memory captures (raw dumps, crash/minidumps)
@@ -60,7 +60,7 @@ tool's contract; no host python).
             └── log2timeline/[<collection>/]<host>/   # <host>.plaso (also re-usable by Timesketch) + timeline.jsonl, side by side
             │
             └── detections/
-            │   └── yara/ suricata/ hayabusa/         # [<collection>/]<host>/: detection JSONL (YARA + the disk scan / Suricata EVE / Hayabusa Sigma)
+            │   └── [<collection>/]yara/ suricata/ hayabusa/  # <host>/: detection JSONL (YARA + the disk and UAC scan / Suricata EVE / Hayabusa Sigma)
             │   └── byakugan/                         # reserved for the engine's own detections
             │
             ├── _extracted/[<collection>/]<image>/    # the disk-image artefact export, a utility (staging: never a source, never shipped)

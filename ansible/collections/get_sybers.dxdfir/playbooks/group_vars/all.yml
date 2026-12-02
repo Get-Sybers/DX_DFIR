@@ -127,10 +127,15 @@ godfir_anamnesis_memory_dir: "{{ dxdfir_memory_dir }}"
 godfir_anamnesis_out_dir: "{{ dxdfir_processed_dir }}/anamnesis{{ dxdfir_scope }}"
 godfir_anamnesis_symbols_dir: "{{ dxdfir_repo_root }}/data_store/dependencies/memprocfs-symbols"
 
-# plaso — disk images / VM exports to log2timeline storage + timeline
+# plaso — disk images / VM exports / UAC collections to log2timeline storage
+# + timeline. The image stages each UAC collection's host root (and UAC's
+# bodyfile) under /work and timelines that, so every run gets a disk-backed
+# /work under the scratch tree instead of the 1 GiB tmpfs
 godfir_plaso_input_dir: "{{ dxdfir_disk_dir }}"
 godfir_plaso_vm_dir: "{{ dxdfir_vm_dir }}"
+godfir_plaso_uac_dir: "{{ dxdfir_uac_dir }}"
 godfir_plaso_out_dir: "{{ dxdfir_processed_dir }}/log2timeline{{ dxdfir_scope }}"
+godfir_plaso_work_dir: "{{ dxdfir_scratch_dir }}/plaso{{ dxdfir_scope }}"
 
 # signatures — the detection lane over every present evidence tree
 godfir_signatures_files_dir: "{{ dxdfir_files_dir }}"
@@ -139,6 +144,8 @@ godfir_signatures_pcap_dir: "{{ dxdfir_pcap_dir }}"
 godfir_signatures_disk_dir: "{{ dxdfir_disk_dir }}"
 godfir_signatures_vm_dir: "{{ dxdfir_vm_dir }}"
 godfir_signatures_evtx_dir: "{{ dxdfir_winevt_dir }}"
+# the scan sub-tool streams each UAC collection's [root]/ tree like an image
+godfir_signatures_uac_dir: "{{ dxdfir_uac_dir }}"
 godfir_signatures_out_dir: "{{ dxdfir_processed_dir }}/detections{{ dxdfir_scope }}"
 godfir_signatures_work_dir: "{{ dxdfir_scratch_dir }}/signatures{{ dxdfir_scope }}"
 
@@ -151,7 +158,9 @@ dxdfir_evidence_trees:
 # the UAC collections (uac-<host>-<os>-<ts>.tar.gz|.tar|.zip, the Unix-like
 # Artifacts Collector's archive of a host's files) under the UAC lane are
 # hosts too: godaemonhunter hunts ON one like a disk image (gomount reads the
-# archive's [root]/ tree as the root volume); the Windows lane never reads them
+# archive's [root]/ tree as the root volume); plaso and signatures read the
+# UAC lane themselves (godfir_plaso_uac_dir / godfir_signatures_uac_dir, above);
+# the Windows lane never reads them
 dxdfir_evidence_archive_trees:
   - "{{ dxdfir_uac_dir }}"
 godfir_gowindowlicker_images: "{{ dxdfir_evidence_images | default([]) }}"

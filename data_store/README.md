@@ -36,7 +36,7 @@ data_store/
        ├── daemonhunter/[<collection>/]<subtool>/<host>/<item>/  # the Linux daemon parsers; knowledge/<host>/ is Layer 1
        ├── anamnesis/[<collection>/]<image>/                     # anamnesis (MemProcFS) JSONL per plugin + car.db
        ├── log2timeline/[<collection>/]<host>/                   # <host>.plaso (reusable by Timesketch) + timeline.jsonl, side by side
-       ├── detections/{yara,suricata,hayabusa}/[<collection>/]<host>/  # detection JSONL (the disk scan lands under yara/)
+       ├── detections/[<collection>/]{yara,suricata,hayabusa}/<host>/  # detection JSONL (the disk and UAC scan land under yara/)
        ├── detections/byakugan/                                  # reserved for the engine's own detections
        ├── _extracted/[<collection>/]<image>/export/             # the disk-image artefact export (a utility; staging, never shipped)
        ├── _scratch/<lane>/[<collection>/]<host>/                # the host lanes' /work while they run ON an image (emptied after each)
@@ -76,8 +76,8 @@ dx process zeek            # pcaps
 dx process gowindowlicker  # Windows hosts: event logs + the disk-image artefacts (aliases: evtx, windowlicker)
 dx process godaemonhunter  # Linux hosts: logs, the disk-image artefacts, UAC collections (alias: daemonhunter)
 dx process anamnesis       # memory (alias: memory)
-dx process plaso           # disk images / VM exports
-dx process signatures      # yara / suricata / hayabusa
+dx process plaso           # disk images / VM exports, UAC collections (alias: log2timeline)
+dx process signatures      # yara / suricata / hayabusa (the yara scan over UAC collections too)
 ```
 
 **3. Build and verify the CAR:**

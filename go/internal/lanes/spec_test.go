@@ -66,9 +66,10 @@ func TestOutDirScopesToTheCollection(t *testing.T) {
 	if got := s.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "windowlicker", "case-a") {
 		t.Fatal(got)
 	}
-	// the detection lane nests the collection under each sub-tool: its dir is always the leaf
+	// the detection lane too: its sub-tool trees sit under the collection
+	// (godfir_signatures_out_dir is detections{{ dxdfir_scope }})
 	d, _ := SpecByName("signatures")
-	if got := d.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "detections") {
+	if got := d.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "detections", "case-a") {
 		t.Fatal(got)
 	}
 }
@@ -103,27 +104,41 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("log2timeline", "case-a", "img.E01", "log2timeline.jsonl"), 3)
 	touch(t, p("log2timeline", "case-a", "img.E01", "timeline.jsonl"), 3)
 	touch(t, p("log2timeline", "case-a", "img2.E01", "img2.E01.plaso"), 40) // still running
+	// a UAC collection: the image names the item after the archive and the
+	// storage file after the item (<item>/<item>.plaso)
+	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.tar.gz.plaso"), 9)
+	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "log2timeline.jsonl"), 3)
 
-	touch(t, p("detections", "suricata", "case-a", "cap1", "suricata.jsonl"), 3)
-	touch(t, p("detections", "hayabusa", "case-a", "HOST01", "hayabusa.jsonl"), 3)
-	touch(t, p("detections", "yara", "case-a", "img.E01", "scan.jsonl"), 3)
+	// detections/<collection>/<sub-tool>/<item>/ — the layout group_vars writes
+	touch(t, p("detections", "case-a", "suricata", "cap1", "suricata.jsonl"), 3)
+	touch(t, p("detections", "case-a", "hayabusa", "HOST01", "hayabusa.jsonl"), 3)
+	touch(t, p("detections", "case-a", "yara", "img.E01", "scan.jsonl"), 3)
+	// the scan over a UAC collection, and yara over loose files
+	touch(t, p("detections", "case-a", "yara", "uac-web01-linux-20260101000000.tar.gz", "scan.jsonl"), 3)
+	touch(t, p("detections", "case-a", "yara", "notes", "yara.jsonl"), 3)
+	// another case's detections are not this run's
+	touch(t, p("detections", "case-b", "suricata", "cap9", "suricata.jsonl"), 3)
 
 	// staging is never counted
 	touch(t, p("_extracted", "case-a", "img.E01", "export", "Windows", "gore.jsonl"), 3)
 	touch(t, p("windowlicker", "case-a", "_extracted", "x", "goevtx.jsonl"), 3)
 
 	want := map[string]int{
-		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 1, "signatures": 3,
+		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "signatures": 4,
 	}
 	for name, n := range want {
 		s, _ := SpecByName(name)
-		if got := s.countDone(s.outDir(root, "case-a"), "case-a"); got != n {
+		if got := s.countDone(s.outDir(root, "case-a")); got != n {
 			t.Errorf("%s: done = %d, want %d", name, got, n)
 		}
 		// a loose run counts from the leaf, where the scoped folders also sit
-		if got := s.countDone(s.outDir(root, ""), ""); got != n {
+		if got := s.countDone(s.outDir(root, "")); got != n {
 			t.Errorf("%s (leaf): done = %d, want %d", name, got, n)
 		}
+	}
+	// a scoped detection run counts its own collection's sub-tools only
+	if ds, _ := SpecByName("signatures"); ds.countDone(ds.outDir(root, "case-b")) != 1 {
+		t.Errorf("signatures (case-b): done = %d, want 1 (suricata only)", ds.countDone(ds.outDir(root, "case-b")))
 	}
 	// the plaso heartbeat follows the biggest storage file, wherever it sits
 	ps, _ := SpecByName("plaso")
@@ -148,5 +163,41 @@ func TestCountFilesMatchingCountsRegularFilesOnly(t *testing.T) {
 	}
 	if got := countFilesMatching(root, func(n string) bool { return filepath.Ext(n) == ".jsonl" }); got != 2 {
 		t.Fatalf("got %d, want 2 (a symlink is not a done marker)", got)
+	}
+}
+
+// plaso and signatures read the UAC lane (the images read each collection), so a UAC scope
+// selects them and a UAC collection counts in plaso's denominator — once, the
+// archive and never its acquisition-log sidecar.
+func TestUACFeedsPlasoAndSignatures(t *testing.T) {
+	for _, name := range []string{"godaemonhunter", "plaso", "signatures"} {
+		s, _ := SpecByName(name)
+		found := false
+		for _, sub := range s.InputSubdirs {
+			found = found || sub == "UAC"
+		}
+		if !found {
+			t.Errorf("%s does not read the UAC lane: %v", name, s.InputSubdirs)
+		}
+	}
+
+	uac := t.TempDir()
+	for _, f := range []string{
+		"uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.log",
+		"uac-db01-linux-20260101000000.tar", "uac-mac01-macos-20260101000000.zip",
+		"nested/uac-old-linux-20250101000000.tgz",
+	} {
+		touch(t, filepath.Join(uac, f), 1)
+	}
+	ps, _ := SpecByName("plaso")
+	if got := ps.countInputs([]string{uac}); got != 4 {
+		t.Errorf("plaso counts %d UAC inputs, want 4 (the archives, not the .log)", got)
+	}
+	// the images still count as before
+	disk := t.TempDir()
+	touch(t, filepath.Join(disk, "img.E01"), 1)
+	touch(t, filepath.Join(disk, "img.E02"), 1) // a segment of img.E01
+	if got := ps.countInputs([]string{disk}); got != 1 {
+		t.Errorf("plaso counts %d disk inputs, want 1", got)
 	}
 }
