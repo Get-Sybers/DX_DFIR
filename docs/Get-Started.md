@@ -56,9 +56,9 @@ _Refer to [📁 Dir-Structure](Dir-Structure.md) for detailed directory structur
 dx process plaso
 ```
 - Automates forensic analysis of all `.E01` disk images and VMware VM exports using Plaso.
-- UAC collections in `raw/UAC/` are timelined too: each is staged once as a host
-  root (`processed/_uac/`, by gomount) and Plaso runs over that with a Unix parser
-  set plus UAC's `bodyfile` ([how](architecture/processing-lanes.md#uac-collections-in-plaso-and-signatures)).
+- UAC collections in `raw/UAC/` are timelined too. The plaso image reads each
+  archive through its baked gomount, timelining the host's files plus UAC's
+  `bodyfile`.
 - Output lands in `data_store/processed/log2timeline/<host>/`: the `.plaso` storage
   file and the rendered `timeline.jsonl` (Plaso `json_line`) side by side, each with
   its tool log; a collection-scoped run one level down (`log2timeline/<collection>/<host>/`).

@@ -9,6 +9,13 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
+    # GoDFIR-toolz claude/dazzling-rubin-jla9v9 @ cf25565 (re-pin to its merge
+    # commit on main once merged): plaso and signatures read UAC collections —
+    # godfir_plaso_uac_dir / _work_dir / _uac_parsers and godfir_signatures_uac_dir,
+    # plaso v0.3.0 (gomount baked in, <item>/<item>.plaso, PLASO_VERSION 20261027)
+    # and signatures v0.3.0 (scan over a collection's [root]/). Both images need
+    # their Build & Push run before a lane pulls them; images.yml records no
+    # digest for them until then. godfir_run galaxy 0.2.9. Before that:
     # GoDFIR-toolz main @ the #131 merge: the flat lane output, on top of the
     # evidence-identity capture. Lane records now land flat at
     # <subtool>/<asset-id>.jsonl — one file per (parser, evidence asset), the
@@ -32,7 +39,7 @@ collections:
     # every tool image by its :<release> tag, then
     # verify it against the content digest images.yml records. A commit SHA, not a
     # release tag — the collection is not tagged; move to the tag once it is cut.
-    version: 979d46b1475052d90ba307d5d0e7c817769f0312
+    version: cf255654b4fc176873483a2ac40f321a98587b21
   - name: community.docker
     version: "3.13.10"
   # ansible.cfg enables its profile_tasks callback — a runtime dependency

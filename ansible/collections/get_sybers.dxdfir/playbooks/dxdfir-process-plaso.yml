@@ -2,34 +2,11 @@
 # The playbook holds the decisions; the imported get_sybers.godfir_run lane
 # reads its godfir_* inputs straight from group_vars (evidence geography) —
 # no wrapper role, no second variable namespace.
-#
-# Two passes of the one lane. The first is the disk images and VM exports,
-# plaso's OS-detected preset per image. The second is the UAC collections:
-# log2timeline reads a tree, never an archive, so dxdfir_export's `uac` entry
-# point first stages each collection once as a host root (processed/_uac/),
-# then the lane runs over that stage with dxdfir_uac_plaso_parsers. Both write
-# the one output leaf, so the second pass's psort skips every timeline the
-# first already rendered.
 - name: "DFIR | process disk images, VM exports and UAC collections with plaso (log2timeline + psort)"
   hosts: "{{ dxdfir_hosts | default('localhost') }}"
   connection: "{{ dxdfir_connection | default('local') }}"
   gather_facts: true
   tasks:
-    - name: "dxdfir-process-plaso | run the plaso lane (disk images + VM exports)"
+    - name: "dxdfir-process-plaso | run the plaso lane"
       ansible.builtin.include_role:
         name: get_sybers.godfir_run.godfir_plaso
-
-    - name: "dxdfir-process-plaso | stage the UAC collections (gomount, once per collection)"
-      ansible.builtin.include_role:
-        name: dxdfir_export
-        tasks_from: uac
-
-    - name: "dxdfir-process-plaso | run the plaso lane over the staged UAC collections"
-      ansible.builtin.include_role:
-        name: get_sybers.godfir_run.godfir_plaso
-      vars:
-        godfir_plaso_input_dir: "{{ dxdfir_export_uac_stage_dir }}"
-        godfir_plaso_vm_dir: ""
-        godfir_plaso_loose_dir: ""
-        godfir_plaso_parsers: "{{ dxdfir_uac_plaso_parsers }}"
-      when: dxdfir_export_uac_hosts | length > 0

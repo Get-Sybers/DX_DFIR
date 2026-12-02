@@ -39,7 +39,6 @@ data_store/
        ├── detections/{yara,suricata,hayabusa}/[<collection>/]<host>/  # detection JSONL (the disk scan lands under yara/)
        ├── detections/byakugan/                                  # reserved for the engine's own detections
        ├── _extracted/[<collection>/]<image>/export/             # the disk-image artefact export (a utility; staging, never shipped)
-       ├── _uac/[<collection>/]<item>/                           # each UAC collection staged once as a host root, read by plaso + yara (staging, never shipped)
        ├── _scratch/<lane>/[<collection>/]<host>/                # the host lanes' /work while they run ON an image (emptied after each)
        ├── byakugan/<source>/                                    # the materialised CAR: car_<object>.jsonl (+ car_relationships.jsonl)
        └── exchange/                                             # the STIX/CTI exchange's bundles
@@ -78,7 +77,7 @@ dx process gowindowlicker  # Windows hosts: event logs + the disk-image artefact
 dx process godaemonhunter  # Linux hosts: logs, the disk-image artefacts, UAC collections (alias: daemonhunter)
 dx process anamnesis       # memory (alias: memory)
 dx process plaso           # disk images / VM exports, UAC collections (alias: log2timeline)
-dx process signatures      # yara / suricata / hayabusa (yara over UAC collections too)
+dx process signatures      # yara / suricata / hayabusa (the yara scan over UAC collections too)
 ```
 
 **3. Build and verify the CAR:**

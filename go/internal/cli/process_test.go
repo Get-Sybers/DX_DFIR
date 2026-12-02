@@ -7,7 +7,7 @@ import (
 )
 
 // `dx process UAC` runs every tool that reads a UAC collection: godaemonhunter
-// hunts the archive, plaso and signatures (yara) read its stage.
+// hunts the archive, plaso timelines it, signatures scans it.
 func TestUACScopeSelectsItsReaders(t *testing.T) {
 	var got []string
 	for _, name := range lanes.AllNames() {

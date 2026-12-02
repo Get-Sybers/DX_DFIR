@@ -1,10 +1,9 @@
 # UAC (Unix-like Artifacts Collector) collections. Lane subdir: UAC/
 #
-# Read by the godaemonhunter lane: gomount reads the archive as the image
-# and its [root]/ tree as the host's root volume, so a collection is hunted
-# ON like a disk image. The plaso and signatures (yara) lanes read it through
-# the UAC stage: gomount materialises each collection once as a host root
-# under processed/_uac/ (dxdfir_export's `uac` entry point). UAC writes one archive per host —
+# Read by the godaemonhunter, plaso and signatures (scan) lanes: the gomount
+# baked into each image reads the archive as the image and its [root]/ tree
+# as the host's root volume, so a collection is hunted, timelined and scanned
+# ON like a disk image. UAC writes one archive per host —
 # uac-<hostname>-<os>-<timestamp>.tar.gz (a plain .tar where the host has no
 # gzip) or .zip — containers far too generic to claim by extension, so the
 # lane is content-led: the special probe opens the archive and looks for

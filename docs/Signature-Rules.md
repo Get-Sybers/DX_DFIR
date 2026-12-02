@@ -20,10 +20,8 @@ self-describing JSONL. Lane basics are in
 
 **What:** one rules file (or a compiled index): `godfir_signatures_yara_rules`.
 It is mounted at `/rules/yara.yar` and passed as `SIGNATURES_YARA_RULES` (the
-`yara` sub-tool: loose files, memory images, and the
-[staged UAC collections](architecture/processing-lanes.md#uac-collections-in-plaso-and-signatures),
-one target per collection) and `SIGNATURES_SCAN_RULES` (the
-`scan` sub-tool: disk images streamed through goyara). Several rule files are
+`yara` sub-tool: loose files, memory images) and `SIGNATURES_SCAN_RULES` (the
+`scan` sub-tool: disk images and UAC collections streamed through goyara). Several rule files are
 merged into one first: yara compiles one file, and duplicate rule identifiers
 across files are a compile error, so namespace your rule names.
 

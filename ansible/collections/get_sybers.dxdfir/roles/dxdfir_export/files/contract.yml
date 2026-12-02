@@ -34,15 +34,7 @@ description: >
   LZVN/LZFSE decoders from Apple's lzfse (github.com/lzfse/lzfse, BSD-3);
   the DMG/sparse readers are clean-room.
 
-# DX_DFIR-side declaration: the upstream copy (GoDFIR-toolz gomount/contract.yml
-# at gomount v0.4.0, otherwise verbatim here) declares `env: {}`. gomount reads
-# no GOMOUNT_* variables, but the Go runtime honours TMPDIR, and a gzip'd UAC
-# collection is decompressed once into an unlinked spool file under it (the uac
-# package's spoolTemp). Declaring it lets the dxdfir_export `uac` stage point the
-# spool at a disk-backed mount instead of the 1 GiB /tmp tmpfs godfir_run gives
-# every run; godfir_run admits that bind because this override names its path.
-env:
-  TMPDIR: {required: false, default: /tmp, desc: 'the temp dir a gzip''d UAC collection is spooled under while gomount reads it (decompressed once, unlinked); bind a disk-backed dir at the path it names for a large collection'}
+env: {}
 
 mounts:
   - {name: evidence, path: /evidence, mode: ro, required: true,  desc: 'the disk image(s) named in argv'}

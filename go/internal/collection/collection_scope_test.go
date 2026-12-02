@@ -53,10 +53,10 @@ func TestLanesScopeEveryRawInput(t *testing.T) {
 	}
 }
 
-// Every lane that reads a UAC collection — godaemonhunter on the archive,
-// plaso and signatures through its stage — is scoped to the collection's UAC
-// subdir by dxdfir_uac_dir, or a collection-scoped run would stage and read
-// the loose raw/UAC instead.
+// Every lane that reads a UAC collection — godaemonhunter, plaso and
+// signatures, each on the archive — is scoped to the collection's UAC subdir
+// by dxdfir_uac_dir, or a collection-scoped run would read the loose raw/UAC
+// instead.
 func TestUACScopesEveryLaneThatReadsIt(t *testing.T) {
 	want := map[string]bool{"godaemonhunter": false, "plaso": false, "signatures": false}
 	for _, lane := range LANES {

@@ -7,30 +7,18 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Added
 
-- **`dxdfir_export` gains a `uac` entry point: the UAC collection stage.**
-  `tasks_from: uac` discovers UAC collections through `dxdfir_evidence`
-  (`dxdfir_export_uac_trees`). It then runs gomount `materialise` twice per
-  collection: volume 1, `[root]` (`dxdfir_export_uac_root_selects`, default
-  `*`), into `dxdfir_export_uac_stage_dir/<item>/`, and volume 2, the
-  collector's output (`dxdfir_export_uac_meta_selects`, default `bodyfile/*`),
-  into `<item>/[uac]/`. Each pass is skipped once its manifest exists, unless
-  `dxdfir_export_force`. `<item>` folds every `.` to `_` so plaso's storage
-  file and psort's timeline share one folder. A gzip'd collection is spooled
-  with `TMPDIR=/work` on the disk-backed `dxdfir_export_uac_work_dir`; the
-  role's gomount contract copy is re-synced from upstream v0.4.0 and declares
-  `TMPDIR` for that. The role registers `dxdfir_export_uac_hosts` and gains
-  `vars/main.yml` (gomount's UAC volume numbers), a `uac` argument-spec entry
-  point, and a build-only molecule scenario (registered in
-  `dxdfir-molecule.yml`).
-- **The plaso and signatures playbooks process UAC collections.**
-  `dxdfir-process-plaso.yml` stages the collections, then runs
-  `godfir_plaso` again over the stage with `dxdfir_uac_plaso_parsers`
-  (`linux,macos,bodyfile,!filestat`). `dxdfir-process-signatures.yml`
-  stages them, then runs `godfir_signatures` again with yara over the stage
-  alone. That pass, and its staging, are gated by `dxdfir_signatures_uac_pass`,
-  so an `-e` narrowing of the sub-tools to suricata or hayabusa stages
-  nothing. `group_vars` wires the stage (`dxdfir_export_uac_trees`,
-  `_stage_dir`, `_work_dir`) from the UAC lane's geography.
+- **The plaso and signatures lanes read UAC collections.** `group_vars` wires
+  `godfir_plaso_uac_dir` and `godfir_signatures_uac_dir` to the `UAC` lane
+  (`dxdfir_uac_dir`, scoped per collection by the front-end), plus
+  `godfir_plaso_work_dir` (`processed/_scratch/plaso[/<collection>]`), the
+  disk-backed `/work` the plaso image stages a collection and spools a
+  gzip'd one on. `requirements.yml` pins `get_sybers.godfir_run` to the
+  GoDFIR-toolz change that adds those inputs (plaso/signatures `v0.3.0`;
+  re-pin to its merge commit). The two playbooks' play names say so.
+- **`dxdfir_export`'s gomount contract copy re-synced** with GoDFIR-toolz
+  gomount v0.4.0: UAC collections, `stream --all`, `--hash` and the
+  evidence-asset manifest keys. Descriptions only; the role's runs are
+  unchanged.
 
 - **`dxdfir_evidence` discovers UAC collection archives.** Two new inputs,
   `dxdfir_evidence_archive_trees` (the trees to recurse — the inventory wires

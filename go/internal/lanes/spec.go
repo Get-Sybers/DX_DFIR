@@ -63,8 +63,8 @@ var Specs = []Spec{
 		Summary: "memory images -> plugin JSONL"},
 	{Name: "plaso", Title: "plaso", Kind: model.KindHeartbeat, OutLeaf: "log2timeline",
 		Aliases: []string{"log2timeline", "psort"},
-		// a UAC collection is timelined from its stage (processed/_uac/), one
-		// item per archive, so the archives count beside the images
+		// the image reads each UAC collection (one item per archive), so the
+		// archives count beside the images
 		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
 		Exts:         append(imageExts(), archiveExts()...),
 		Summary:      "disk images/VMs and UAC collections -> super timeline"},

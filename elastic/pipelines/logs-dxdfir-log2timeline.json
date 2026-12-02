@@ -1,5 +1,5 @@
 {
-  "description": "The log2timeline (Plaso) lane parent (log2timeline/<case>/<image>/timeline.jsonl). Does the Plaso-common work every data_type shares — event.module, labels.case/labels.item from the path, event.dataset from the output filename, evidence time from the epoch-microsecond timestamp (kept as ingest time when absent or the pre-1970 sentinel), filesystem/path grokked out of display_name, host.name from Plaso's hostname (else the image) and user.name from username — then dispatches EVTX records (data_type windows:evtx:record) to the winevtx submodule, which normalises them onto the shared winlog model. The pathspec, date_time and winreg values trees are mapped flattened by logs-dxdfir@log2timeline.",
+  "description": "The log2timeline (Plaso) lane parent (log2timeline/<case>/<image>/timeline.jsonl). Does the Plaso-common work every data_type shares — event.module, labels.case/labels.item from the path, event.dataset from the output filename, evidence time from the epoch-microsecond timestamp (kept as ingest time when absent or the pre-1970 sentinel), filesystem/path grokked out of display_name (a bodyfile row's from the file it names; a UAC collection's mapped from the plaso container's /work/uac-stage/<item>/ back to the host path), host.name from Plaso's hostname (else the image) and user.name from username — then dispatches EVTX records (data_type windows:evtx:record) to the winevtx submodule, which normalises them onto the shared winlog model. The pathspec, date_time and winreg values trees are mapped flattened by logs-dxdfir@log2timeline.",
   "_meta": {
     "managed_by": "dxdfir_stack",
     "source": "elastic/pipelines/logs-dxdfir-log2timeline.json"
@@ -55,6 +55,15 @@
       }
     },
     {
+      "set": {
+        "description": "a bodyfile row (UAC's bodyfile.txt, a TSK bodyfile) describes the file it names, not the bodyfile it was read from",
+        "field": "file.path",
+        "copy_from": "filename",
+        "if": "ctx.data_type == 'fs:bodyfile:entry' && ctx.filename instanceof String && ctx.filename.length() > 0",
+        "override": false
+      }
+    },
+    {
       "grok": {
         "field": "display_name",
         "patterns": [
@@ -62,6 +71,16 @@
         ],
         "if": "ctx.display_name != null && ctx.file?.path == null",
         "ignore_failure": true
+      }
+    },
+    {
+      "gsub": {
+        "description": "a UAC collection is timelined from its host root, staged at /work/uac-stage/<item>/ in the plaso container (the plaso contract's log2timeline layout): the host path is what follows",
+        "field": "file.path",
+        "pattern": "^/work/uac-stage/[^/]+(?=/)",
+        "replacement": "",
+        "if": "ctx.file?.path instanceof String && ctx.file.path.startsWith('/work/uac-stage/')",
+        "ignore_missing": true
       }
     },
     {

@@ -103,20 +103,20 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("log2timeline", "case-a", "img.E01", "log2timeline.jsonl"), 3)
 	touch(t, p("log2timeline", "case-a", "img.E01", "timeline.jsonl"), 3)
 	touch(t, p("log2timeline", "case-a", "img2.E01", "img2.E01.plaso"), 40) // still running
-	// a UAC collection, timelined from its stage under a dot-free item name
-	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000_tar_gz", "uac-web01-linux-20260101000000_tar_gz.plaso"), 9)
-	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000_tar_gz", "log2timeline.jsonl"), 3)
+	// a UAC collection: the image names the item after the archive and the
+	// storage file after the item (<item>/<item>.plaso)
+	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.tar.gz.plaso"), 9)
+	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "log2timeline.jsonl"), 3)
 
 	touch(t, p("detections", "suricata", "case-a", "cap1", "suricata.jsonl"), 3)
 	touch(t, p("detections", "hayabusa", "case-a", "HOST01", "hayabusa.jsonl"), 3)
 	touch(t, p("detections", "yara", "case-a", "img.E01", "scan.jsonl"), 3)
-	// yara over a staged UAC collection: one target per collection
-	touch(t, p("detections", "yara", "case-a", "uac-web01-linux-20260101000000_tar_gz", "yara.jsonl"), 3)
+	// yara over loose files beside the disk scan's hits
+	touch(t, p("detections", "yara", "case-a", "notes", "yara.jsonl"), 3)
 
 	// staging is never counted
 	touch(t, p("_extracted", "case-a", "img.E01", "export", "Windows", "gore.jsonl"), 3)
 	touch(t, p("windowlicker", "case-a", "_extracted", "x", "goevtx.jsonl"), 3)
-	touch(t, p("log2timeline", "case-a", "_uac", "uac-x_tar", "log2timeline.jsonl"), 3)
 
 	want := map[string]int{
 		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "signatures": 4,
@@ -157,7 +157,7 @@ func TestCountFilesMatchingCountsRegularFilesOnly(t *testing.T) {
 	}
 }
 
-// plaso and signatures read the UAC lane (through its stage), so a UAC scope
+// plaso and signatures read the UAC lane (the images read each collection), so a UAC scope
 // selects them and a UAC collection counts in plaso's denominator — once, the
 // archive and never its acquisition-log sidecar.
 func TestUACFeedsPlasoAndSignatures(t *testing.T) {
