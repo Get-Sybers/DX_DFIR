@@ -14,9 +14,9 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   collections it already gets, and `godfir_signatures_daemonhunter_dir` to
   godaemonhunter's output for the same scope, for its records mode.
   `requirements.yml` pins `get_sybers.godfir_run`
-  0.2.10 (GoDFIR-toolz signatures `v0.4.0`); the pin is the GoDFIR-toolz
-  branch head until that change merges and its image is published. The
-  signatures playbook's play name says so.
+  0.2.10 at GoDFIR-toolz main `55678a0` (#135 and #136), which records the
+  published `signatures v0.4.0` image's content digest. The signatures
+  playbook's play name says so.
 
 - **The plaso and signatures lanes read UAC collections.** `group_vars` wires
   `godfir_plaso_uac_dir` and `godfir_signatures_uac_dir` to the `UAC` lane

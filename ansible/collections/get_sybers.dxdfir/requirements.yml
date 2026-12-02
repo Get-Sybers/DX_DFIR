@@ -9,16 +9,16 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
-    # GoDFIR-toolz @ f8ae8ce (branch claude/dazzling-rubin-jla9v9, NOT yet on
-    # main): Zircolite in the detection lane — signatures v0.4.0 bakes the
-    # Zircolite 4.10.2 bundle behind a `zircolite` sub-tool: raw mode (Sigma
-    # over Windows .evtx, Linux auditd and Sysmon for Linux; hosts, disk images
-    # and UAC collections) and records mode (SigmaHQ fitted at build onto
-    # godaemonhunter's records). godfir_signatures runs raw mode per host tree,
-    # with a new godfir_signatures_linux_dir, and records mode over
-    # godfir_signatures_daemonhunter_dir. godfir_run galaxy 0.2.10. images.yml lists
-    # signatures v0.4.0 with NO digest until Build & Push publishes it: re-pin to
-    # the merge (and the digest-recording commit) before this lands.
+    # GoDFIR-toolz main @ 55678a0: #136 (the signatures v0.4.0 content digest)
+    # on top of the #135 merge (c95020b). #135: Zircolite in the detection
+    # lane — signatures v0.4.0 bakes the Zircolite 4.10.2 bundle behind a
+    # `zircolite` sub-tool: raw mode (Sigma over Windows .evtx, Linux auditd and
+    # Sysmon for Linux; hosts, disk images and UAC collections) and records mode
+    # (SigmaHQ fitted at build onto godaemonhunter's records). godfir_signatures
+    # runs raw mode per host tree, with a new godfir_signatures_linux_dir, and
+    # records mode over godfir_signatures_daemonhunter_dir. godfir_run galaxy
+    # 0.2.10; images.yml records the release + content digest:
+    #   signatures     v0.4.0  sha256:20656009ec5b361255a3395879fa873f1a1b0aefea8d638b784c86ca89c31533
     # Before that:
     # GoDFIR-toolz @ 7488f5c: #133 (the v0.3.0 content digests) on top of the
     # #132 merge (c6b3f92) — on main once #133 merges (a merge commit keeps it
@@ -53,7 +53,7 @@ collections:
     # every tool image by its :<release> tag, then
     # verify it against the content digest images.yml records. A commit SHA, not a
     # release tag — the collection is not tagged; move to the tag once it is cut.
-    version: f8ae8ce907d12148aaefb8e054828d6db7aa75f6
+    version: 55678a03cf2f97c30613abc7d12cda5230caf05f
   - name: community.docker
     version: "3.13.10"
   # ansible.cfg enables its profile_tasks callback — a runtime dependency
