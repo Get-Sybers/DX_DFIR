@@ -4,6 +4,7 @@
 # central-directory member [Content_Types].xml so a bare archive is not misfiled.
 name: filesystem_documents
 subdir: filesystem/documents
+host_content: true  # documents also live inside a host's tree; they don't stop a folder being a host folder
 ext: [.pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx, .rtf, .txt]
 signatures:
   - {hex: "25 50 44 46", offset: 0, ext: pdf, desc: "PDF (%PDF)"}

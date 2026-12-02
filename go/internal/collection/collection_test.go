@@ -65,7 +65,7 @@ func stageTaxonomy(t *testing.T, repo string) {
 		"_index.yml": "catch_all_subdir: other_raw_data\n" +
 			"order: [pcaps, logs_winevt, disk_images, vm_files, memory]\n",
 		"pcaps.yml":       "name: pcaps\nsubdir: pcaps\next: [.pcap, .pcapng]\nsignatures:\n  - {hex: \"A1 B2 C3 D4\", offset: 0}\n",
-		"logs_winevt.yml": "name: logs_winevt\nsubdir: logs/winevt\next: [.evtx]\nsignatures:\n  - {hex: \"45 6C 66 46 69 6C 65 00\", offset: 0}\n",
+		"logs_winevt.yml": "name: logs_winevt\nsubdir: logs/winevt\nhost_folders: true\next: [.evtx]\nsignatures:\n  - {hex: \"45 6C 66 46 69 6C 65 00\", offset: 0}\n",
 		"disk_images.yml": "name: disk_images\nsubdir: disk_images\next: [.e01, .raw, .dd]\nsignatures:\n  - {hex: \"45 56 46 09 0D 0A FF 00\", offset: 0}\n",
 		"vm_files.yml":    "name: vm_files\nsubdir: VM_files\nset_marker: [.vmx]\next: [.vmdk]\nsignatures:\n  - {hex: \"4B 44 4D 56\", offset: 0}\n",
 		"memory.yml":      "name: memory\nsubdir: memory\next: [.mem, .dmp]\nsignatures:\n  - {hex: \"4D 44 4D 50\", offset: 0}\n",
@@ -595,9 +595,10 @@ func TestSortRegisterPromoteLink(t *testing.T) {
 	}
 	db.Close()
 
-	// --- sort: a misplaced evtx sitting inside the collection is filed into
-	// logs/winevt by content, in place; a .raw disk image nested in an oddly-named
-	// folder is filed into disk_images by extension. ---
+	// --- sort: a misplaced evtx sitting loose in the collection is filed into
+	// logs/winevt by content, in place, grouped into a host folder named after
+	// the collection (the host lanes read host folders only); a .raw disk image
+	// nested in an oddly-named folder is filed into disk_images by extension. ---
 	stage(filepath.Join(colls, "promoted", "win.evtx"), []byte("ElfFile\x00"))
 	stage(filepath.Join(colls, "promoted", "loose-images", "d.raw"), []byte("headerless"))
 	sr, err := SortInto(repo, "promoted", false, nil)
@@ -607,8 +608,8 @@ func TestSortRegisterPromoteLink(t *testing.T) {
 	if len(sr.Moved["logs/winevt"]) != 1 {
 		t.Errorf("sort: evtx not moved to logs/winevt; moved=%v", sr.Moved)
 	}
-	if !fsx.IsRegularFile(filepath.Join(colls, "promoted", "logs/winevt", "win.evtx")) {
-		t.Error("sort: evtx not on disk in logs/winevt/")
+	if !fsx.IsRegularFile(filepath.Join(colls, "promoted", "logs/winevt", "promoted", "win.evtx")) {
+		t.Error("sort: evtx not on disk in logs/winevt/promoted/")
 	}
 	if !fsx.IsRegularFile(filepath.Join(colls, "promoted", "disk_images", "d.raw")) {
 		t.Error("sort: nested .raw not filed into disk_images/")

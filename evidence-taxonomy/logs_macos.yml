@@ -6,6 +6,7 @@
 # extension (a directory — its files sort by their own content).
 name: logs_macos
 subdir: logs/macOS
+host_folders: true  # one folder per host: logs/macOS/<host>/…, never flattened
 ext: [.tracev3, .asl, .logarchive, .timesync, .uuidtext]
 signatures:
   - {hex: "41 53 4C 20 44 42 00 00", offset: 0, ext: asl, desc: "Apple System Log database (ASL DB)"}

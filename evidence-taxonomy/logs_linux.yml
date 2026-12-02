@@ -9,6 +9,7 @@
 # (too generic).
 name: logs_linux
 subdir: logs/linux
+host_folders: true  # one folder per host: logs/linux/<host>/… (loose logs or a root tree), never flattened
 ext: [.journal, .journal~, syslog, messages, auth.log, secure, kern.log, daemon.log, cron.log,
       mail.log, user.log, audit.log, wtmp, btmp, utmp, lastlog, dpkg.log, yum.log, dnf.log,
       .bash_history, .zsh_history, .sh_history]

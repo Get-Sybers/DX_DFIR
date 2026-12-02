@@ -235,6 +235,12 @@ func (r *Runner) sortSummary(sr collection.SortResult, hashRes map[string]any, d
 	} else {
 		b = append(b, "  nothing to sort (dropzone empty or all skipped)")
 	}
+	if len(sr.Renamed) > 0 {
+		b = append(b, fmt.Sprintf("  filed under a new name, the name was taken (%d):", len(sr.Renamed)))
+		for _, rn := range sr.Renamed {
+			b = append(b, fmt.Sprintf("    %s  -> %s", rn[0], rn[1]))
+		}
+	}
 	if len(sr.Skipped) > 0 {
 		b = append(b, fmt.Sprintf("  skipped in dropzone (%d):", len(sr.Skipped)))
 		for _, sk := range sr.Skipped {

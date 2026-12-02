@@ -2,8 +2,10 @@ package identify
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -51,6 +53,16 @@ type Lane struct {
 	Ext        []string    `yaml:"ext"`
 	SetMarker  []string    `yaml:"set_marker"`
 	Signatures []Signature `yaml:"signatures"`
+	// HostFolders: the lane's items are HOST folders, <subdir>/<host>/…, as
+	// the host lanes read them (one folder per host, its files at their own
+	// relative paths). Sort files a log of this lane into a host folder and
+	// never takes one apart; a rotation of a log the lane names in full
+	// (audit.log.1, syslog.2.gz, messages-20261128) counts as the log.
+	HostFolders bool `yaml:"host_folders"`
+	// HostContent: files of this lane also live inside a host's own tree
+	// (documents, SQLite stores), so they do not stop a folder being taken as
+	// a host folder the way standalone evidence (a capture, an image) does.
+	HostContent bool `yaml:"host_content"`
 }
 
 // Taxonomy is the loaded evidence taxonomy, lanes in precedence order.
@@ -195,14 +207,107 @@ func (t *Taxonomy) Classify(path string) (subdir, detectedBy string) {
 		}
 	}
 	lower := strings.ToLower(filepath.Base(path))
+	unrotated := rotationSuffix.ReplaceAllString(lower, "")
 	for _, lane := range t.Lanes {
 		for _, e := range lane.Ext {
-			if strings.HasSuffix(lower, strings.ToLower(e)) {
+			e = strings.ToLower(e)
+			if strings.HasSuffix(lower, e) {
+				return lane.Subdir, "ext"
+			}
+			// a host lane's log NAMED in full (syslog, audit.log, wtmp) keeps
+			// its lane through rotation; an extension does not: a compressed
+			// .evtx, capture or image (x.pcap.gz) is not one the tools read
+			if lane.HostFolders && !strings.HasPrefix(e, ".") && unrotated != lower && strings.HasSuffix(unrotated, e) {
 				return lane.Subdir, "ext"
 			}
 		}
 	}
 	return t.CatchAll, "catch-all"
+}
+
+// rotationSuffix is what log rotation appends to a log's name: a generation
+// (.1), a date (-20261128, logrotate's dateext), a compression suffix, or a
+// generation or date and then compression (.2.gz).
+var rotationSuffix = regexp.MustCompile(`(?:\.\d{1,4}|-\d{8}(?:\d{2})?)?(?:\.(?:gz|xz|bz2|zst|z))?$`)
+
+// LaneFor returns the lane whose subdir is sub, or nil (the catch-all has no lane).
+func (t *Taxonomy) LaneFor(sub string) *Lane {
+	for _, lane := range t.Lanes {
+		if lane.Subdir == sub {
+			return lane
+		}
+	}
+	return nil
+}
+
+// HostLaneAt returns the host-folder lane rel (slash or OS separated,
+// relative to a collection root) sits at or under, or nil.
+func (t *Taxonomy) HostLaneAt(rel string) *Lane {
+	rel = filepath.ToSlash(rel)
+	for _, lane := range t.Lanes {
+		if lane.HostFolders && (rel == lane.Subdir || strings.HasPrefix(rel, lane.Subdir+"/")) {
+			return lane
+		}
+	}
+	return nil
+}
+
+// IsLaneDirOrParent reports whether rel is a lane's subdir (the catch-all
+// included) or a directory above one — `logs` for `logs/winevt`: a folder sort
+// descends rather than takes for evidence.
+func (t *Taxonomy) IsLaneDirOrParent(rel string) bool {
+	rel = filepath.ToSlash(rel)
+	for _, sub := range t.Subdirs() {
+		if sub == rel || strings.HasPrefix(sub, rel+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// HostLaneForDir decides whether dir is one host's folder of logs: it holds a
+// file of a host-folder lane and nothing standalone (a file of a lane that is
+// neither a host-folder lane nor host content, the catch-all aside). Of the
+// host-folder lanes it holds files of, the one with the most wins, a tie going
+// to precedence order. nil = not a host folder: sort it file by file.
+func (t *Taxonomy) HostLaneForDir(dir string) *Lane {
+	counts := map[*Lane]int{}
+	standalone := false
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if p != dir && t.SetLaneForDir(p) != nil {
+				standalone = true // a multi-file evidence set (a VM export) inside
+				return filepath.SkipAll
+			}
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+		sub, _ := t.Classify(p)
+		switch lane := t.LaneFor(sub); {
+		case lane == nil, lane.HostContent:
+		case lane.HostFolders:
+			counts[lane]++
+		default:
+			standalone = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	if standalone {
+		return nil
+	}
+	var best *Lane
+	for _, lane := range t.Lanes { // precedence order breaks a tie
+		if counts[lane] > 0 && (best == nil || counts[lane] > counts[best]) {
+			best = lane
+		}
+	}
+	return best
 }
 
 // SetLaneForDir returns the lane a whole directory should move into as one intact

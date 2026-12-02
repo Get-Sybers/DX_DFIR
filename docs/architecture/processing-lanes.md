@@ -149,6 +149,11 @@ dx sort case-a                  # magic-byte-sort loose files into the lane subd
 dx select case-a                # make it the active target
 ```
 
+Drop each host's logs as one folder (`case-a/win01/Windows/System32/winevt/Logs/…`,
+`case-a/lin01/var/log/…`): sort moves it whole into `logs/<os>/win01/`, its paths kept,
+and never takes a filed host folder apart. A log dropped loose goes into
+`logs/<os>/case-a/` ([host lanes](../../evidence-taxonomy/README.md)).
+
 The registry read path (`list collections`, the lane and state reads) is native Go, no
 subprocess, and shares the SQLite schema as its contract with the Python writers. Full command
 list: [commands → evidence](../dx-cli.md#evidence).

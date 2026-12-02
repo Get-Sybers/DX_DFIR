@@ -47,6 +47,38 @@ is `0`, anything may change without notice.
   [processing lanes](docs/architecture/processing-lanes.md).
 
 ### Fixed
+- **`dx sort` flattened host folders, so `dx process` broke what it had just
+  sorted.** Sort filed every log by its base name straight into its lane
+  root. A Windows host's `win01/Windows/System32/winevt/Logs/` became
+  loose `logs/winevt/*.evtx`, and a Linux root tree lost its layout. A
+  second `audit.log` in the same tree was skipped without a word. Then
+  gowindowlicker, which reads `logs/winevt/<host>/` only, failed the run.
+  The auto-sort `dx process` runs on a collection undid a hand-laid layout
+  the same way. Now:
+  - The host lanes (`logs/winevt`, `logs/linux`, `logs/macOS`) are marked
+    `host_folders` in the evidence taxonomy. A filed host folder is never
+    taken apart, empty directories in it included.
+  - A dropped folder holding a host's logs, and nothing standalone, moves
+    into its lane whole. A `.logarchive` bundle stays intact.
+  - A log outside a host folder is grouped into one: its top-level folder,
+    or the collection's name for a log loose at the root.
+  - Rotated Linux logs (`audit.log.1`, `syslog.2.gz`, `messages-20261128`)
+    sort with the logs they rotate from instead of into `other_raw_data`.
+  - No file is dropped on a name clash. An identical copy is left in place
+    and reported; different bytes are filed as `name~2` and listed by
+    `dx sort` and `dx process`.
+  - A move never writes through a symlinked directory inside a lane.
+  - `dx register` of a dropzone folder files a loose log the same way. It
+    no longer reports a file as moved when a hand-staged file already held
+    its name and it was left behind.
+
+  Drop one folder per host: a folder holding several hosts is taken as one.
+
+  **Migration:** the next sort of an existing collection moves two kinds of
+  file into `logs/<os>/<collection>/`: loose logs at a host lane's root (for
+  example `logs/winevt/Security.evtx`), and rotated logs an earlier sort put
+  in `other_raw_data/`. Processed output for them lands under that host
+  name from then on.
 - **The YARA disk and UAC scan's hits never reached Elasticsearch.**
   Filebeat's run-summary exclude list named `yara/<item>/scan.jsonl`, but
   that file is the scan's hit records, not an index. Only `suricata.jsonl`

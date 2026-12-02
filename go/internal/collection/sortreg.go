@@ -25,10 +25,13 @@ import (
 type ItemFn func(item, subdir, detectedBy, action string)
 
 // SortResult mirrors SortResult: which files moved into which lane subdir, and
-// what was skipped (filename, reason).
+// what was skipped (filename, reason). Renamed lists the files filed under a
+// new name because another file already held theirs (from, to — to relative
+// to the collection root); none is ever dropped.
 type SortResult struct {
 	Moved   map[string][]string
 	Skipped [][2]string
+	Renamed [][2]string
 }
 
 // MovedCount is the total files moved across all lanes.
@@ -124,8 +127,15 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 
 	// Phase 1 — plan every move from one walk, so moving files into lane subdirs
 	// under the same root can't perturb the walk.
-	type fileMove struct{ abs, rel, subdir, how string }
-	type setMove struct{ abs, dirName, subdir string }
+	//
+	// The host lanes (logs/winevt, logs/linux, logs/macOS: host_folders in the
+	// taxonomy) hold one folder per host, <subdir>/<host>/…, and their tools
+	// read nothing else. So a host folder already filed is never taken apart; a
+	// dropped folder holding a host's logs (and nothing standalone) moves into
+	// its lane whole; and a log outside a host folder is grouped into one — its
+	// top-level folder's name when it came in one, else the collection's.
+	type fileMove struct{ abs, rel, subdir, how, dest string } // dest: under the lane subdir
+	type setMove struct{ abs, dirName, subdir, how string }    // how: set | host
 	var files []fileMove
 	var sets []setMove
 	control := map[string]bool{markerName: true, logName: true, manifestName: true}
@@ -138,11 +148,23 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 			return nil
 		}
 		if d.IsDir() {
+			if hl := tax.HostLaneAt(rel); hl != nil {
+				if filepath.ToSlash(rel) == hl.Subdir {
+					return nil // the lane's root: a stray log here is grouped below
+				}
+				return filepath.SkipDir // a host folder is filed as it stands
+			}
 			if lane := tax.SetLaneForDir(p); lane != nil {
 				if !underSubdir(rel, lane.Subdir) {
-					sets = append(sets, setMove{p, filepath.Base(p), lane.Subdir})
+					sets = append(sets, setMove{p, filepath.Base(p), lane.Subdir, "set"})
 				}
 				return filepath.SkipDir // a set moves whole; don't descend it
+			}
+			if filepath.Dir(rel) == "." && !tax.IsLaneDirOrParent(rel) {
+				if hl := tax.HostLaneForDir(p); hl != nil {
+					sets = append(sets, setMove{p, d.Name(), hl.Subdir, "host"})
+					return filepath.SkipDir // one host's folder: it moves whole
+				}
 			}
 			return nil
 		}
@@ -150,10 +172,14 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 			return nil
 		}
 		subdir, how := tax.Classify(p)
+		if lane := tax.LaneFor(subdir); lane != nil && lane.HostFolders {
+			files = append(files, fileMove{p, rel, subdir, how, hostPlacement(tax, rel, name)})
+			return nil
+		}
 		if filepath.Dir(rel) == subdir {
 			return nil // already filed directly under its lane
 		}
-		files = append(files, fileMove{p, rel, subdir, how})
+		files = append(files, fileMove{p, rel, subdir, how, filepath.Base(rel)})
 		return nil
 	})
 
@@ -178,8 +204,26 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 			continue
 		}
 		if fsx.Exists(dest) {
+			if s.how == "host" {
+				// that host is already filed: merge this drop into it file by
+				// file, each kept (a clash renamed, never dropped)
+				_ = filepath.WalkDir(s.abs, func(p string, d fs.DirEntry, err error) error {
+					if err != nil || !d.Type().IsRegular() || strings.HasPrefix(d.Name(), ".") {
+						return nil
+					}
+					within, e := filepath.Rel(s.abs, p)
+					if e != nil {
+						return nil
+					}
+					rel, _ := filepath.Rel(walkRoot, p)
+					_, how := tax.Classify(p)
+					files = append(files, fileMove{p, rel, s.subdir, how, filepath.Join(s.dirName, within)})
+					return nil
+				})
+				continue
+			}
 			res.Skipped = append(res.Skipped, [2]string{s.dirName + "/", "already in " + s.subdir + "/"})
-			note(s.dirName+"/", s.subdir, "set", "skip")
+			note(s.dirName+"/", s.subdir, s.how, "skip")
 			continue
 		}
 		if !dryRun {
@@ -189,23 +233,32 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 			if err := fsx.Move(s.abs, dest); err != nil {
 				return res, err
 			}
-			recordSetFiles(db, name, root, dest, subdirs)
+			recordSetFiles(db, name, root, dest, s.how, subdirs)
 		}
 		res.Moved[s.subdir] = append(res.Moved[s.subdir], s.dirName+"/")
-		note(s.dirName+"/", s.subdir, "set", "moved")
+		note(s.dirName+"/", s.subdir, s.how, "moved")
 	}
 	for _, fm := range files {
 		base := filepath.Base(fm.rel)
-		dest, derr := safeLaneDest(destRoot, fm.subdir, base)
+		dest, derr := safeLaneDestRel(destRoot, fm.subdir, fm.dest)
 		if derr != nil {
 			res.Skipped = append(res.Skipped, [2]string{fm.rel, derr.Error()})
 			note(base, fm.subdir, derr.Error(), "skip")
 			continue
 		}
+		if dest == fm.abs {
+			continue // already where it belongs
+		}
 		if fsx.Exists(dest) {
-			res.Skipped = append(res.Skipped, [2]string{fm.rel, "already in " + fm.subdir + "/"})
-			note(base, fm.subdir, fm.how, "skip")
-			continue
+			// a name already taken: the same content is a duplicate, left where
+			// it is and said so; anything else is filed under a free name
+			if same, _ := sameContent(fm.abs, dest); same {
+				res.Skipped = append(res.Skipped, [2]string{fm.rel, "identical copy already at " + relTo(destRoot, dest)})
+				note(base, fm.subdir, fm.how, "skip")
+				continue
+			}
+			dest = freeName(dest)
+			res.Renamed = append(res.Renamed, [2]string{fm.rel, relTo(destRoot, dest)})
 		}
 		if !dryRun {
 			if err := mkdirInheritGroup(filepath.Dir(dest), rootGID); err != nil {
@@ -222,7 +275,7 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 		note(base, fm.subdir, fm.how, "moved")
 	}
 	if !dryRun {
-		pruneEmptyDirs(root, subdirs)
+		pruneEmptyDirs(root, subdirs, func(rel string) bool { return tax.HostLaneAt(rel) != nil })
 		if res.MovedCount() > 0 && db != nil {
 			logEvent(db, root, name, now(), "sorted", [][2]any{{"moved", res.MovedCount()}, {"skipped", len(res.Skipped)}})
 		}
@@ -238,7 +291,7 @@ func underSubdir(rel, sub string) bool {
 // recordSetFiles records every evidence file inside a just-moved set folder (now
 // at dest under the collection root), so the registry sees them even though the
 // set moved as a unit. Best-effort; no-op for an unregistered collection.
-func recordSetFiles(db *sql.DB, name, root, dest string, subdirs []string) {
+func recordSetFiles(db *sql.DB, name, root, dest, how string, subdirs []string) {
 	if db == nil {
 		return
 	}
@@ -246,7 +299,7 @@ func recordSetFiles(db *sql.DB, name, root, dest string, subdirs []string) {
 		if err != nil || !d.Type().IsRegular() || strings.HasPrefix(d.Name(), ".") {
 			return nil
 		}
-		recordFile(db, name, root, p, "set", subdirs)
+		recordFile(db, name, root, p, how, subdirs)
 		return nil
 	})
 }
@@ -254,16 +307,22 @@ func recordSetFiles(db *sql.DB, name, root, dest string, subdirs []string) {
 // pruneEmptyDirs removes directories left empty after a sort (the old,
 // non-canonical folders whose files moved into lanes), skipping the canonical
 // lane subdirs and the collection root itself. Best-effort, deepest-first.
-func pruneEmptyDirs(root string, subdirs []string) {
+func pruneEmptyDirs(root string, subdirs []string, hostTree func(rel string) bool) {
 	keep := map[string]bool{}
 	for _, s := range subdirs {
 		keep[filepath.Join(root, s)] = true
 	}
 	var dirs []string
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && d.IsDir() && p != root && !keep[p] {
-			dirs = append(dirs, p)
+		if err != nil || !d.IsDir() || p == root || keep[p] {
+			return nil
 		}
+		// a host's folder is evidence as it stands: an empty directory in it
+		// (an empty var/log/journal) is part of it, so host trees are left whole
+		if rel, e := filepath.Rel(root, p); e == nil && hostTree(rel) {
+			return filepath.SkipDir
+		}
+		dirs = append(dirs, p)
 		return nil
 	})
 	for i := len(dirs) - 1; i >= 0; i-- { // deepest first
@@ -313,6 +372,92 @@ func safeLaneDest(root, subdir, name string) (string, error) {
 		return "", fmt.Errorf("cannot verify lane dir %q: %w", subdir, err)
 	}
 	return filepath.Join(laneDir, name), nil
+}
+
+// safeLaneDestRel is safeLaneDest for a destination below the lane subdir
+// (a host lane's <host>/<path within the host>): every component must be a
+// plain name, and every directory on the way that already exists must be a
+// real directory, not a symlink, so a move can never write outside the tree.
+func safeLaneDestRel(root, subdir, rel string) (string, error) {
+	clean := filepath.Clean(rel)
+	parts := strings.Split(clean, string(filepath.Separator))
+	if filepath.IsAbs(clean) || clean == "." {
+		return "", fmt.Errorf("refusing unsafe evidence path %q", rel)
+	}
+	for _, c := range parts {
+		if c == "" || c == "." || c == ".." {
+			return "", fmt.Errorf("refusing unsafe evidence path %q", rel)
+		}
+	}
+	dest, err := safeLaneDest(root, subdir, parts[0])
+	if err != nil || len(parts) == 1 {
+		return dest, err
+	}
+	for _, c := range parts[1:] {
+		fi, err := os.Lstat(dest)
+		if os.IsNotExist(err) {
+			break // the rest is created by MkdirAll as real directories
+		}
+		if err != nil {
+			return "", fmt.Errorf("cannot verify %q: %w", relTo(root, dest), err)
+		}
+		if fi.Mode()&os.ModeSymlink != 0 || !fi.IsDir() {
+			return "", fmt.Errorf("refusing to move through %q (not a real directory)", relTo(root, dest))
+		}
+		dest = filepath.Join(dest, c)
+	}
+	return filepath.Join(append([]string{root, subdir}, parts...)...), nil
+}
+
+// hostPlacement is where a host lane's log outside any host folder goes,
+// relative to the lane: the host is the top-level folder it came in (its path
+// inside that folder kept), or, for a log loose at the root or inside a lane
+// or its parent, the collection — the host lanes read host folders only.
+func hostPlacement(tax *identify.Taxonomy, rel, collection string) string {
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	if len(parts) > 1 && !tax.IsLaneDirOrParent(parts[0]) {
+		return filepath.Join(parts...)
+	}
+	return filepath.Join(collection, parts[len(parts)-1])
+}
+
+// sameContent reports whether two files hold the same bytes.
+func sameContent(a, b string) (bool, error) {
+	fa, err := os.Stat(a)
+	if err != nil {
+		return false, err
+	}
+	fb, err := os.Stat(b)
+	if err != nil || fa.Size() != fb.Size() {
+		return false, err
+	}
+	ha, err := hashFile(a, nil)
+	if err != nil {
+		return false, err
+	}
+	hb, err := hashFile(b, nil)
+	return err == nil && ha == hb, err
+}
+
+// freeName is path with ~2, ~3, … before its extension, the first not taken.
+func freeName(path string) string {
+	dir, base := filepath.Split(path)
+	ext := filepath.Ext(base)
+	stem := strings.TrimSuffix(base, ext)
+	for n := 2; ; n++ {
+		cand := filepath.Join(dir, fmt.Sprintf("%s~%d%s", stem, n, ext))
+		if !fsx.Exists(cand) {
+			return cand
+		}
+	}
+}
+
+// relTo is path relative to root, for messages.
+func relTo(root, path string) string {
+	if r, err := filepath.Rel(root, path); err == nil {
+		return filepath.ToSlash(r)
+	}
+	return path
 }
 
 // Register is the unified register entry point (mirrors register): from=""
@@ -433,19 +578,36 @@ func promote(db *sql.DB, repoRoot, name string, onItem ItemFn) (RegisterResult, 
 		p := filepath.Join(dest, nm)
 		subdir, how := tax.Classify(p)
 		if subdir != "" {
-			target, derr := safeLaneDest(dest, subdir, nm)
+			// a host lane's log loose at the root goes into the collection's
+			// host folder, as sort files it (the host lanes read host folders)
+			within := nm
+			if lane := tax.LaneFor(subdir); lane != nil && lane.HostFolders {
+				within = filepath.Join(name, nm)
+			}
+			target, derr := safeLaneDestRel(dest, subdir, within)
 			if derr != nil {
 				if onItem != nil {
 					onItem(nm, subdir, derr.Error(), "skip")
 				}
 				continue
 			}
-			if !fsx.Exists(target) {
-				if err := fsx.Move(p, target); err != nil {
-					return RegisterResult{}, err
+			if fsx.Exists(target) {
+				// a hand-staged file already holds the name: never dropped
+				if same, _ := sameContent(p, target); same {
+					if onItem != nil {
+						onItem(nm, subdir, "identical copy already at "+relTo(dest, target), "skip")
+					}
+					continue
 				}
-				recordFile(db, name, dest, target, how, subdirs)
+				target = freeName(target)
 			}
+			if err := mkdirInheritGroup(filepath.Dir(target), -1); err != nil {
+				return RegisterResult{}, err
+			}
+			if err := fsx.Move(p, target); err != nil {
+				return RegisterResult{}, err
+			}
+			recordFile(db, name, dest, target, how, subdirs)
 			if onItem != nil {
 				onItem(nm, subdir, how, "moved")
 			}

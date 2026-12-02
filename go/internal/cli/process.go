@@ -150,6 +150,10 @@ func runProcess(env *Env, tool, collection, evType string, force, noRegister boo
 		} else if sr.MovedCount() > 0 {
 			fmt.Fprintf(os.Stderr, "%s sorted %d file(s) into lane subdirs for '%s'\n",
 				style.Green(style.GlyphOK), sr.MovedCount(), collection)
+			for _, rn := range sr.Renamed {
+				fmt.Fprintf(os.Stderr, "  %s %s filed as %s (the name was taken)\n",
+					style.Yellow(style.GlyphWarn), rn[0], rn[1])
+			}
 		}
 		cl, ok := coll.ListLanes(r.Root, collection)
 		if !ok {
