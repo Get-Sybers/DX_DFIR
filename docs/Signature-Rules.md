@@ -1,16 +1,17 @@
 # Adding Your Own Signature Rules (YARA, Suricata, Sigma)
 
-The detection lane is the `get-sybers/signatures` image: YARA, Suricata, Hayabusa
-and the gomount→goyara disk scan as four sub-tools of one hardened container,
+The detection lane is the `get-sybers/signatures` image: YARA, Suricata, Hayabusa,
+Zircolite and the gomount→goyara disk scan as five sub-tools of one hardened container,
 run by the `godfir_signatures` role (`dx process signatures`) from the image's
 contract (`docker/GoDFIR-toolz/signatures/contract.yml`). The image **bakes its
 rulesets**: the [DetectRaptor](https://github.com/mgreen27/DetectRaptor) YARA merge
-(yara + scan), the ET Open Suricata merge, and Hayabusa's default Sigma set. An
+(yara + scan), the ET Open Suricata merge, Hayabusa's default Sigma set, and
+Zircolite's SigmaHQ rulesets for Windows and Linux. An
 operator ruleset replaces the baked one for a run: the role bind-mounts it
 read-only into the container and names it to the sub-tool through its `*_RULES`
 variable. There is **no registration step** and nothing is copied into the image.
 
-Outputs land in `data_store/processed/detections/<sub-tool>/<item>/` as
+Outputs land in `data_store/processed/detections/[<collection>/]<sub-tool>/<item>/` as
 self-describing JSONL. Lane basics are in
 [Scripts-Overview](scripts/Scripts-Overview.md#signature-detection).
 
@@ -163,4 +164,96 @@ default Sigma set.
 An operator rules directory (`godfir_signatures_hayabusa_rules`) is mounted at
 `/rules/hayabusa` and passed as `SIGNATURES_HAYABUSA_RULES`; the output profile
 is `verbose` (the MITRE columns) unless `godfir_signatures_hayabusa_profile` says
-otherwise. Detections land in `detections/hayabusa/[<collection>/]<host>/timeline.jsonl`.
+otherwise. Detections land in `detections/[<collection>/]hayabusa/<host>/timeline.jsonl`.
+A disk image with no `.evtx` (a Linux or Mac disk) is an empty timeline, not a
+failure.
+
+---
+
+## Zircolite (Sigma over Windows, Linux auditd and Sysmon for Linux)
+
+The `zircolite` sub-tool runs [Zircolite](https://github.com/wagga40/Zircolite)
+(the pinned `4.10.2` release bundle) over every host it can read, one run per
+evidence tree:
+
+- the event-log hosts (`data_store/raw/logs/winevt/<host>/`);
+- the Linux hosts (`raw/logs/linux/<host>/`: loose logs, or a root tree, whose
+  logs are read under its `var/log`);
+- every disk image and VM disk (`raw/disk_images/`, `raw/VM_files/`) and every
+  UAC collection (`raw/UAC/`), read on the image: the baked gomount pulls the
+  Windows event logs and the Linux `var/log/audit/*`, `var/log/syslog*` and
+  `var/log/messages*` into `/work` while Zircolite runs.
+
+What it reads, per platform, in each of its two modes:
+
+| Platform | Raw mode: the logs, Zircolite's own parsers and rulesets | Records mode: godaemonhunter's records, SigmaHQ fitted at image build |
+|---|---|---|
+| Windows | `.evtx` (Security, System, Sysmon, PowerShell, …): `rules_windows_merged.json` (4529 rules) | not yet |
+| Linux | auditd `audit.log*` (rotations too); Sysmon for Linux in `syslog*`/`messages*`: `rules_linux.json` (217 rules) | execve events (122 `process_creation` rules), sudo/cron command lines and shell history (13), typed sudo lines (1), syslog and journal keywords (26) |
+| macOS | none | shell history (7 `process_creation` rules) |
+
+**Records mode** reads what godaemonhunter already parsed for the same scope
+(`processed/daemonhunter/[<collection>/]<sub-tool>/<asset>.jsonl`), so a host
+is detected on its raw logs, its parsed records, or both; the lane runs after
+godaemonhunter. Signatures parses no log for it: at image build it fetches
+SigmaHQ at the revision Zircolite's own rulesets come from and fits each rule
+onto the records' native fields with a pySigma processing pipeline
+(`Image` → `Exe`, `CommandLine` → `Proctitle`, the record type as a
+condition), dropping a rule that needs a field the records lack. Its
+detections land in `detections/[<collection>/]zircolite-daemonhunter/<asset>/zircolite.jsonl`.
+
+**macOS.** SigmaHQ's 75 macOS rules are 70 `process_creation` and 5
+`file_event` rules over `Image`, `CommandLine`, `ParentImage` and
+`TargetFilename`. They are not tied to an EDR: any record of a process
+execution or a file creation feeds them, and the command-line-only ones
+already run over a Mac's shell history. The rest wait on Go parsers that emit
+those records for a Mac (processes from UAC's `live_response` listings, file
+creations from FSEvents). Zircolite's own rulesets leave macOS out only
+because its rules build has no macOS profile.
+
+**Your own rules** (raw mode): `godfir_signatures_zircolite_rules` names a Zircolite
+JSON ruleset, or a Sigma YAML rule or directory of them (Zircolite converts
+Sigma with pySigma at run time). It is mounted read-only at
+`/rules/zircolite/<its name>` (the name is kept: Zircolite tells JSON from
+YAML by extension), passed as `SIGNATURES_ZIRCOLITE_RULES`, and used for
+**every** log family in place of both baked rulesets.
+`godfir_signatures_zircolite_min_level` (`informational`, `low`, `medium`,
+`high` or `critical`) loads only the rules at that level and above.
+
+```bash
+# run just zircolite over the Linux hosts with your Sigma rules, medium and up
+ansible-playbook ansible/collections/get_sybers.dxdfir/playbooks/dxdfir-process-signatures.yml \
+    -e '{"godfir_signatures_lanes":["zircolite"]}' \
+    -e godfir_signatures_zircolite_rules="$PWD/data_store/dependencies/sigma/linux" \
+    -e godfir_signatures_zircolite_min_level=medium
+```
+
+Raw mode's detections land in `detections/[<collection>/]zircolite/<host>/zircolite.jsonl`,
+one row per detection: Zircolite's timeline columns (`Timestamp`, `Computer`,
+`Channel`, `EventID`, `Level`, `RuleTitle`, `RuleID`, `Tactics`,
+`Techniques`, `Details`, …) plus `LogType` (raw: `evtx`, `auditd` or
+`sysmon_linux`; records: the target, such as `auditd_exec`, with `Parser`). In Elasticsearch they are `event.module: zircolite`, with
+`threat.tactic.name`/`threat.technique.id` from the MITRE columns and
+Zircolite's own columns under `zircolite.*`, with `zircolite.input` `raw` or
+`daemonhunter`. An auditd record names no host
+(Zircolite writes `offline`), so the host folder, image or collection stands
+in as `host.name`.
+
+**Verify:**
+
+```bash
+jq -r '[.LogType, .Level, .RuleTitle] | @tsv' \
+    data_store/processed/detections/*/zircolite/*/zircolite.jsonl | sort | uniq -c
+```
+
+**Gotchas**
+
+- **Hayabusa and Zircolite both run Sigma over the same `.evtx`.** They convert
+  the rules differently (Hayabusa's own set, Zircolite's pySigma build of
+  SigmaHQ), so expect overlapping detections from the two engines; filter on
+  `event.module`.
+- **auditd only shows what the host's audit rules recorded.** The Linux rules
+  match `EXECVE`, `SYSCALL`, `PATH` and similar records, which exist only where
+  auditd was configured to log them (an `execve` watch, for example).
+- **Sysmon for Linux** detections need Sysmon for Linux installed on the host;
+  a plain syslog yields none.

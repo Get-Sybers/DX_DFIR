@@ -79,3 +79,29 @@ func TestUACScopesEveryLaneThatReadsIt(t *testing.T) {
 		}
 	}
 }
+
+// Every lane that reads a Linux host's loose logs or root tree — godaemonhunter
+// (the daemon parsers) and signatures (zircolite over auditd and Sysmon for
+// Linux) — is scoped to the collection's logs/linux subdir by dxdfir_linux_dir.
+func TestLinuxHostsScopeEveryLaneThatReadsThem(t *testing.T) {
+	want := map[string]bool{"godaemonhunter": false, "signatures": false}
+	for _, lane := range LANES {
+		for i, sub := range lane.Subdirs {
+			if sub != "logs/linux" {
+				continue
+			}
+			if lane.InputVars[i] != "dxdfir_linux_dir" {
+				t.Errorf("%s scopes logs/linux via %s, want dxdfir_linux_dir", lane.Name, lane.InputVars[i])
+			}
+			if _, ok := want[lane.Name]; !ok {
+				t.Errorf("%s reads logs/linux but is not expected to", lane.Name)
+			}
+			want[lane.Name] = true
+		}
+	}
+	for name, ok := range want {
+		if !ok {
+			t.Errorf("%s does not scope the logs/linux subdir", name)
+		}
+	}
+}

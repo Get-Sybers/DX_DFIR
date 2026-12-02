@@ -108,6 +108,22 @@ the image. The version and checksums are pinned in the Dockerfile
 this repository; the built image, produced on the operator's host, carries
 Hayabusa under its own GPL-3.0 terms.
 
+### Zircolite (Sigma over Windows, auditd and Sysmon for Linux) — downloaded at build, not redistributed
+
+**This repository ships no Zircolite binary or ruleset.** The consolidated
+detection image (`docker/GoDFIR-toolz/signatures/Dockerfile`,
+`get-sybers/signatures`) downloads the pinned
+[Zircolite](https://github.com/wagga40/Zircolite) standalone release bundle
+(wagga40, **LGPL-3.0-or-later**) from its GitHub releases **at image-build
+time** and sha256-verifies it against the release's `SHA256SUMS`
+(`ZIRCOLITE_VERSION`, `ZC_SHA_amd64`/`ZC_SHA_arm64`). The bundle carries its own
+Python runtime and dependencies (listed in its `THIRD_PARTY_LICENSES`) and its
+rulesets, each under its source's licence: the two the lane runs by default,
+`rules_windows_merged.json` and `rules_linux.json`, are SigmaHQ rules under the
+[Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License).
+The licence texts stay in the image beside the bundle. Terms:
+[GoDFIR-toolz's THIRD_PARTY_NOTICES.md](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/THIRD_PARTY_NOTICES.md).
+
 ---
 
 ---

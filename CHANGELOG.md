@@ -8,6 +8,29 @@ is `0`, anything may change without notice.
 ## [Unreleased]
 
 ### Added
+- **Zircolite in the detection lane (Sigma over Windows and Linux).** The
+  signatures lane gains a fifth sub-tool, `zircolite`, from GoDFIR-toolz
+  signatures `v0.4.0` (`get_sybers.godfir_run` 0.2.10). It runs Zircolite's
+  SigmaHQ rulesets over Windows `.evtx` and over Linux auditd and Sysmon for
+  Linux logs, on every event-log host, every Linux host (`raw/logs/linux`,
+  newly wired into the lane as `godfir_signatures_linux_dir`), every disk
+  image and VM disk, and every UAC collection. Records land in
+  `detections/[<case>/]zircolite/<host>/zircolite.jsonl`. Its **records mode**
+  also runs SigmaHQ, fitted at image build onto godaemonhunter's native record
+  fields, over what godaemonhunter already parsed for the same scope
+  (`godfir_signatures_daemonhunter_dir`), into
+  `detections/[<case>/]zircolite-daemonhunter/<asset>/`: Linux execve events,
+  sudo/cron command lines, shell history and syslog/journal keywords, and a
+  Mac's shell history. More macOS coverage (processes, file creations) waits
+  on Go parsers that emit those records. The detections
+  ingest pipeline maps them to `event.module: zircolite`, `threat.*` from the
+  MITRE columns and Zircolite's own columns under `zircolite.*`
+  (`zircolite.input` raw or `daemonhunter`), so its
+  `Details` string never collides with Hayabusa's `Details` object; an
+  auditd row names no host, so the scanned item stands in. `dx process logs`
+  and collection-scoped runs scope `logs/linux` for the lane, and its
+  progress counts `zircolite.jsonl`. Operator rules and a minimum level:
+  [signature rules](docs/Signature-Rules.md#zircolite-sigma-over-windows-linux-auditd-and-sysmon-for-linux).
 - **log2timeline and signatures over UAC collections.** The plaso and
   signatures lanes now read the `UAC` lane as well as godaemonhunter. Each
   image reads the archive itself through its baked gomount, which needs
@@ -24,6 +47,14 @@ is `0`, anything may change without notice.
   [processing lanes](docs/architecture/processing-lanes.md).
 
 ### Fixed
+- **The YARA disk and UAC scan's hits never reached Elasticsearch.**
+  Filebeat's run-summary exclude list named `yara/<item>/scan.jsonl`, but
+  that file is the scan's hit records, not an index. Only `suricata.jsonl`
+  and `hayabusa.jsonl` are excluded now, so the scan's hits on disk images
+  and UAC collections ship with the YARA processing they already had.
+- **Hayabusa failed on every Linux or Mac disk image** ("No .evtx files were
+  found"), so a run over a mixed disk-image tree ended partial. Fixed in the
+  signatures `v0.4.0` image: an image with no `.evtx` is an empty result.
 - **`dx process` counted no detections for a collection-scoped signatures
   run.** The progress watcher looked under `detections/<sub-tool>/<collection>/`,
   but the lane writes `detections/<collection>/<sub-tool>/` (group_vars'

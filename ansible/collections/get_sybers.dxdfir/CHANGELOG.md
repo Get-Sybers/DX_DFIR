@@ -7,6 +7,17 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Added
 
+- **Zircolite in the detection lane.** `group_vars` wires
+  `godfir_signatures_linux_dir` to the Linux hosts lane (`dxdfir_linux_dir`),
+  so the new `zircolite` sub-tool reads each Linux host's auditd and Sysmon
+  for Linux logs beside the event-log hosts, disk images, VM disks and UAC
+  collections it already gets, and `godfir_signatures_daemonhunter_dir` to
+  godaemonhunter's output for the same scope, for its records mode.
+  `requirements.yml` pins `get_sybers.godfir_run`
+  0.2.10 (GoDFIR-toolz signatures `v0.4.0`); the pin is the GoDFIR-toolz
+  branch head until that change merges and its image is published. The
+  signatures playbook's play name says so.
+
 - **The plaso and signatures lanes read UAC collections.** `group_vars` wires
   `godfir_plaso_uac_dir` and `godfir_signatures_uac_dir` to the `UAC` lane
   (`dxdfir_uac_dir`, scoped per collection by the front-end), plus

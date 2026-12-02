@@ -5,7 +5,7 @@
 | Image | Tool | Source |
 |---|---|---|
 | [get-sybers/zeek](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/zeek/README.md) | PCAP → Zeek JSON | Zeek LTS from the project's OBS Debian repo (`docker/GoDFIR-toolz/zeek/`) |
-| [get-sybers/signatures](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/signatures/README.md) | detections: YARA + Suricata (offline replay) + Hayabusa | Debian packages + the pinned Hayabusa release (`docker/GoDFIR-toolz/signatures/`) |
+| [get-sybers/signatures](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/signatures/README.md) | detections: YARA + Suricata (offline replay) + Hayabusa + Zircolite (Sigma over Windows, Linux auditd and Sysmon for Linux) + the gomount→goyara disk scan | Debian packages + the pinned Hayabusa and Zircolite releases (`docker/GoDFIR-toolz/signatures/`) |
 | [get-sybers/byakugan](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/byakugan/README.md) | [Byakugan](https://github.com/Get-Sybers/Byakugan) CAR/STIX behaviour engine | `BYAKUGAN_REF` pin (`docker/GoDFIR-toolz/byakugan/`) |
 | [get-sybers/anamnesis](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/anamnesis/README.md) | [Anamnesis](https://github.com/Get-Sybers/Anamnesis) memory (anamnesis / MemProcFS) | `docker/GoDFIR-toolz/anamnesis/` (clone-at-build) |
 | [get-sybers/plaso](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/plaso/README.md) | [Plaso](https://github.com/log2timeline/plaso) timelining + `image_export` (dfVFS) | GIFT stable PPA (`docker/GoDFIR-toolz/plaso/`) |

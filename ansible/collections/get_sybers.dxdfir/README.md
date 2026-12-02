@@ -27,7 +27,7 @@ summary line.
 | `godfir_anamnesis` | Memory images → per-plugin JSONL (anamnesis / MemProcFS) | `get-sybers/anamnesis` |
 | `godfir_plaso` | Disk images / VM exports → `<host>.plaso` + Plaso JSON Lines, side by side | `get-sybers/plaso` (`log2timeline`, `psort`) |
 | `dxdfir_export` | The disk-image artefact export, a utility no lane includes (`processed/_extracted/`); every lane runs on the image instead | `get-sybers/gomount` (`materialise`) |
-| `godfir_signatures` | YARA / Suricata / Hayabusa / disk-scan detections | `get-sybers/signatures` (`yara`, `suricata`, `hayabusa`, `scan`) |
+| `godfir_signatures` | YARA / Suricata / Hayabusa / Zircolite / disk-scan detections | `get-sybers/signatures` (`yara`, `suricata`, `hayabusa`, `scan`, `zircolite`) |
 | `godfir_byakugan` | Processed tree → materialised MITRE CAR (build / verify / timeline) | `get-sybers/byakugan` (`build`, `timeline`) |
 | `dxdfir_exchange` | The STIX/CTI exchange with OpenCTI (export / behaviour / pull / sightings) | `get-sybers/byakugan` (`stix-export`, `stix-behaviour`, `cti-pull`, `cti-sightings`) |
 

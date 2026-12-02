@@ -25,10 +25,14 @@ filebeat.inputs:
       # own `log` key would clobber filebeat's log.file.path under
       # overwrite_keys, routing the rows to logs-dxdfir.misc-*
       # (every lane writes under <type>/<case>/...: the case is the first
-      # segment after the type, the engine or tool the second)
+      # segment after the type, the engine or tool the second). On the
+      # detections lane only suricata.jsonl and hayabusa.jsonl are indexes
+      # (their records are eve.json and timeline.jsonl beside them):
+      # yara.jsonl, the disk/UAC scan's yara/<item>/scan.jsonl and
+      # zircolite.jsonl ARE the hit records, and ship
       - '^/ingest/zeek/.*/zeek\.jsonl$'
       - '^/ingest/log2timeline/.*/(log2timeline|psort)\.jsonl$'
-      - '^/ingest/detections/[^/]+/(suricata|hayabusa|yara)/[^/]+/(suricata|hayabusa|scan)\.jsonl$'
+      - '^/ingest/detections/[^/]+/(suricata|hayabusa)/[^/]+/(suricata|hayabusa)\.jsonl$'
       - '^/ingest/windowlicker/[^/]+/goese/.*/goese\.jsonl$'
       # Zeek's http.log and websocket.log ship through the nested inputs below
       - '^/ingest/zeek/.*/http\.json$'
