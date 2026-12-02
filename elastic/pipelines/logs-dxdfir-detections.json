@@ -1,5 +1,5 @@
 {
-  "description": "The signatures lane (detections/<case>/<engine>/<item>/...): event.module is the engine (yara, suricata, hayabusa, zircolite, or byakugan's reserved tree), event.dataset <engine>.alert — for Suricata <engine>.<event_type>, so suricata.alert is the alerts and suricata.flow, suricata.dns, ... the rest of its EVE output (event.kind event; stats metric); evidence time from the engine's own timestamp field (suricata: timestamp, hayabusa and zircolite: Timestamp — YARA has none and keeps the ingest time); host.name from Hayabusa's and Zircolite's Computer, for YARA (and Zircolite's auditd rows) the scanned item; Zircolite's own columns under zircolite.*; an ECS projection of each engine's core fields (source/destination, rule.*, event.severity, message) next to the native ones. YARA's strings (every match offset) are capped at 200 per hit with the full count in yara.match_count — a single hit can carry hundreds of thousands, past the index's array-object limit.",
+  "description": "The signatures lane (detections/<case>/<engine>/<item>/...): event.module is the engine (yara, suricata, hayabusa, zircolite, or byakugan's reserved tree), event.dataset <engine>.alert — for Suricata <engine>.<event_type>, so suricata.alert is the alerts and suricata.flow, suricata.dns, ... the rest of its EVE output (event.kind event; stats metric); evidence time from the engine's own timestamp field (suricata: timestamp, hayabusa and zircolite: Timestamp — YARA has none and keeps the ingest time); host.name from Hayabusa's and Zircolite's Computer, for YARA (and Zircolite's auditd rows) the scanned item; Zircolite's own columns under zircolite.*, with zircolite.input raw or the parser lane its records mode read; an ECS projection of each engine's core fields (source/destination, rule.*, event.severity, message) next to the native ones. YARA's strings (every match offset) are capped at 200 per hit with the full count in yara.match_count — a single hit can carry hundreds of thousands, past the index's array-object limit.",
   "_meta": {
     "managed_by": "dxdfir_stack",
     "source": "elastic/pipelines/logs-dxdfir-detections.json"
@@ -14,6 +14,14 @@
         ],
         "ignore_missing": true,
         "ignore_failure": true
+      }
+    },
+    {
+      "script": {
+        "description": "zircolite's records mode writes detections/<case>/zircolite-<parser lane>/<asset>/ (the Go parsers' records, not raw logs): the engine is zircolite all the same, and zircolite.input names what it read (raw for detections/<case>/zircolite/)",
+        "lang": "painless",
+        "if": "ctx._tmp_engine instanceof String && (ctx._tmp_engine == 'zircolite' || ctx._tmp_engine.startsWith('zircolite-'))",
+        "source": "def input = ctx._tmp_engine == 'zircolite' ? 'raw' : ctx._tmp_engine.substring(10); if (!(ctx.zircolite instanceof Map)) { ctx.zircolite = [:]; } ctx.zircolite.input = input; ctx._tmp_engine = 'zircolite';"
       }
     },
     {
@@ -286,10 +294,10 @@
     },
     {
       "script": {
-        "description": "Zircolite's own columns move under zircolite.*: LogType and SourceFile, and Details/ExtraFields, which are `key: value ¦ …` STRINGS where Hayabusa's Details is an object (mapped flattened). Its Tactics/Techniques are in threat.* now, and an auditd row's EventID is the record type (EXECVE), not a number: event.code already carries it, so the bare column goes rather than fight Hayabusa's numeric EventID.",
+        "description": "Zircolite's own columns move under zircolite.*: LogType and SourceFile, and Details/ExtraFields, which are `key: value ¦ …` STRINGS where Hayabusa's Details is an object (mapped flattened). Its Tactics/Techniques are in threat.* now, and an auditd row's EventID is the record type (EXECVE), not a number: event.code already carries it, so the bare column goes rather than fight Hayabusa's numeric EventID. In records mode the row's Parser (the Go sub-tool whose records matched) moves there too.",
         "lang": "painless",
         "if": "ctx._tmp_engine == 'zircolite'",
-        "source": "Map names = ['LogType': 'log_type', 'SourceFile': 'source_file', 'Details': 'details', 'ExtraFields': 'extra_fields']; Map z = new HashMap(); for (def e : names.entrySet()) { def v = ctx.remove(e.getKey()); if (v != null) { z[e.getValue()] = v; } } if (!z.isEmpty()) { ctx.zircolite = z; } ctx.remove('Tactics'); ctx.remove('Techniques'); if (ctx.EventID != null && !(ctx.EventID instanceof Number)) { ctx.remove('EventID'); } for (String k : ['Channel', 'RecordID']) { if (ctx.containsKey(k) && ctx[k] == null) { ctx.remove(k); } }"
+        "source": "Map names = ['LogType': 'log_type', 'Parser': 'parser', 'SourceFile': 'source_file', 'Details': 'details', 'ExtraFields': 'extra_fields']; Map z = ctx.zircolite instanceof Map ? ctx.zircolite : new HashMap(); for (def e : names.entrySet()) { def v = ctx.remove(e.getKey()); if (v != null) { z[e.getValue()] = v; } } if (!z.isEmpty()) { ctx.zircolite = z; } ctx.remove('Tactics'); ctx.remove('Techniques'); if (ctx.EventID != null && !(ctx.EventID instanceof Number)) { ctx.remove('EventID'); } for (String k : ['Channel', 'RecordID']) { if (ctx.containsKey(k) && ctx[k] == null) { ctx.remove(k); } }"
       }
     },
     {

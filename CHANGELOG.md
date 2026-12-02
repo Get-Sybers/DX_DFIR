@@ -14,11 +14,18 @@ is `0`, anything may change without notice.
   SigmaHQ rulesets over Windows `.evtx` and over Linux auditd and Sysmon for
   Linux logs, on every event-log host, every Linux host (`raw/logs/linux`,
   newly wired into the lane as `godfir_signatures_linux_dir`), every disk
-  image and VM disk, and every UAC collection. macOS is not covered: Zircolite
-  has no macOS parser or ruleset. Records land in
-  `detections/[<case>/]zircolite/<host>/zircolite.jsonl`. The detections
+  image and VM disk, and every UAC collection. Records land in
+  `detections/[<case>/]zircolite/<host>/zircolite.jsonl`. Its **records mode**
+  also runs SigmaHQ, fitted at image build onto godaemonhunter's native record
+  fields, over what godaemonhunter already parsed for the same scope
+  (`godfir_signatures_daemonhunter_dir`), into
+  `detections/[<case>/]zircolite-daemonhunter/<asset>/`: Linux execve events,
+  sudo/cron command lines, shell history and syslog/journal keywords, and a
+  Mac's shell history. More macOS coverage (processes, file creations) waits
+  on Go parsers that emit those records. The detections
   ingest pipeline maps them to `event.module: zircolite`, `threat.*` from the
-  MITRE columns and Zircolite's own columns under `zircolite.*`, so its
+  MITRE columns and Zircolite's own columns under `zircolite.*`
+  (`zircolite.input` raw or `daemonhunter`), so its
   `Details` string never collides with Hayabusa's `Details` object; an
   auditd row names no host, so the scanned item stands in. `dx process logs`
   and collection-scoped runs scope `logs/linux` for the lane, and its

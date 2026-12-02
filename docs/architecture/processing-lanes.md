@@ -27,7 +27,7 @@ staged as `logs/<os>/<host>/`), and the tool's own items under that.
 | **godaemonhunter** (`daemonhunter`, `hunt`) | Linux and macOS hosts: loose logs / root trees (`raw/logs/linux/<host>/`), every disk image, run ON the image, and every **UAC collection** (`raw/UAC/`: the `uac-<host>-<os>-<ts>.tar.gz\|.tar\|.zip` the Unix-like Artifacts Collector writes), hunted ON like an image | The GoDFIR-toolz daemon matrix: Layer 1 (gohost, gousers, gonetwork; gomachost, gomacusers for a Mac) into a per-host knowledge store, then the daemon parsers (gojournal, goauditd, gowtmp, gosyslog, gounit, gocron, goshell, gotrash, goctl, golaunchd) enriched by it, one run per (parser, host); a Mac's System volume pulled in a second pass | `get-sybers/godaemonhunter` | `daemonhunter/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` + `knowledge/<host>/` |
 | **anamnesis** (`memory`) | Memory images (`raw/memory`) | [anamnesis](https://github.com/Get-Sybers/Anamnesis) (MemProcFS) | `get-sybers/anamnesis` | `anamnesis/[<collection>/]<image>/plugins/*.jsonl` + `car.db` |
 | **plaso** (`log2timeline`, `psort`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`), read by the image's baked gomount | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
-| **signatures** | loose files · memory · PCAPs · event-log hosts · Linux hosts · disk images (+ their export) · UAC collections | YARA · Suricata replay · Hayabusa Sigma · Zircolite Sigma (Windows, Linux auditd, Sysmon for Linux) · gomount→goyara disk scan (five sub-tools of one image) | `get-sybers/signatures` | `detections/[<collection>/]{yara,suricata,hayabusa,zircolite}/<host>/` |
+| **signatures** | loose files · memory · PCAPs · event-log hosts · Linux hosts · disk images (+ their export) · UAC collections | YARA · Suricata replay · Hayabusa Sigma · Zircolite Sigma (Windows, Linux auditd, Sysmon for Linux) · gomount→goyara disk scan (five sub-tools of one image) | `get-sybers/signatures` | `detections/[<collection>/]{yara,suricata,hayabusa,zircolite,zircolite-daemonhunter}/<host>/` |
 
 `godfir-toolz` is a group alias: it runs `gowindowlicker` + `godaemonhunter`.
 Disk images are exported once into the shared stage
@@ -71,7 +71,10 @@ root volume is the `[root]/` tree. Each confirms a collection by content
   image's volume: hits in `detections/[<collection>/]yara/<archive>/scan.jsonl`.
   Its `zircolite` sub-tool pulls the collection's auditd and syslog files and
   runs the Linux Sigma rules over them (auditd, Sysmon for Linux):
-  `detections/[<collection>/]zircolite/<archive>/zircolite.jsonl`. See
+  `detections/[<collection>/]zircolite/<archive>/zircolite.jsonl`; its
+  records mode runs SigmaHQ, fitted onto godaemonhunter's records, over what
+  godaemonhunter parsed of the collection:
+  `detections/[<collection>/]zircolite-daemonhunter/<asset>/`. See
   [Signature rules](../Signature-Rules.md#zircolite-sigma-over-windows-linux-auditd-and-sysmon-for-linux).
 
 A collection that already has output is not identified again on a rerun,

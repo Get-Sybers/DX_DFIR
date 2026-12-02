@@ -184,22 +184,34 @@ evidence tree:
   Windows event logs and the Linux `var/log/audit/*`, `var/log/syslog*` and
   `var/log/messages*` into `/work` while Zircolite runs.
 
-What it reads, per platform:
+What it reads, per platform, in each of its two modes:
 
-| Platform | Logs | Baked ruleset (SigmaHQ, DRL-1.1) |
+| Platform | Raw mode: the logs, Zircolite's own parsers and rulesets | Records mode: godaemonhunter's records, SigmaHQ fitted at image build |
 |---|---|---|
-| Windows | `.evtx` (Security, System, Sysmon, PowerShell, …) | `rules_windows_merged.json` (4529 rules) |
-| Linux | auditd `audit.log*` (rotations too); Sysmon for Linux in `syslog*`/`messages*` | `rules_linux.json` (217 rules) |
-| macOS | none | none |
+| Windows | `.evtx` (Security, System, Sysmon, PowerShell, …): `rules_windows_merged.json` (4529 rules) | not yet |
+| Linux | auditd `audit.log*` (rotations too); Sysmon for Linux in `syslog*`/`messages*`: `rules_linux.json` (217 rules) | execve events (122 `process_creation` rules), sudo/cron command lines and shell history (13), typed sudo lines (1), syslog and journal keywords (26) |
+| macOS | none | shell history (7 `process_creation` rules) |
 
-**macOS is not covered.** Zircolite has no macOS log parser and no macOS
-ruleset: SigmaHQ's macOS rules are written against process-creation and
-file-event telemetry from an EDR, which a disk image or a UAC collection does
-not hold (the unified log is a binary store Zircolite cannot read). A Mac is
-still processed: it yields no Zircolite detections, and the YARA scan still
-covers its files.
+**Records mode** reads what godaemonhunter already parsed for the same scope
+(`processed/daemonhunter/[<collection>/]<sub-tool>/<asset>.jsonl`), so a host
+is detected on its raw logs, its parsed records, or both; the lane runs after
+godaemonhunter. Signatures parses no log for it: at image build it fetches
+SigmaHQ at the revision Zircolite's own rulesets come from and fits each rule
+onto the records' native fields with a pySigma processing pipeline
+(`Image` → `Exe`, `CommandLine` → `Proctitle`, the record type as a
+condition), dropping a rule that needs a field the records lack. Its
+detections land in `detections/[<collection>/]zircolite-daemonhunter/<asset>/zircolite.jsonl`.
 
-**Your own rules:** `godfir_signatures_zircolite_rules` names a Zircolite
+**macOS.** SigmaHQ's 75 macOS rules are 70 `process_creation` and 5
+`file_event` rules over `Image`, `CommandLine`, `ParentImage` and
+`TargetFilename`. They are not tied to an EDR: any record of a process
+execution or a file creation feeds them, and the command-line-only ones
+already run over a Mac's shell history. The rest wait on Go parsers that emit
+those records for a Mac (processes from UAC's `live_response` listings, file
+creations from FSEvents). Zircolite's own rulesets leave macOS out only
+because its rules build has no macOS profile.
+
+**Your own rules** (raw mode): `godfir_signatures_zircolite_rules` names a Zircolite
 JSON ruleset, or a Sigma YAML rule or directory of them (Zircolite converts
 Sigma with pySigma at run time). It is mounted read-only at
 `/rules/zircolite/<its name>` (the name is kept: Zircolite tells JSON from
@@ -216,13 +228,14 @@ ansible-playbook ansible/collections/get_sybers.dxdfir/playbooks/dxdfir-process-
     -e godfir_signatures_zircolite_min_level=medium
 ```
 
-Detections land in `detections/[<collection>/]zircolite/<host>/zircolite.jsonl`,
+Raw mode's detections land in `detections/[<collection>/]zircolite/<host>/zircolite.jsonl`,
 one row per detection: Zircolite's timeline columns (`Timestamp`, `Computer`,
 `Channel`, `EventID`, `Level`, `RuleTitle`, `RuleID`, `Tactics`,
-`Techniques`, `Details`, …) plus `LogType` (`evtx`, `auditd` or
-`sysmon_linux`). In Elasticsearch they are `event.module: zircolite`, with
+`Techniques`, `Details`, …) plus `LogType` (raw: `evtx`, `auditd` or
+`sysmon_linux`; records: the target, such as `auditd_exec`, with `Parser`). In Elasticsearch they are `event.module: zircolite`, with
 `threat.tactic.name`/`threat.technique.id` from the MITRE columns and
-Zircolite's own columns under `zircolite.*`. An auditd record names no host
+Zircolite's own columns under `zircolite.*`, with `zircolite.input` `raw` or
+`daemonhunter`. An auditd record names no host
 (Zircolite writes `offline`), so the host folder, image or collection stands
 in as `host.name`.
 

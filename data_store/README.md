@@ -36,7 +36,7 @@ data_store/
        ├── daemonhunter/[<collection>/]<subtool>/<host>/<item>/  # the Linux daemon parsers; knowledge/<host>/ is Layer 1
        ├── anamnesis/[<collection>/]<image>/                     # anamnesis (MemProcFS) JSONL per plugin + car.db
        ├── log2timeline/[<collection>/]<host>/                   # <host>.plaso (reusable by Timesketch) + timeline.jsonl, side by side
-       ├── detections/[<collection>/]{yara,suricata,hayabusa,zircolite}/<host>/  # detection JSONL (the disk and UAC scan land under yara/)
+       ├── detections/[<collection>/]{yara,suricata,hayabusa,zircolite,zircolite-daemonhunter}/<host>/  # detection JSONL (the disk and UAC scan land under yara/; zircolite-daemonhunter: Sigma over godaemonhunter's records)
        ├── detections/byakugan/                                  # reserved for the engine's own detections
        ├── _extracted/[<collection>/]<image>/export/             # the disk-image artefact export (a utility; staging, never shipped)
        ├── _scratch/<lane>/[<collection>/]<host>/                # the host lanes' /work while they run ON an image (emptied after each)

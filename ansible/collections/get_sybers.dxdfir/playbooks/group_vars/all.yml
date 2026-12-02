@@ -149,6 +149,9 @@ godfir_signatures_linux_dir: "{{ dxdfir_linux_dir }}"
 # the scan sub-tool streams each UAC collection's [root]/ tree like an image,
 # and zircolite reads its auditd and syslog files
 godfir_signatures_uac_dir: "{{ dxdfir_uac_dir }}"
+# zircolite's records mode: SigmaHQ fitted onto the records godaemonhunter
+# already wrote for the same scope (the lane runs after godaemonhunter)
+godfir_signatures_daemonhunter_dir: "{{ dxdfir_processed_dir }}/daemonhunter{{ dxdfir_scope }}"
 godfir_signatures_out_dir: "{{ dxdfir_processed_dir }}/detections{{ dxdfir_scope }}"
 godfir_signatures_work_dir: "{{ dxdfir_scratch_dir }}/signatures{{ dxdfir_scope }}"
 
