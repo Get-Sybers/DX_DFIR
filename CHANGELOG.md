@@ -24,6 +24,11 @@ is `0`, anything may change without notice.
   [processing lanes](docs/architecture/processing-lanes.md).
 
 ### Fixed
+- **The YARA disk and UAC scan's hits never reached Elasticsearch.**
+  Filebeat's run-summary exclude list named `yara/<item>/scan.jsonl`, but
+  that file is the scan's hit records, not an index. Only `suricata.jsonl`
+  and `hayabusa.jsonl` are excluded now, so the scan's hits on disk images
+  and UAC collections ship with the YARA processing they already had.
 - **`dx process` counted no detections for a collection-scoped signatures
   run.** The progress watcher looked under `detections/<sub-tool>/<collection>/`,
   but the lane writes `detections/<collection>/<sub-tool>/` (group_vars'
