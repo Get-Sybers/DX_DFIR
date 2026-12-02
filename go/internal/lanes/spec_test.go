@@ -66,9 +66,10 @@ func TestOutDirScopesToTheCollection(t *testing.T) {
 	if got := s.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "windowlicker", "case-a") {
 		t.Fatal(got)
 	}
-	// the detection lane nests the collection under each sub-tool: its dir is always the leaf
+	// the detection lane too: its sub-tool trees sit under the collection
+	// (godfir_signatures_out_dir is detections{{ dxdfir_scope }})
 	d, _ := SpecByName("signatures")
-	if got := d.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "detections") {
+	if got := d.outDir("/r", "case-a"); got != filepath.Join("/r", "data_store", "processed", "detections", "case-a") {
 		t.Fatal(got)
 	}
 }
@@ -108,11 +109,15 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.tar.gz.plaso"), 9)
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "log2timeline.jsonl"), 3)
 
-	touch(t, p("detections", "suricata", "case-a", "cap1", "suricata.jsonl"), 3)
-	touch(t, p("detections", "hayabusa", "case-a", "HOST01", "hayabusa.jsonl"), 3)
-	touch(t, p("detections", "yara", "case-a", "img.E01", "scan.jsonl"), 3)
-	// yara over loose files beside the disk scan's hits
-	touch(t, p("detections", "yara", "case-a", "notes", "yara.jsonl"), 3)
+	// detections/<collection>/<sub-tool>/<item>/ — the layout group_vars writes
+	touch(t, p("detections", "case-a", "suricata", "cap1", "suricata.jsonl"), 3)
+	touch(t, p("detections", "case-a", "hayabusa", "HOST01", "hayabusa.jsonl"), 3)
+	touch(t, p("detections", "case-a", "yara", "img.E01", "scan.jsonl"), 3)
+	// the scan over a UAC collection, and yara over loose files
+	touch(t, p("detections", "case-a", "yara", "uac-web01-linux-20260101000000.tar.gz", "scan.jsonl"), 3)
+	touch(t, p("detections", "case-a", "yara", "notes", "yara.jsonl"), 3)
+	// another case's detections are not this run's
+	touch(t, p("detections", "case-b", "suricata", "cap9", "suricata.jsonl"), 3)
 
 	// staging is never counted
 	touch(t, p("_extracted", "case-a", "img.E01", "export", "Windows", "gore.jsonl"), 3)
@@ -123,13 +128,17 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	}
 	for name, n := range want {
 		s, _ := SpecByName(name)
-		if got := s.countDone(s.outDir(root, "case-a"), "case-a"); got != n {
+		if got := s.countDone(s.outDir(root, "case-a")); got != n {
 			t.Errorf("%s: done = %d, want %d", name, got, n)
 		}
 		// a loose run counts from the leaf, where the scoped folders also sit
-		if got := s.countDone(s.outDir(root, ""), ""); got != n {
+		if got := s.countDone(s.outDir(root, "")); got != n {
 			t.Errorf("%s (leaf): done = %d, want %d", name, got, n)
 		}
+	}
+	// a scoped detection run counts its own collection's sub-tools only
+	if ds, _ := SpecByName("signatures"); ds.countDone(ds.outDir(root, "case-b")) != 1 {
+		t.Errorf("signatures (case-b): done = %d, want 1 (suricata only)", ds.countDone(ds.outDir(root, "case-b")))
 	}
 	// the plaso heartbeat follows the biggest storage file, wherever it sits
 	ps, _ := SpecByName("plaso")

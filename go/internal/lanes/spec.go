@@ -167,14 +167,12 @@ func LaneWords() []string {
 }
 
 // outDir resolves the processed output directory for this lane: the leaf, or
-// <leaf>/<collection> for a collection-scoped run — the same rule the roles'
-// dxdfir_<lane>_collection default applies.
-//
-// The detection lane is the exception: its leaf holds one tree per sub-tool
-// and the collection sits under EACH of them (detections/<sub-tool>/<collection>/),
-// so its outDir is always the leaf and countDone scopes per sub-tool.
+// <leaf>/<collection> for a collection-scoped run — the same rule group_vars
+// applies to every lane's output root (<leaf>{{ dxdfir_scope }}). The
+// detection lane follows it too: its sub-tool trees sit under the collection
+// (detections/<collection>/{yara,suricata,hayabusa}/<item>/).
 func (s Spec) outDir(repoRoot, collection string) string {
-	if collection != "" && s.Name != "signatures" {
+	if collection != "" {
 		return filepath.Join(repoRoot, "data_store", "processed", s.OutLeaf, collection)
 	}
 	return filepath.Join(repoRoot, "data_store", "processed", s.OutLeaf)
@@ -218,7 +216,7 @@ func (s Spec) matchExt(path string) bool {
 // done markers each tool writes, at any depth (a collection-scoped run's
 // items sit under <leaf>/<collection>/, the host lanes' under
 // <subtool>/<host>/<item>/), never inside a `_`-prefixed staging directory.
-func (s Spec) countDone(outDir, collection string) int {
+func (s Spec) countDone(outDir string) int {
 	switch s.Name {
 	case "zeek":
 		// one output folder per capture; zeek.jsonl is the index that marks it done
@@ -239,13 +237,12 @@ func (s Spec) countDone(outDir, collection string) int {
 		// completion marker per image: log2timeline.jsonl (the index, written last)
 		return countFilesNamed(outDir, "log2timeline.jsonl")
 	case "signatures":
-		// spinner: count the terminal detection outputs that have landed
+		// spinner: count the sub-tools whose output has landed — each writes a
+		// file of its own name (suricata's and hayabusa's index, yara's and the
+		// scan's records), found at any depth under the lane's output root
 		done := 0
-		for _, sub := range [][2]string{
-			{"suricata", "suricata.jsonl"}, {"hayabusa", "hayabusa.jsonl"},
-			{"yara", "yara.jsonl"}, {"yara", "scan.jsonl"},
-		} {
-			if countFilesNamed(filepath.Join(outDir, sub[0], collection), sub[1]) > 0 {
+		for _, name := range []string{"suricata.jsonl", "hayabusa.jsonl", "yara.jsonl", "scan.jsonl"} {
+			if countFilesNamed(outDir, name) > 0 {
 				done++
 			}
 		}

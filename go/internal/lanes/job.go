@@ -146,7 +146,7 @@ func (j *Job) runLane(ctx context.Context, updates chan<- model.Update, lane *mo
 	var tail []string
 	var curItem string // the file/host ansible last reported working on, if any
 	refresh := func() {
-		lane.Done = lr.Spec.countDone(outDir, lr.Collection)
+		lane.Done = lr.Spec.countDone(outDir)
 		if lane.Total > 0 && lane.Done > lane.Total {
 			lane.Total = lane.Done // outputs can exceed a stale denominator
 		}

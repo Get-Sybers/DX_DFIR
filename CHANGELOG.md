@@ -23,6 +23,14 @@ is `0`, anything may change without notice.
   row's `file.path` to the file it describes. See
   [processing lanes](docs/architecture/processing-lanes.md).
 
+### Fixed
+- **`dx process` counted no detections for a collection-scoped signatures
+  run.** The progress watcher looked under `detections/<sub-tool>/<collection>/`,
+  but the lane writes `detections/<collection>/<sub-tool>/` (group_vars'
+  `godfir_signatures_out_dir`, and the layout Filebeat routes). It now scopes
+  like every other lane (`detections/<collection>/`) and counts each
+  sub-tool's own output file there. The docs' layout lines say the same.
+
 ### Changed
 - **Plaso timelines land beside their storage file.** With the new
   `godfir_run` pin, an image's storage file is
