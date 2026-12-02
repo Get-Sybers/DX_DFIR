@@ -69,8 +69,13 @@ var Specs = []Spec{
 		Exts:         append(imageExts(), archiveExts()...),
 		Summary:      "disk images/VMs and UAC collections -> super timeline"},
 	{Name: "signatures", Title: "signatures", Kind: model.KindSpinner, OutLeaf: "detections",
-		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "UAC"}, Exts: nil,
-		Summary: "yara/suricata over files, memory and captures; hayabusa + the disk scan on every disk image; yara over UAC collections"},
+		// every raw subdir the lane reads (collection.LANES scopes the same set):
+		// suricata over pcaps, yara over memory and loose files (other_raw_data),
+		// hayabusa over event logs and disk images, and the scan (gomount | goyara)
+		// over every disk image, VM disk and UAC collection
+		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "other_raw_data", "UAC"},
+		Exts:         nil,
+		Summary:      "yara/suricata over files, memory and captures; hayabusa + the yara disk scan on every disk image; the yara scan over UAC collections"},
 }
 
 // Groups are the names that expand to several lanes: `all` is every lane in

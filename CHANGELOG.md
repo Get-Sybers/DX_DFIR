@@ -30,6 +30,12 @@ is `0`, anything may change without notice.
   `godfir_signatures_out_dir`, and the layout Filebeat routes). It now scopes
   like every other lane (`detections/<collection>/`) and counts each
   sub-tool's own output file there. The docs' layout lines say the same.
+- **`dx process logs` and `dx process other_raw_data` skipped the detection
+  lane.** Its spec listed only pcaps, disk images, VM files, memory and UAC,
+  though the lane also runs Hayabusa over `logs/winevt` and yara over
+  `other_raw_data`. The spec now reads every subdir the collection map scopes
+  for it, and a test holds every lane's spec and collection scoping to the
+  same set.
 
 ### Changed
 - **Plaso timelines land beside their storage file.** With the new
