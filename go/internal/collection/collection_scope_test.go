@@ -52,3 +52,30 @@ func TestLanesScopeEveryRawInput(t *testing.T) {
 		t.Fatal("no dxdfir_* vars parsed from group_vars/all.yml")
 	}
 }
+
+// Every lane that reads a UAC collection — godaemonhunter on the archive,
+// plaso and signatures through its stage — is scoped to the collection's UAC
+// subdir by dxdfir_uac_dir, or a collection-scoped run would stage and read
+// the loose raw/UAC instead.
+func TestUACScopesEveryLaneThatReadsIt(t *testing.T) {
+	want := map[string]bool{"godaemonhunter": false, "plaso": false, "signatures": false}
+	for _, lane := range LANES {
+		for i, sub := range lane.Subdirs {
+			if sub != "UAC" {
+				continue
+			}
+			if lane.InputVars[i] != "dxdfir_uac_dir" {
+				t.Errorf("%s scopes UAC via %s, want dxdfir_uac_dir", lane.Name, lane.InputVars[i])
+			}
+			if _, ok := want[lane.Name]; !ok {
+				t.Errorf("%s reads UAC but is not expected to", lane.Name)
+			}
+			want[lane.Name] = true
+		}
+	}
+	for name, ok := range want {
+		if !ok {
+			t.Errorf("%s does not scope the UAC subdir", name)
+		}
+	}
+}

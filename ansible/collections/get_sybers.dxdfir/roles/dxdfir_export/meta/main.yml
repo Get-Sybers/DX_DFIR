@@ -4,11 +4,13 @@ galaxy_info:
   namespace: get_sybers
   author: Get-Sybers
   description: >-
-    The disk-image artefact export, a utility no lane includes: gomount's
-    materialise verb pulls the requested artefact sets out of every
-    discovered image into processed/_extracted/[<collection>/]<image>, for
-    an operator who wants the artefact set on disk (the lanes run ON the
-    image instead). Runs the get-sybers/gomount image from its contract.
+    gomount's materialise stages. main: the disk-image artefact export, a
+    utility no lane includes, pulling the requested artefact sets out of every
+    discovered image into processed/_extracted/[<collection>/]<image> for an
+    operator who wants them on disk (the lanes run ON the image instead).
+    uac: every UAC collection staged once as a host root under
+    processed/_uac/[<collection>/]<item>, which the plaso and signatures lanes
+    read. Runs the get-sybers/gomount image from its contract.
   company: Get-Sybers
   license: MIT
   min_ansible_version: "2.15"

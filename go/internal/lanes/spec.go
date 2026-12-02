@@ -62,12 +62,15 @@ var Specs = []Spec{
 		Exts:    dotset(".dmp", ".mem", ".lime", ".vmem", ".raw", ".dump", ".bin"),
 		Summary: "memory images -> plugin JSONL"},
 	{Name: "plaso", Title: "plaso", Kind: model.KindHeartbeat, OutLeaf: "log2timeline",
-		Aliases:      []string{"log2timeline", "psort"},
-		InputSubdirs: []string{"disk_images", "VM_files"}, Exts: imageExts(),
-		Summary: "disk images/VMs -> super timeline"},
+		Aliases: []string{"log2timeline", "psort"},
+		// a UAC collection is timelined from its stage (processed/_uac/), one
+		// item per archive, so the archives count beside the images
+		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
+		Exts:         append(imageExts(), archiveExts()...),
+		Summary:      "disk images/VMs and UAC collections -> super timeline"},
 	{Name: "signatures", Title: "signatures", Kind: model.KindSpinner, OutLeaf: "detections",
-		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory"}, Exts: nil,
-		Summary: "yara/suricata over files, memory and captures; hayabusa + the disk scan on every disk image"},
+		InputSubdirs: []string{"pcaps", "disk_images", "VM_files", "memory", "UAC"}, Exts: nil,
+		Summary: "yara/suricata over files, memory and captures; hayabusa + the disk scan on every disk image; yara over UAC collections"},
 }
 
 // Groups are the names that expand to several lanes: `all` is every lane in
@@ -89,6 +92,14 @@ func init() {
 func imageExts() []string {
 	return dotset(".e01", ".ex01", ".raw", ".dd", ".img", ".vmdk", ".vhd",
 		".vhdx", ".qcow2", ".qcow", ".vdi", ".dmg", ".sparseimage", ".aff4", ".001", ".bin")
+}
+
+// archiveExts lists the containers a UAC collection comes in — the
+// dxdfir_evidence_archive_regex the roles discover them with (.tar.gz counts
+// by its last extension). The acquisition-log sidecar (uac-<…>.log) never
+// matches, so each collection counts once.
+func archiveExts() []string {
+	return dotset(".gz", ".tgz", ".tar", ".zip")
 }
 
 // imagePart matches the parts of ANOTHER image item — a VMDK's flat or split

@@ -153,7 +153,8 @@ func (j *Job) runLane(ctx context.Context, updates chan<- model.Update, lane *mo
 		switch lr.Spec.Kind {
 		case model.KindHeartbeat:
 			lane.Cur = largestFileMatching(outDir, func(n string) bool { return strings.HasSuffix(n, ".plaso") })
-			lane.Detail = fmt.Sprintf("%d/%d images · %s", lane.Done, lane.Total, humanElapsed(lane.Started))
+			// items: the disk images and the staged UAC collections alike
+			lane.Detail = fmt.Sprintf("%d/%d items · %s", lane.Done, lane.Total, humanElapsed(lane.Started))
 		case model.KindSpinner:
 			lane.Detail = "scanning · " + humanElapsed(lane.Started)
 		default:

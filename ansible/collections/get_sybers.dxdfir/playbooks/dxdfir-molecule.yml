@@ -18,9 +18,12 @@
     # The per-tool lane scenarios moved upstream with the run machinery: the
     # get_sybers.godfir_run lanes are molecule-tested in that collection and the
     # playbooks include them DIRECTLY (group_vars wires their godfir_* inputs).
-    # What remains DX_DFIR-specific is evidence discovery, tested offline here.
+    # What remains DX_DFIR-specific is evidence discovery and the UAC stage
+    # (dxdfir_export's `uac` entry point, build-only against the imported
+    # engine in .ansible/collections), tested offline here.
     dxdfir_molecule_roles:
       - dxdfir_evidence
+      - dxdfir_export
       - dxdfir_stack
   tasks:
     - name: "dxdfir-molecule | the runner image exists (built once, cached)"

@@ -2,8 +2,10 @@
 # dxdfir_export: the disk-image artefact export, a utility — gomount's
 # materialise verb pulls the Windows and Linux artefact sets out of every disk
 # image the caller's trees hold, once per image, into the one canonical stage.
-# No lane includes it (every lane runs ON the image); an operator's own
-# playbook can. No mount, no FUSE, no privilege: gomount decodes
+# No lane includes that (every lane runs ON the image); an operator's own
+# playbook can. Its `uac` entry point is the exception: the plaso and
+# signatures lanes include it to stage UAC collections, which neither tool can
+# read as an archive. No mount, no FUSE, no privilege: gomount decodes
 # the image (E01/Ex01, raw, VMDK, VHDX, VHD, QCOW2, VDI) and reads the OS
 # volume's filesystem (NTFS, ext2/3/4, XFS, vfat; LVM2 peeled) in-process.
 
@@ -42,3 +44,33 @@ dxdfir_export_gomount_contract: "{{ role_path }}/files/contract.yml"
 dxdfir_export_gomount_image: ""
 
 dxdfir_export_force: false
+
+# ---- the `uac` entry point (tasks_from: uac): the UAC collection stage ------
+# plaso's log2timeline and the signatures' yara read a staged tree, never an
+# archive, so gomount materialises every UAC collection (uac-<host>-<os>-<ts>
+# .tar.gz|.tar|.zip) under these trees ONCE into a host root they both read.
+# The caller lists the trees (the UAC lane); empty or absent trees are skipped.
+dxdfir_export_uac_trees: []
+
+# one folder per collection, holding the host's [root]/ files at their own
+# paths (+ materialise.jsonl, the origin manifest and done marker), so a tool
+# reads it as that host's root
+dxdfir_export_uac_stage_dir: >-
+  {{ dxdfir_export_repo_root }}/data_store/processed/_uac{{
+  ('/' ~ dxdfir_export_collection) if dxdfir_export_collection | length > 0 else '' }}
+
+# disk-backed scratch bound at /work as gomount's TMPDIR: a gzip'd collection is
+# decompressed once into a spool there while it is read
+dxdfir_export_uac_work_dir: >-
+  {{ dxdfir_export_repo_root }}/data_store/processed/_scratch/uac{{
+  ('/' ~ dxdfir_export_collection) if dxdfir_export_collection | length > 0 else '' }}
+
+# what volume 1, [root] (the host's files), contributes: gomount --select globs
+# (a base-name glob, or a volume path when it holds '/'); '*' is every file
+dxdfir_export_uac_root_selects: ["*"]
+
+# what volume 2, uac (the collector's own output), contributes, staged under
+# <item>/<meta dir>/: the bodyfile — the live host's full MAC-time listing,
+# which plaso's bodyfile parser reads; empty skips the volume
+dxdfir_export_uac_meta_selects: ["bodyfile/*"]
+dxdfir_export_uac_meta_dir: "[uac]"

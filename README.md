@@ -13,7 +13,7 @@
 
 1. **Processes** each kind of evidence with the right specialist tool, in a hardened
    container: Zeek for PCAPs, goevtx for Windows logs, anamnesis (MemProcFS) for memory,
-   Plaso and the GoDFIR-toolz parsers for disk images.
+   Plaso and the GoDFIR-toolz parsers for disk images and UAC collections.
 2. **Normalises** all of it into one common shape, the
    [MITRE CAR](https://car.mitre.org/data_model/) data model, written out as plain
    per-object JSONL files you can read, diff, and grep.

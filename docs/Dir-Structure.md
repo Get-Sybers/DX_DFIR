@@ -33,7 +33,7 @@ tool's contract; no host python).
         │   └── logs/winevt/<host>/                   # Windows event logs (.evtx), one folder per host
         │   └── logs/linux/<host>/                    # Linux logs / staged root trees, one folder per host
         │   └── logs/macOS/<host>/                    # macOS logs (staged; no lane reads them yet)
-        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (the godaemonhunter lane)
+        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (godaemonhunter; plaso and signatures' yara through _uac/)
         │   └── disk_images/                          # Forensic disk images (E01, QCOW, AFF, raw)
         │   └── VM_files/                             # VM disk exports (one folder per VM)
         │   └── memory/                               # Memory captures (raw dumps, crash/minidumps)
@@ -64,7 +64,8 @@ tool's contract; no host python).
             │   └── byakugan/                         # reserved for the engine's own detections
             │
             ├── _extracted/[<collection>/]<image>/    # the disk-image artefact export, a utility (staging: never a source, never shipped)
-            └── _scratch/<lane>/[<collection>/]<host>/ # the host lanes' per-image /work while they run ON an image (emptied after each)
+            ├── _uac/[<collection>/]<item>/           # each UAC collection staged once as a host root for plaso + yara (staging: never a source, never shipped)
+            └── _scratch/<lane>/[<collection>/]<host>/ # the host lanes' per-image /work while they run ON an image (emptied after each); _scratch/uac/ spools a gzip'd UAC collection while it is staged
             │
             └── byakugan/
             │   └── <source>/                         # the materialised CAR: car_<object>.jsonl (+ car_relationships.jsonl)

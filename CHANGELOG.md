@@ -7,6 +7,20 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+### Added
+- **log2timeline and signatures over UAC collections.** The plaso and signatures
+  lanes now read the `UAC` lane as well as godaemonhunter. Neither tool reads an
+  archive, so each lane first stages every collection once as a host root:
+  gomount `materialise` of the collection's `[root]/` files and UAC's
+  `bodyfile/`, into `data_store/processed/_uac/[<collection>/]<item>/`, never
+  shipped. A gzip'd collection is spooled on the disk-backed `_scratch/uac/`.
+  Plaso then makes a second pass over the stage with
+  `linux,macos,bodyfile,!filestat`: UAC's bodyfile supplies the host's real
+  file-system times, and the stat of the staged copies is dropped. Signatures
+  makes a second pass with yara, one target per collection. `dx process UAC`
+  and collection-scoped runs pick up both lanes. See
+  [processing lanes](docs/architecture/processing-lanes.md#uac-collections-in-plaso-and-signatures).
+
 ## [0.7.0] - 2026-10-20
 
 The arc since 0.6.0: the host Python package is gone and the CLI is the Go `dx`

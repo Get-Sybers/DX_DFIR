@@ -17,9 +17,10 @@ argument_specs:
         declares no run. On exit dxdfir_export_hosts lists every exported
         image ({name, export}) — the <host> level a consumer fans out over.
       - >-
-        No lane includes this role any more — gowindowlicker, godaemonhunter
-        and signatures run ON the image through their baked gomount. It is a
-        utility for an operator who wants the artefact set on disk.
+        No lane includes this entry point any more — gowindowlicker,
+        godaemonhunter and signatures run ON the image through their baked
+        gomount. It is a utility for an operator who wants the artefact set on
+        disk. (The `uac` entry point is the one the lanes include.)
     options:
       dxdfir_export_trees:
         type: list
@@ -56,3 +57,77 @@ argument_specs:
         required: false
         default: false
         description: "Re-export images that already have an export."
+  uac:
+    short_description: "UAC collections -> a staged host tree (processed/_uac) plaso and yara read, by gomount."
+    description:
+      - >-
+        For every UAC collection (uac-<host>-<os>-<ts>.tar.gz|.tar|.zip, the
+        Unix-like Artifacts Collector's archive of a host) under the trees in
+        dxdfir_export_uac_trees, runs gomount's materialise verb twice:
+        volume 1 ([root], the host's files) with dxdfir_export_uac_root_selects
+        into dxdfir_export_uac_stage_dir/<item>/, and volume 2 (uac, the
+        collector's own output) with dxdfir_export_uac_meta_selects into
+        <item>/<dxdfir_export_uac_meta_dir>/ — each with materialise.jsonl,
+        the origin manifest and done marker, at its root. <item> is the
+        archive's path relative to its tree, separators and every '.' folded
+        to '_'. The item root is the host root, so a tool reads it as that
+        host. A gzip'd collection is spooled on the disk-backed
+        dxdfir_export_uac_work_dir (gomount's TMPDIR), never the /tmp tmpfs.
+      - >-
+        Idempotent per pass: one already staged is not re-pulled unless
+        dxdfir_export_force. A tree with no collection declares no run. On
+        exit dxdfir_export_uac_hosts lists every staged collection
+        ({name, root, archive}); one gomount could not open is named in a
+        note and left out. The plaso and signatures lanes include this entry
+        point; neither tool reads an archive.
+    options:
+      dxdfir_export_uac_trees:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: "The trees to recurse for UAC collections (the UAC lane); missing or empty entries are skipped."
+      dxdfir_export_collection:
+        type: str
+        required: false
+        default: ""
+        description: "The collection this run is scoped to; the stage and scratch land one level down (/<collection>)."
+      dxdfir_export_uac_stage_dir:
+        type: str
+        required: false
+        description: "Where the staged collections land (default data_store/processed/_uac[/<collection>]); one folder per collection."
+      dxdfir_export_uac_work_dir:
+        type: str
+        required: false
+        description: "Disk-backed scratch bound at /work as gomount's TMPDIR (default data_store/processed/_scratch/uac[/<collection>])."
+      dxdfir_export_uac_root_selects:
+        type: list
+        elements: str
+        required: false
+        default: ["*"]
+        description: "gomount --select globs pulled from volume 1, [root] (a base-name glob, or a volume path when it holds '/'); '*' is every file."
+      dxdfir_export_uac_meta_selects:
+        type: list
+        elements: str
+        required: false
+        default: ["bodyfile/*"]
+        description: "gomount --select globs pulled from volume 2, uac (the collector's output); empty skips that volume."
+      dxdfir_export_uac_meta_dir:
+        type: str
+        required: false
+        default: "[uac]"
+        description: "The folder under each item that holds volume 2's files (one name, no '/')."
+      dxdfir_export_gomount_contract:
+        type: str
+        required: false
+        description: "The gomount contract.yml the stage runs are built from."
+      dxdfir_export_gomount_image:
+        type: str
+        required: false
+        default: ""
+        description: "Image ref overriding the gomount contract's (get-sybers/gomount:latest)."
+      dxdfir_export_force:
+        type: bool
+        required: false
+        default: false
+        description: "Re-stage collections that already have a stage."

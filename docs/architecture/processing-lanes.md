@@ -26,8 +26,8 @@ staged as `logs/<os>/<host>/`), and the tool's own items under that.
 | **gowindowlicker** (`windowlicker`, `lick`, `evtx`) | Windows hosts: loose event logs (`raw/logs/winevt/<host>/`) and disk images + VM exports (`raw/disk_images`, `raw/VM_files`), exported once by the shared [`dxdfir_export`](../../ansible/collections/get_sybers.dxdfir/roles/dxdfir_export/README.md) step | The [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) Windows parsers, each a sub-tool of one static-Go image (goevtx, gore, gosbe, gomft, goprefetch, goese, goamcache, goappcompat, gorb, gole, gojle, gowxt): one run per (parser, host) | `get-sybers/gowindowlicker` (+ `get-sybers/plaso` for the export) | `windowlicker/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` |
 | **godaemonhunter** (`daemonhunter`, `hunt`) | Linux and macOS hosts: loose logs / root trees (`raw/logs/linux/<host>/`), every disk image, run ON the image, and every **UAC collection** (`raw/UAC/`: the `uac-<host>-<os>-<ts>.tar.gz\|.tar\|.zip` the Unix-like Artifacts Collector writes), hunted ON like an image | The GoDFIR-toolz daemon matrix: Layer 1 (gohost, gousers, gonetwork; gomachost, gomacusers for a Mac) into a per-host knowledge store, then the daemon parsers (gojournal, goauditd, gowtmp, gosyslog, gounit, gocron, goshell, gotrash, goctl, golaunchd) enriched by it, one run per (parser, host); a Mac's System volume pulled in a second pass | `get-sybers/godaemonhunter` | `daemonhunter/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` + `knowledge/<host>/` |
 | **anamnesis** (`memory`) | Memory images (`raw/memory`) | [anamnesis](https://github.com/Get-Sybers/Anamnesis) (MemProcFS) | `get-sybers/anamnesis` | `anamnesis/[<collection>/]<image>/plugins/*.jsonl` + `car.db` |
-| **plaso** (`log2timeline`, `psort`) | Disk images + VM exports | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
-| **signatures** | loose files · memory · PCAPs · event-log hosts · disk images (+ their export) | YARA · Suricata replay · Hayabusa Sigma · gomount→goyara disk scan (four sub-tools of one image) | `get-sybers/signatures` | `detections/{yara,suricata,hayabusa}/[<collection>/]<host>/` |
+| **plaso** (`log2timeline`, `psort`) | Disk images + VM exports, and every **UAC collection** through its [stage](#uac-collections-in-plaso-and-signatures) | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` (+ `get-sybers/gomount` for the UAC stage) | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
+| **signatures** | loose files · memory · PCAPs · event-log hosts · disk images (+ their export) · UAC collections (YARA, through the [stage](#uac-collections-in-plaso-and-signatures)) | YARA · Suricata replay · Hayabusa Sigma · gomount→goyara disk scan (four sub-tools of one image) | `get-sybers/signatures` (+ `get-sybers/gomount` for the UAC stage) | `detections/{yara,suricata,hayabusa}/[<collection>/]<host>/` |
 
 `godfir-toolz` is a group alias: it runs `gowindowlicker` + `godaemonhunter`.
 Disk images are exported once into the shared stage
@@ -36,7 +36,8 @@ Disk images are exported once into the shared stage
 the event logs, the Linux core: gomount's `windows-core` + `linux-core` sets)
 is a utility no lane includes: gowindowlicker, godaemonhunter and signatures
 (hayabusa and the scan) all run **on** the image through the gomount baked
-into each and export nothing. An operator's playbook can write the stage
+into each and export nothing. (UAC collections have a stage of their own,
+which the plaso and signatures lanes do include: see below.) An operator's playbook can write the stage
 first; the others find every image done and skip. The stage is `_`-prefixed:
 never a CAR source, never shipped.
 
@@ -48,12 +49,14 @@ under `[root]/` with their paths intact, plus the collector's own output
 the archive, a `uac-<…>.log` acquisition log. Both land in the `UAC` lane
 (`raw/UAC/`, or `collections/<name>/UAC/`): `dx sort` claims them by
 **content** — the archive by UAC's own layout inside the zip/gzip/tar, the log
-by its banner — never by name. The lane feeds godaemonhunter alone: gomount
-reads the archive as an image whose root volume is the `[root]/` tree, so the
-layered run goes over a collection exactly as over a disk image (the same
-`linux-core` surface, the records under `daemonhunter/[<collection>/]<subtool>/<archive>/`,
-every record's `Origin` naming the archive and `[root]`). A collection made
-on a live host carries more than a disk does (`live_response/`: ps,
+by its banner — never by name. Three lanes read it. godaemonhunter hunts
+**on** the archive: gomount reads it as an image whose root volume is the
+`[root]/` tree, so the layered run goes over a collection exactly as over a
+disk image (the same `linux-core` surface, the records under
+`daemonhunter/[<collection>/]<subtool>/<archive>/`, every record's `Origin`
+naming the archive and `[root]`). plaso and signatures read it through the
+UAC stage below. A collection made on a live host carries more than a disk
+does (`live_response/`: ps,
 netstat/ss, systemctl, lsmod, who); that snapshot is not read yet
 ([godaemonhunter#8](https://github.com/Get-Sybers/godaemonhunter/issues/8)).
 Prefer UAC's `tar` output: its `zip` dereferences symlinks at collection time,
@@ -61,6 +64,50 @@ so the systemd `*.wants/` enablement links do not survive it. To build a
 collection from a Linux disk image already in a case (gomount stages the
 root tree, UAC runs over it in a throwaway container), see
 [`scripts/dev/make-uac-collection.sh`](../scripts/Scripts-Overview.md#make-uac-collection).
+
+### UAC collections in plaso and signatures
+
+Neither `log2timeline` nor `yara` reads an archive. Both read a tree. So
+before its UAC pass each of the two playbooks runs
+[`dxdfir_export`](../../ansible/collections/get_sybers.dxdfir/roles/dxdfir_export/README.md#the-uac-entry-point-the-uac-collection-stage)'s
+`uac` entry point. That stage has gomount's `materialise` pull every
+collection **once** into a host root, which both lanes then read:
+
+```
+data_store/processed/_uac/[<collection>/]<item>/…               volume 1, [root]: the host's files at their own paths
+                                         <item>/materialise.jsonl  the origin manifest = the done marker
+                                         <item>/[uac]/bodyfile/…   volume 2: UAC's bodyfile (the live host's MAC times)
+```
+
+`<item>` is the archive's name with separators and every `.` folded to `_`
+(`uac-web01-linux-20260101000000.tar.gz` → `uac-web01-linux-20260101000000_tar_gz`),
+so plaso's `<item>/<item>.plaso` and the timeline psort renders land in one
+folder. Whichever lane runs first stages the collection; the other finds it
+done and pulls nothing. A gzip'd collection is decompressed by gomount into a
+spool on the disk-backed `processed/_scratch/uac/`, never the 1 GiB `/tmp`
+tmpfs. Like `_extracted/`, `_uac/` is `_`-prefixed: never shipped, never a CAR
+source.
+
+- **plaso** makes a second pass of the lane over the stage, one item per
+  collection, into the same `log2timeline/[<collection>/]` leaf. It runs a
+  parser expression of its own, `dxdfir_uac_plaso_parsers` (default
+  `linux,macos,bodyfile,!filestat`). An explicit expression switches plaso's
+  OS-detected preset off, so `linux` and `macos` together cover every Unix
+  UAC collects. `bodyfile` reads UAC's `bodyfile.txt`, which carries the host's
+  real file-system MAC times. `!filestat` drops the stat of the staged
+  **copies**: their change and birth times belong to the staging run, not the
+  host. The item root is the host root, so plaso's preprocessing finds the
+  OS, hostname and timezone (syslog stamps carry no zone).
+- **signatures** makes a second pass with only `yara`: one target per
+  collection, hits in `detections/[<collection>/]yara/<item>/yara.jsonl`,
+  each hit's `target` the path inside the item. Hayabusa and suricata have
+  nothing to read in a Unix collection.
+
+A collection gomount cannot open (not a UAC collection after all, a truncated
+copy) writes no manifest. It is named in a note in the lane's log and both
+lanes skip it. To re-stage a collection, pass `-e dxdfir_export_force=true`.
+`--force` reprocesses the lanes' output but keeps the stage, a fixed copy of
+fixed evidence.
 
 Each tool discovers its items by **content first** (magic bytes / signatures),
 extension as a fallback, so a mislabelled `.pcap` is still recognised. Every tool

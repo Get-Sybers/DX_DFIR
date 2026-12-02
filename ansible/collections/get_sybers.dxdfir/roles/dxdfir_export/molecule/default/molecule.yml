@@ -1,0 +1,30 @@
+---
+# Offline scenario for dxdfir_export's `uac` entry point (same shape as
+# dxdfir_evidence): godfir_run_build_only builds every confined docker argv and
+# stops — no daemon, no pull, no image. The imported get_sybers.godfir_run
+# engine resolves from the checkout's own install (.ansible/collections, where
+# scripts/setup-environment.sh puts requirements.yml). Runs containerised
+# against the host daemon via playbooks/dxdfir-molecule.yml.
+prerun: false
+dependency:
+  name: galaxy
+  enabled: false
+driver:
+  name: default
+platforms:
+  - name: localhost
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../../../../../.ansible/collections
+  inventory:
+    host_vars:
+      localhost:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+        godfir_run_build_only: true
+  playbooks:
+    converge: converge.yml
+verifier:
+  name: ansible

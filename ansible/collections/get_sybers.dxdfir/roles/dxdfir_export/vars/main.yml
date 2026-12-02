@@ -1,0 +1,7 @@
+---
+# gomount's volume stack for a UAC collection (`gomount identify`; gomount
+# v0.4.0 volumes.go collectionVolumes): the host's files under [root]/ are
+# volume 1, the collector's own output (uac.log, bodyfile/, live_response/, …)
+# volume 2. Fixed by the tool, so constants, not inputs.
+dxdfir_export_uac_root_volume: 1
+dxdfir_export_uac_meta_volume: 2
