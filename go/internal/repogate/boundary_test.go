@@ -13,6 +13,7 @@ package repogate
 // content.
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,8 +48,8 @@ func git(t *testing.T, root string, args ...string) (string, int) {
 	out, err := cmd.CombinedOutput()
 	code := 0
 	if err != nil {
-		exit, isExit := err.(*exec.ExitError)
-		if !isExit {
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) {
 			t.Fatalf("git %v: %v", args, err)
 		}
 		code = exit.ExitCode()

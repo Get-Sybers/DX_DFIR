@@ -1,0 +1,41 @@
+# gitleaks findings that were read and are no secret, by fingerprint. All of them
+# are in the vendored Splunk files that left the tree in 2025 and stay in the
+# history.
+
+# a detection rule: the names of Active Directory access rights
+5a146249b9325c4ab2ee4fe6aac4a4a68eda57f6:splunk/etc/apps/PowerShell_DFIR/detections/endpoint/windows_ad_dcshadow_privileges_acl_addition.yml:generic-api-key:39
+70fc88a278acacb4078d79d2da5f2f957e247a43:splunk/dev/Get_Sybers_App/detections/endpoint/windows_ad_dcshadow_privileges_acl_addition.yml:generic-api-key:39
+
+# a vendored debugger: names of Windows registry functions assigned to variables
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/apps/SA-VSCode/bin/ptvsd/_vendored/pydevd/pydevd_attach_to_process/winappdbg/win32/advapi32.py:generic-api-key:1998
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/apps/SA-VSCode/bin/ptvsd/_vendored/pydevd/pydevd_attach_to_process/winappdbg/win32/advapi32.py:generic-api-key:2368
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/apps/SA-VSCode/bin/ptvsd/_vendored/pydevd/pydevd_attach_to_process/winappdbg/win32/advapi32.py:generic-api-key:2388
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/apps/SA-VSCode/bin/ptvsd/_vendored/pydevd/pydevd_attach_to_process/winappdbg/win32/advapi32.py:generic-api-key:2666
+
+# a vendored Splunk app: minified JavaScript
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/Splunk_ML_Toolkit/appserver/static/pages_common.js:generic-api-key:81623
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/Splunk_ML_Toolkit/appserver/static/pages_common.js:generic-api-key:83178
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/Splunk_ML_Toolkit/appserver/static/pages_common.js:sourcegraph-access-token:83042
+
+# Splunk's own script: a variable named after a key
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/search/bin/runshellscript.py:generic-api-key:38
+
+# Splunk's own documentation: example key identifiers
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/indexes.conf.spec:generic-api-key:2488
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/inputs.conf.spec:generic-api-key:4086
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/inputs.conf.spec:generic-api-key:4582
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/outputs.conf.spec:generic-api-key:2035
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/outputs.conf.spec:generic-api-key:2733
+1d3f9934dddc612ba41a6e064066d109ab3f4ebc:splunk/etc/system/README/server.conf.spec:generic-api-key:6363
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/indexes.conf.spec:generic-api-key:2488
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/inputs.conf.spec:generic-api-key:4086
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/inputs.conf.spec:generic-api-key:4582
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/outputs.conf.spec:generic-api-key:2035
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/outputs.conf.spec:generic-api-key:2733
+7dd344be62ab905ddfc395abe4de7db004a26875:splunk/etc/system/README/server.conf.spec:generic-api-key:6363
+
+# a vendored OpenPGP library: the header text it writes
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/Splunk_Security_Essentials/appserver/static/vendor/openpgp/openpgp.js:private-key:3353
+
+# a list of patterns that find credentials
+3ce847f88f1cc337ee77f92b91a9b09ede35ad87:splunk/etc/apps/Splunk_Security_Essentials/lookups/credential_patterns.csv:private-key:22

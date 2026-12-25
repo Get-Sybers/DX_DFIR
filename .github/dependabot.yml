@@ -1,10 +1,47 @@
-# The GoDFIR-toolz gitlink tracks its upstream through Dependabot: native,
-# secretless PRs that checks (test_contract_fit) and smoke validate. The
-# clone-at-build engine pins are ARG defaults in the submodule's tool
-# Dockerfiles, so the gitlink is the only pin there is.
+---
+# Dependabot: weekly, grouped pull requests, a seven-day cooldown after every
+# upstream release. Three pin sets live here: the BalrogsGate release tag in
+# .github/workflows/, raised in every `uses:` line together, the Go modules in
+# go/, and the Python lock in requirements.txt. The Ansible collections are
+# pinned in ansible/collections/get_sybers.dxdfir/requirements.yml and raised
+# by hand: Dependabot has no ecosystem for them.
 version: 2
 updates:
-  - package-ecosystem: gitsubmodule
+  - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: gomod
+    directory: /go
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go-modules:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch

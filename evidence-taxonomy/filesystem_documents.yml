@@ -1,3 +1,4 @@
+---
 # Documents and loose filesystem artefacts. Lane subdir: filesystem/documents/
 #
 # OOXML (docx/xlsx/pptx) is a ZIP; the special detector confirms it by the

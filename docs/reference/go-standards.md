@@ -9,7 +9,7 @@ Functions use a small set of **reserved verbs** and read as a phrase at the call
 There is no `Get*`, and a name never stutters its package.
 
 | Verb | Means | Example |
-|---|---|---|
+| --- | --- | --- |
 | `Read` | read the contents of a file | `readTimeline(…)`, `readElasticEnv(…)` |
 | `Load` | load a module / library / rule | *(reserved)* |
 | `Check` | check a state / status | `collection.CheckStatus(…)`, `collection.CheckState(…)` |
@@ -30,7 +30,7 @@ Small, independently testable `internal/` packages, one concern each. All presen
 isolated in `internal/plain`, so the runner, watcher and repo detection need no terminal.
 
 | Package | Concern |
-|---|---|
+| --- | --- |
 | `cmd/dx/` | Thin entry: build the cobra tree, map exit codes |
 | `internal/cli` | The cobra verb tree, one file per verb group |
 | `internal/model` | Shared `Update`/`Snapshot`/`Lane` types + the `Presenter` interface: the channel contract the presenter consumes |

@@ -17,7 +17,6 @@ dxdfir_export_collection: ""
 # disk-image and VM-export trees). Empty or absent trees are skipped silently.
 dxdfir_export_trees: []
 
-
 # ONE canonical stage shared by every lane that reads an export
 # (gowindowlicker, godaemonhunter, signatures' hayabusa): one folder per image
 # item, export/ inside it with materialise.jsonl (the done marker + origin

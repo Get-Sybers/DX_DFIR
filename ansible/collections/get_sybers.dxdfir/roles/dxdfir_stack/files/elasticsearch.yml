@@ -1,3 +1,4 @@
+---
 # Byakugan Elasticsearch — single node, security ON, Basic licence.
 # Mounted read-only over the image's elasticsearch.yml (so network.host is set
 # here explicitly). Certificates are generated host-side by the dxdfir_stack

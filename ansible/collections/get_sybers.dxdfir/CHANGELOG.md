@@ -63,6 +63,49 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Changed
 
+- **What each `get_sybers.godfir_run` pin brought, newest first**, moved here
+  from the comments in `requirements.yml`, which now describe the current pin
+  only. `images.yml` at a pin records the release and the content digest of
+  every tool image: pull an image by its `:<release>` tag, then verify it
+  against that digest. A pin is a commit SHA, not a release tag, because the
+  collection is not tagged; it moves to the tag once one is cut.
+  - **0.2.10, GoDFIR-toolz main `55678a0`:** #136 (the signatures v0.4.0
+    content digest) on top of the #135 merge (`c95020b`). #135: Zircolite in
+    the detection lane. signatures v0.4.0 bakes the Zircolite 4.10.2 bundle
+    behind a `zircolite` sub-tool: raw mode (Sigma over Windows `.evtx`, Linux
+    auditd and Sysmon for Linux; hosts, disk images and UAC collections) and
+    records mode (SigmaHQ fitted at build onto godaemonhunter's records).
+    `godfir_signatures` runs raw mode per host tree, with a new
+    `godfir_signatures_linux_dir`, and records mode over
+    `godfir_signatures_daemonhunter_dir`. Digest:
+    - signatures v0.4.0 `sha256:20656009ec5b361255a3395879fa873f1a1b0aefea8d638b784c86ca89c31533`
+  - **0.2.9, GoDFIR-toolz `7488f5c`:** #133 (the v0.3.0 content digests) on
+    top of the #132 merge (`c6b3f92`). #132: plaso and signatures read UAC
+    collections, with `godfir_plaso_uac_dir` / `_work_dir` / `_uac_parsers` and
+    `godfir_signatures_uac_dir`, plaso v0.3.0 (gomount baked in,
+    `<item>/<item>.plaso`, `PLASO_VERSION` 20261027) and signatures v0.3.0
+    (scan over a collection's `[root]/`). Digests:
+    - plaso v0.3.0 `sha256:3196b67714fe2ec67360858876a7ab0febf2c87c23fc370dd35208f21e4dc9ff`
+    - signatures v0.3.0 `sha256:93e2138ed739fd9c6abe2c12d2fa4a05fe0980d11265b95d6652ea6d406119b4`
+  - **0.2.8, GoDFIR-toolz main at the #131 merge:** the flat lane output, on
+    top of the evidence-identity capture. Lane records land flat at
+    `<subtool>/<asset-id>.jsonl`, one file per (parser, evidence asset), the
+    per-artefact path carried in each row's `Origin.Path`. gowindowlicker
+    v0.3.1 and godaemonhunter v0.4.1 do the collapse engine-side (gopinfo
+    untouched), and the `godfir_run` loose-host lanes mount `/input/<host>` so
+    the flat leaf is named by the host (#129: gowindowlicker's contract now
+    declares its input mount optional, matching godaemonhunter, so
+    `godfir_run`'s argv gate accepts that mount); godaemonhunter's Layer-1
+    knowledge store stays per-item. The evidence-asset identity it builds on
+    (gopinfo v0.3.0 Origin fields and stamp hook, gomount v0.4.0 surfacing the
+    disk/volume/image ids, `host.id` and `Origin.{DiskSerial,VolumeGUID,ImageSHA256,DiskID,PartGUID,PartOffset}`
+    on every row) is carried from #125. byakugan is now v0.2.6: its CAR build
+    reads the flat lane layout (#131). Digests:
+    - gowindowlicker v0.3.1 `sha256:c128a94401c43a86e00e311a8f32f9b9fe992913035398d0633e51e262776768`
+    - godaemonhunter v0.4.1 `sha256:7a1afdd751050ad105223db557fd49fe03dd912005801c62c8187da0e51f788f`
+    - gomount v0.4.0 `sha256:0619ddef7ec63d558d249044d88fcf0c1699e2b3c3906490513082ff4d1b1871`
+    - signatures v0.2.2 `sha256:04e7209204a0aa936425c24261fc841ba2b631bd66a7a8152abcfb71c5e2bdd0`
+    - byakugan v0.2.6 `sha256:870377124f9e995971a5924dcfaca638f9dd665e7f0955458618bb4edfabac03`
 - **`dxdfir_stack` reads the config tree's new layout**: a folder for each
   Elastic product (`beats/filebeat/`, `elasticsearch/{pipelines,templates}/`,
   `kibana/{dashboards,spaces}/`). The deploy first checks that
@@ -151,7 +194,7 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   excludes `_extracted`. Playbooks follow: `dxdfir-process-gowindowlicker.yml`,
   `dxdfir-process-godaemonhunter.yml`, `dxdfir-process-anamnesis.yml`.
 
-### Added
+### Added (the exchange role)
 
 - **`dxdfir_exchange`** — the STIX/CTI exchange as a lane role: four actions
   (`export` / `behaviour` / `pull` / `sightings`), each one confined run of
@@ -177,7 +220,7 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   (per-invocation scratch the role's `always:` removes — molecule's
   idempotence gate now covers a secret-bearing run).
 
-### Changed
+### Changed (contract-driven lanes)
 
 - **The Windows parser lane is the gowindowlicker sweep; the evtx lane rides its `goevtx` sub-tool.** GoDFIR-toolz ships the parser dozen as ONE multi-tool image now (the bumped gitlink's manifest stands at 8 images; the `.NET` per-tool lane is retired there), so `dxdfir_godfir_toolz` declares one `gowindowlicker lick` run over the export — `/output` is the lane root, so every sub-tool writes the same `<out_dir>/<subtool>/<item>/<subtool>.jsonl` tree the retired per-tool runs wrote, `gowxt` riding the sweep like the rest (`dxdfir_godfir_toolz_tools` is gone: content decides) — beside the unchanged `godaemonhunter hunt` run. `dxdfir_evtx` drives the same image's `goevtx` sub-tool under its canonical `GOEVTX_*` block; layout, record shapes and file names are unchanged everywhere. `dxdfir_lane`'s contract validation honours the multi-tool convention those contracts declare: a sub-run may set its selected sub-tool's own `<SUBTOOL>_*` variables, and a `multi-tool` contract always takes a sub-tool — the whole-matrix sweeps (`lick`, `hunt`) included.
 - **`dxdfir_lane` gets its own molecule scenario, and every scenario runs offline.** The contract-validation matrix is a committed test: the `goevtx`/`lick` positives assert the built argv (sub-tool dispatch, env rendering, the `/work` tmpfs) against the real gowindowlicker contract at the submodule pin, and four negatives assert each refusal by name (undeclared variables under both contract kinds, a missing and an unknown sub-tool). Every scenario now resolves the build galaxy's role through the submodule on its roles path (the lane preflight includes it, so this was latent everywhere) and disables molecule's online prerun/galaxy dependency — the collection dep IS the git submodule. Proven with `molecule test` green, idempotence included, for `dxdfir_lane` (offline) and for `dxdfir_evtx` end to end: the really-built gowindowlicker image dispatching `goevtx` over a fixture log.
@@ -217,19 +260,19 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 - **The SOF-ELK path, entirely** — the `dxdfir_deploy_sofelk` and `dxdfir_ingest_sofelk` roles (with molecule scenarios), the `dxdfir-deploy-sofelk` / `dxdfir-ingest-sofelk` playbooks, and the whole `elastic|sofelk` pipeline axis: `dxdfir_<role>_pipeline`, `dxdfir_<role>_elastic_out_dir` and `dxdfir_<role>_sofelk_out_dir` collapse into the one `dxdfir_<role>_out_dir` default (`data_store/processed/<leaf>`), and `dxdfir_stack` drops `dxdfir_stack_name` (the Elastic backend is the only stack). The stack's Filebeat tails the processed tree directly, so no delivery role replaces the sofelk one.
 
-### Changed
+### Changed (builds from the submodule)
 
 - **Every tool image now builds from the GoDFIR-toolz submodule**: the byakugan/plaso/signatures/zeek build items moved into the submodule (repo-root context, one dir per image), `dxdfir_images_context` defaults to `docker/GoDFIR-toolz`, the separate `dxdfir_images_eztools_context` is gone, and the preflight no longer syncs `hardening/harden.yml` into a `docker/hardening/` mirror — every Dockerfile COPYs the canonical copy straight from the shared context. The Elastic stack moved home to `docker/elastic/` (was `stacks/elastic/`).
 
-### Fixed
+### Fixed (the lane preflight)
 
 - The lane preflight **supply-chain guard was a dead no-op**: its `when: item is match('^dxdfir/')` filter predated the `dxdfir/* → get-sybers/*` image rename, so it matched no image and `images.require()` never ran for any lane — the hardened-image gate silently passed everything. Corrected to `^get-sybers/` (require() already no-ops on non-get-sybers images) and refreshed the stale `dxdfir/*` wording in the guard's comments/specs. Also added the two images the `dxdfir_zimmerman` lane actually drives but had omitted from its guard list — `get-sybers/goese` (SRUM) and `get-sybers/goprefetch` (Prefetch) — so all eleven images the processor can run are now guarded (gowxt stays out, deferred #88).
 
-### Removed
+### Removed (Kusto/ADX)
 
 - The Kusto/ADX layer — the `dxdfir_deploy_adx`, `dxdfir_ingest_adx` and `dxdfir_detect_adx` roles (with their molecule scenarios) and the `dxdfir-deploy-adx` / `dxdfir-ingest-adx` / `dxdfir-detect-adx` playbooks. The Elastic-native path (`docker/elastic`, the ES|QL/EQL rules-as-code, the CAR->ECS projection) supersedes the emulator; detection is no longer a role.
 
-### Changed
+### Changed (the all-Go parsers)
 
 - The `dxdfir_zimmerman` lane and `dxdfir_images` build now run the all-Go Eric Zimmerman tool family: RECmd→`gore`, SBECmd→`gosbe`, LECmd→`gole`, JLECmd→`gojle`, WxTCmd→`gowxt` (joining the already-ported `goamcache`/`goappcompat`/`gomft`/`goevtx`/`gorb`/`goprefetch`/`goese`). `gore`/`gosbe` replay dirty-hive `.LOG1/.LOG2` logs into a writable `/work` tmpfs. Only SQLECmd remains .NET. The "no shell/python" image-hardening assertion was corrected to the Go images' real names.
 - The processing roles' pipeline axis is `elastic|sofelk` (was `adx|sofelk`): `dxdfir_<role>_pipeline` defaults to `elastic`, and `dxdfir_<role>_adx_out_dir` is now `dxdfir_<role>_elastic_out_dir` — the same default path (`data_store/processed/<source>`, the tree the CAR lane builds from). `dxdfir_<role>_out_dir` still carries the resolved choice.

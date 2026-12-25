@@ -1,8 +1,8 @@
 # 📂 `data_store`
 
 All raw and processed forensic data for the **DX_DFIR pipeline** lives here.
-Everything under `data_store/` is gitignored deny-by-default — read
-[Before You Run Anything](../README.md#before-you-run-anything) before you commit.
+Everything under `data_store/` is gitignored deny-by-default — read the
+[ground rules](../.github/CONTRIBUTING.md#ground-rules) before you commit.
 
 ---
 
@@ -69,7 +69,7 @@ dx process all case-a                # run every lane over just this collection
 ```
 
 **2. Process it.** The `dx` CLI is the front-end (see
-[How It Runs](../README.md#how-it-runs)):
+[the layers](../docs/architecture/README.md#the-layers)):
 
 ```bash
 dx process zeek            # pcaps

@@ -1,0 +1,4 @@
+# Code review: the branch ruleset requires a pull request, and the owner
+# reviews everything. Get-Sybers is a user account, not an organisation, so
+# there are no teams to name.
+*                                   @Get-Sybers

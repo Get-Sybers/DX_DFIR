@@ -28,9 +28,6 @@ import (
 type (
 	collSummary = collection.Summary
 	collStatus  = collection.Status
-	collState   = collection.State
-	laneInput   = collection.LaneInput
-	collLanes   = collection.Lanes
 )
 
 // ---- signal context shared by the progress-driving verbs ----

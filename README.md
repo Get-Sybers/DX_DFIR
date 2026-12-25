@@ -2,7 +2,7 @@
 
 [![release](https://github.com/Get-Sybers/DX_DFIR/-/badges/release.svg)](https://github.com/Get-Sybers/DX_DFIR/-/releases)
 [![pipeline](https://github.com/Get-Sybers/DX_DFIR/badges/main/pipeline.svg)](https://github.com/Get-Sybers/DX_DFIR/-/pipelines)
-[![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](/LICENSE)
+[![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
 > **Pre-release software** — the version and maturity are whatever the badge above
 > says (it reads the latest [Release](https://github.com/Get-Sybers/DX_DFIR/-/releases)
@@ -30,7 +30,7 @@ is localhost-only.
 ## Index
 
 | I want to… | Go to |
-|---|---|
+| --- | --- |
 | Understand what this is, and run my first case | [Get started](docs/Get-Started.md) |
 | Install it on a fresh host | [Setup script](docs/scripts/Setup_Environment.md) |
 | Look up a specific command | [Command reference](docs/dx-cli.md) |
@@ -39,14 +39,18 @@ is localhost-only.
 | Contribute code that fits the house style | [Go standards](docs/reference/go-standards.md) · [Ansible standards](docs/reference/ansible-standards.md) |
 
 ## Quick start
+
 ### Setup
+
 Clone Repo
+
   ```bash
   git clone https://github.com/Get-Sybers/DX_DFIR.git
   cd DX_DFIR
   ```
 
 Run setup script
+
   ```bash
   ./scripts/setup-environment.sh
   ```
@@ -58,33 +62,41 @@ Build the docker images from [goDFIR-toolz](https://github.com/Get-Sybers/GoDFIR
   ```
 
 ### Process
+
 **Work a case** — evidence arrives, becomes a registered collection, gets
 processed into CAR:
 
 1. Place the evidence to be processed in `data_store/raw/sort/<case-name>/`
 2. Sort the evidence into the correct lane for processing.
-  ```bash
-  dx sort <case-name>
-  ```
+
+   ```bash
+   dx sort <case-name>
+   ```
+
 3. Process evidence
-  3.1. process case with all processing lanes. *not specifying a lane will default to all*
-  ```bash
-  dx process <case-name>
-  ```
-  3.2. process a case with a specific lane
-  ```bash
-  dx process <case-name> [zeek|gowindowlicker|godaemonhunter|anamnesis|log2timeline]
-  ```
+
+   3.1. process case with all processing lanes. *not specifying a lane will default to all*
+
+   ```bash
+   dx process <case-name>
+   ```
+
+   3.2. process a case with a specific lane
+
+   ```bash
+   dx process <case-name> [zeek|gowindowlicker|godaemonhunter|anamnesis|log2timeline]
+   ```
 
 ### Analyse
-  1. Deploy the elastic stack
-    - the password can either be specicified or read from `ansible/inventory/secrets/<host>/`
 
-  ```bash
-  dx deploy stack                                 # Elasticsearch + Kibana + Fleet + Filebeat, localhost-only
-  ```
+1. Deploy the elastic stack
+   - the password can either be specified or read from `ansible/inventory/secrets/<host>/`
 
-  2. Open Kibana is at `http://127.0.0.1:5601`
+   ```bash
+   dx deploy stack                                 # Elasticsearch + Kibana + Fleet + Filebeat, localhost-only
+   ```
+
+2. Open Kibana is at `http://127.0.0.1:5601`
 
 ## Docs
 
@@ -97,7 +109,6 @@ The full documentation set:
 - **Contributing:** [Go standards](docs/reference/go-standards.md) · [Ansible standards](docs/reference/ansible-standards.md) · [Build & test](docs/reference/build-and-test.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 - **Research:** [Research notes](docs/research/README.md) · [Evidence spine](https://github.com/Get-Sybers/Byakugan/blob/main/docs/research/evidence-spine.md) (owned by [Byakugan](https://github.com/Get-Sybers/Byakugan))
 - **CAR engine reference** (owned by [Byakugan](https://github.com/Get-Sybers/Byakugan)): [CAR pipeline](https://github.com/Get-Sybers/Byakugan/blob/main/docs/CAR-Pipeline.md) · [extraction rules](https://github.com/Get-Sybers/Byakugan/blob/main/docs/CAR-Extraction-Rules.md) · [relations](https://github.com/Get-Sybers/Byakugan/blob/main/docs/CAR-Relations.md) · [detection rules-as-code](https://github.com/Get-Sybers/Byakugan/blob/main/rules/README.md)
-
 
 ## Licence
 

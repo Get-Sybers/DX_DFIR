@@ -15,12 +15,12 @@ must already be running — and it cleans up after itself.
 each proof demonstrates, the pass/fail bar, and what to do when a check fails.
 
 | path | what |
-|---|---|
+| --- | --- |
 | `riskgate.sh` | entry point: discovers the password (the deploy's `elastic.env` handoff) and CA (the deploy's certs tree), runs the runner |
 | `riskgate.py` | the runner (stdlib only): loads, queries `POST /_query`, compares with `expected/`, cleans |
 | `fixtures/logs-car.ndjson` | four synthetic CAR rows dated 2019-04-12 (bulk NDJSON, ECS per the CAR->ECS projection) |
 | `fixtures/car-detections.ndjson` | three detection rows for the lookup index (bulk NDJSON, strict to the contract template) |
-| `queries/*.esql` | the proofs as plain ES|QL — paste-able into Kibana Dev Tools / Discover |
+| `queries/*.esql` | the proofs as plain ES\|QL — paste-able into Kibana Dev Tools / Discover |
 | `expected/*.json` | the table each gated query must return (order-insensitive) |
 
 Everything it creates is namespaced `riskgate` (`logs-car.*-riskgate`,

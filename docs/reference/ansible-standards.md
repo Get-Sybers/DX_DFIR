@@ -152,7 +152,7 @@ unavoidable it is confined and identical everywhere it appears, never scattered 
 ### a. Galaxy (`galaxy.yml`)
 
 | File | Rule |
-|---|---|
+| --- | --- |
 | `galaxy.yml` | each dependency bounded `>=x.y.z,<next-major`; `license` matches the repo `LICENSE` |
 | `meta/runtime.yml` | one `requires_ansible` floor, agreeing with every role's `min_ansible_version` |
 | `requirements.yml` | the single source of pinned versions: every dependency an exact `X.Y.Z`, never a range, `:latest`, or a branch |
@@ -196,7 +196,7 @@ outcome, idempotent yes/no, and any rollback behaviour.
 ### d. Collection
 
 | File | Rule |
-|---|---|
+| --- | --- |
 | `galaxy.yml` | each dependency bounded `>=x.y.z,<next-major`; `license` matches the repo `LICENSE` |
 | `meta/runtime.yml` | one `requires_ansible` floor, agreeing with every role's `min_ansible_version` |
 | `requirements.yml` | the single source of pinned versions |
@@ -280,6 +280,7 @@ clusters in one inventory, which a fixed group name forbids.
 Constants live in `vars/main.yml` (high precedence, not meant to be overridden by the caller).
 
 Required internal data and "magic" lists belong here. The split is:
+
 - `foo_packages` (required, in `vars/`) — not overridable.
 - `foo_extra_packages` (optional, in `defaults/`, defaults to `[]`) — overridable.
 
@@ -507,6 +508,7 @@ the host consistent.
 The lint profile is the law. `profile: production` in `.ansible-lint`.
 
 **YAML style enforced:**
+
 - Two spaces per level, spaces only, never a tab. A file starts with `---`. The trailing `...` is
   optional and omitted.
 - Module arguments are a YAML mapping, one `key: value` per line, never the inline `k=v` form.
@@ -520,7 +522,6 @@ The lint profile is the law. `profile: production` in `.ansible-lint`.
   both are noise in a diff).
 - A line that must run long (a compound `when:`, a templated string) is folded with `>` or split
   across lines, not left to wrap.
-
 
 ---
 
@@ -624,7 +625,7 @@ The order below is cheapest-first, which is also roughly most-failures-first. Wi
 `conform` and `pre-commit`.
 
 | Stage | Command | Catches |
-|---|---|---|
+| --- | --- | --- |
 | Parse | `ansible-playbook --syntax-check site.yml` | malformed YAML, unknown play keys |
 | YAML style | `yamllint .` | indentation, truthy spelling, trailing space, blank-line runs |
 | Lint | `ansible-lint --profile production` | FQCN, naming, risky patterns, deprecations |
@@ -637,7 +638,7 @@ The order below is cheapest-first, which is also roughly most-failures-first. Wi
 **Toolchain (all free):**
 
 | Tool | What it does | Install |
-|---|---|---|
+| --- | --- | --- |
 | `ansible-core` | the runtime, plus `ansible-playbook`, `ansible-vault`, `ansible-galaxy`, `ansible-doc`, `ansible-config`, `ansible-inventory`, `ansible-test` | `pip install ansible-core` |
 | `ansible-lint` | rule-based static analysis at `profile: production` | `pip install ansible-lint` |
 | `yamllint` | YAML style | `pip install yamllint` |
@@ -680,6 +681,7 @@ Pin each `rev:` like any other dependency, and let `upgrade` raise it.
 ## Appendix B: Allowed Mechanisms for Importing
 
 **Source types.** Install only from sources the project declares:
+
 - Ansible Galaxy
 - A named git ref
 - A local/remote tarball
@@ -711,11 +713,10 @@ Galaxy/hub is configured.
 - Semantic Versioning (semver.org) and Conventional Commits (conventionalcommits.org)
 - RH294, *Red Hat Enterprise Linux Automation with Ansible* (RHEL 9.0, Edition 5)
 
-
 ## Red Hat Subscription Features and Their Cost-Free Equivalents
 
 | Red Hat (subscription) | Cost-free equivalent |
-|---|---|
+| --- | --- |
 | Ansible Automation Platform (AAP) | `ansible-core` plus the toolchain |
 | Automation Controller (web UI, RBAC, scheduling) | AWX (free upstream; needs Kubernetes) or CI-driven runs (GitLab CI / GitHub Actions) with cron / systemd timers for scheduling |
 | Automation Hub (certified collections) | Ansible Galaxy plus community collections, pinned and verified |

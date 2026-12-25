@@ -1,3 +1,4 @@
+---
 # UAC (Unix-like Artifacts Collector) collections. Lane subdir: UAC/
 #
 # Read by the godaemonhunter, plaso and signatures (scan) lanes: the gomount

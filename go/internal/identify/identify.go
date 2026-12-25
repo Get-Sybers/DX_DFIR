@@ -155,11 +155,12 @@ func isDMGFooter(path string) bool {
 // uac.log first, so a collection declares itself within a few members.
 const uacMembers = 16
 
-// isUACArchive confirms a zip, gzip or tar is a UAC (Unix-like Artifacts
-// Collector) collection by UAC's own layout — uac.log among the first
-// members, or a member under [root]/ (the host's files) — the rule
-// gomount's uac package reads the archive by. A zip or tar of anything else
-// fails it. The container is decided by magic, never by name.
+// isUACArchive confirms a zip, gzip or tar is a collection made by UAC (the
+// collector of artefacts on Unix-like hosts, github.com/tclahr/uac) by UAC's
+// own layout — uac.log among the first members, or a member under [root]/ (the
+// host's files) — the rule gomount's uac package reads the archive by. A zip or
+// tar of anything else fails it. The container is decided by magic, never by
+// name.
 func isUACArchive(path string) bool {
 	f, err := os.Open(path)
 	if err != nil {

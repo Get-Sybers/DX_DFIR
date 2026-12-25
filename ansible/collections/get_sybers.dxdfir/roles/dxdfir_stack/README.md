@@ -44,7 +44,7 @@ evidence, which the full re-read then restores.
 ## Actions and their playbook decisions
 
 | Action | Playbook | Decisions it sets |
-|---|---|---|
+| --- | --- | --- |
 | `deploy` | `dxdfir-stack-deploy.yml` | install a missing docker engine, start a stopped daemon, run the pull-capacity gate; absence is its starting point |
 | `start` | `dxdfir-stack-start.yml` | start a stopped daemon, pull gate; an absent stack is **flagged** (deploy creates) |
 | `stop` / `destroy` | `dxdfir-stack-stop.yml` / `-destroy.yml` | an absent stack is **flagged**; destroy takes `dxdfir_stack_remove_volumes` (WIPES ingested data) |
@@ -122,7 +122,7 @@ The full, typed surface lives in `meta/argument_specs.yml`; the headline
 knobs:
 
 | Variable | Default | Description |
-|---|---|---|
+| --- | --- | --- |
 | `dxdfir_stack_action` | `status` | deploy \| destroy \| start \| stop \| status. |
 | `dxdfir_stack_when_absent` | `continue` | What an absent stack means: continue / report / fail — the playbook's call. |
 | `dxdfir_stack_install_docker` / `_start_docker` | `false` | Engine install (Debian/Ubuntu, Docker's apt repo) and daemon start opt-ins. |

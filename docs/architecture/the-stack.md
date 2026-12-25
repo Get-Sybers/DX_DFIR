@@ -10,7 +10,7 @@ Deploy a security-on, localhost-only Elastic stack with `dx deploy stack` (the
 `dxdfir_stack` role), converged from inventory data:
 
 | Service | Role | Port (127.0.0.1) |
-|---|---|---|
+| --- | --- | --- |
 | **Elasticsearch** | Store + search, security on, TLS, Basic licence | `9200` |
 | **Kibana** | UI, Discover, detections, Fleet | `5601` |
 | **Fleet Server** | Manages the agent (an elastic-agent) | `8220` |
@@ -61,7 +61,7 @@ ansible:
 ## Identities
 
 | User | Role | Privileges | Used by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `elastic` | superuser | everything | bootstrap, Fleet, and any `dx byakugan load --setup` run (template + saved-object creation needs cluster privileges the loader below deliberately lacks) |
 | `kibana_system` | built-in | Kibana -> Elasticsearch | Kibana |
 | `byakugan_loader` | `logs_car_writer` (created by deploy) | `create_doc`, `create_index`, `read`, `view_index_metadata` on `logs-car.*` and `car-relationships-*` (the CAR data streams + the relationship LOOKUP index the same load writes) only, no cluster privileges | routine (non-`--setup`) `dx byakugan load` runs |
@@ -146,7 +146,7 @@ family end to end, and this stack receives it through the image.
 ## Two index families
 
 | Family | Holds | From |
-|---|---|---|
+| --- | --- | --- |
 | `logs-dxdfir.*` | Raw processed evidence, per type | Filebeat over `data_store/processed/` |
 | `logs-car.*` | The materialised [CAR](car-pipeline.md), projected to ECS | The CAR→ECS projection (the [risk gate](../riskgate.md)) |
 

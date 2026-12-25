@@ -39,7 +39,7 @@ func New() *Presenter {
 	return &Presenter{
 		w:        os.Stderr,
 		interval: 3 * time.Second,
-		live:     style.Enabled, // TTY + colour allowed, and not NO_COLOR/dumb
+		live:     style.Enabled, // a terminal with colour allowed: neither switched off nor TERM=dumb
 		cols:     termCols(os.Stderr),
 	}
 }
@@ -66,8 +66,8 @@ func (p *Presenter) runLive(updates <-chan model.Update) error {
 	ticker := time.NewTicker(125 * time.Millisecond)
 	defer ticker.Stop()
 
-	io.WriteString(p.w, "\x1b[?25l")       // hide cursor
-	defer io.WriteString(p.w, "\x1b[?25h") // show cursor
+	fmt.Fprint(p.w, "\x1b[?25l")       // hide cursor
+	defer fmt.Fprint(p.w, "\x1b[?25h") // show cursor
 
 	finish := func(err error) error {
 		p.clearBlock(prev)
@@ -161,7 +161,7 @@ func (p *Presenter) paint(rows []string, prev int) int {
 		}
 		fmt.Fprintf(&b, "\x1b[%dA", extra) // step back up so the next paint aligns
 	}
-	io.WriteString(p.w, b.String())
+	fmt.Fprint(p.w, b.String())
 	return len(rows)
 }
 
@@ -177,7 +177,7 @@ func (p *Presenter) clearBlock(prev int) {
 		b.WriteString("\r\x1b[2K\n")
 	}
 	fmt.Fprintf(&b, "\x1b[%dA", prev)
-	io.WriteString(p.w, b.String())
+	fmt.Fprint(p.w, b.String())
 }
 
 // renderBlock builds the live status block in the shape Docker's pull/build

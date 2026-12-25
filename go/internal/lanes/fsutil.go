@@ -9,7 +9,7 @@ import (
 	"syscall"
 )
 
-// ansiRE matches ANSI/VT escape sequences; kept in step with run.Sanitize's
+// ansiRE matches ANSI/VT escape sequences; kept in step with run.Sanitise's
 // regexp (this package cannot import run without a cycle).
 var ansiRE = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]`)
 
@@ -132,7 +132,7 @@ func itoa(n int) string {
 	return string(b[i:])
 }
 
-// sanitizeLog mirrors run.Sanitize without importing run (avoids a cycle): drop
+// sanitizeLog mirrors run.Sanitise without importing run (avoids a cycle): drop
 // everything before the last carriage return (collapsing in-place redraws to
 // their final state), strip ANSI escape sequences, and trim — so a tailed log
 // line is safe to print verbatim.
@@ -190,17 +190,17 @@ func countFilesNamed(root, name string) int {
 // (any depth) whose name satisfies match — plaso's "still alive" heartbeat
 // (the growing .plaso db).
 func largestFileMatching(root string, match func(name string) bool) int64 {
-	var max int64
+	var largest int64
 	_ = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !match(d.Name()) {
 			return nil
 		}
-		if fi, err := d.Info(); err == nil && fi.Size() > max {
-			max = fi.Size()
+		if fi, err := d.Info(); err == nil && fi.Size() > largest {
+			largest = fi.Size()
 		}
 		return nil
 	})
-	return max
+	return largest
 }
 
 // newestFileMatching returns the most recently modified file under root (any

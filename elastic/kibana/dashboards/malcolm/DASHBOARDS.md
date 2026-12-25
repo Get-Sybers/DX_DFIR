@@ -8,7 +8,7 @@ of every dashboard links the dashboards of each section below.
 ## General network logs
 
 | Dashboard | File | Data view | Selects | Panels |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Overview | `overview.ndjson` | `logs-dxdfir.zeek-*` | zeek.dns, all | 7 |
 | Connections | `connections.ndjson` | `logs-dxdfir.zeek-*` | zeek.conn | 15 |
 | Files | `files.ndjson` | `logs-dxdfir.zeek-*` | zeek.files, all | 8 |
@@ -19,7 +19,7 @@ of every dashboard links the dashboards of each section below.
 ## Protocols
 
 | Dashboard | File | Data view | Selects | Panels |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | DCE/RPC | `dce-rpc.ndjson` | `logs-dxdfir.zeek-*` | zeek.dce_rpc | 11 |
 | DHCP | `dhcp.ndjson` | `logs-dxdfir.zeek-*` | zeek.dhcp | 6 |
 | DNS | `dns.ndjson` | `logs-dxdfir.zeek-*` | zeek.dns | 12 |
@@ -52,7 +52,7 @@ of every dashboard links the dashboards of each section below.
 ## ICS protocols
 
 | Dashboard | File | Data view | Selects | Panels |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Modbus | `modbus.ndjson` | `logs-dxdfir.zeek-*` | zeek.modbus | 6 |
 | DNP3 | `dnp3.ndjson` | `logs-dxdfir.zeek-*` | zeek.dnp3 | 7 |
 

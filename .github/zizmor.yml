@@ -1,0 +1,12 @@
+---
+# zizmor — https://docs.zizmor.sh (GitHub Actions static analysis)
+# Runs in pre-commit and in CI (same version, from .github/.pre-commit-config.yaml).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Everything is SHA-pinned (Dependabot keeps the pins current) ...
+        "*": hash-pin
+        # ... except BalrogsGate's reusable workflows, pinned to an exact,
+        # immutable vX.Y.Z release tag as BalrogsGate requires of callers.
+        "Get-Sybers/BalrogsGate/*": ref-pin

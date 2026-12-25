@@ -1,0 +1,48 @@
+---
+# markdownlint-cli2 — https://github.com/DavidAnson/markdownlint-cli2
+# Read by the pre-commit hook and by CI (same tool, same file).
+config:
+  default: true
+  # Headings
+  MD003:
+    style: atx
+  MD024:
+    siblings_only: true # Keep a Changelog repeats "Added"/"Fixed" under each version
+  MD025: true # one H1 per document
+  # Lists / spacing
+  MD004:
+    style: dash
+  MD007:
+    indent: 2
+  MD030: true
+  MD032: true
+  # Line length: prose is soft-wrapped by editors; tables and links run long.
+  MD013: false
+  # Code blocks must be fenced and must declare a language (renders + lints).
+  MD040: true
+  MD046:
+    style: fenced
+  MD048:
+    style: backtick
+  # Inline HTML is allowed for <details>, badges and images with size.
+  MD033: false
+  # Bare URLs are a link-checker blind spot; require <...> or [](...)
+  MD034: true
+  # Every document starts with a top-level heading.
+  MD041: true
+  # Proper names and emphasis-as-heading stay default.
+
+globs:
+  - "**/*.md"
+
+ignores:
+  - "**/node_modules/**"
+  - "**/.github/pull_request_template.md" # a fragment GitHub inserts; no H1 by design
+  - "**/.venv/**"
+  - "**/.tox/**"
+  - "**/testdata/**"
+  - "**/vendor/**"
+  - "CHANGELOG.rst"
+
+gitignore: true
+noProgress: true

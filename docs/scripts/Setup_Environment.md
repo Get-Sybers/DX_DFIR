@@ -1,6 +1,7 @@
 # Setup Environment Script
 
 ## Overview
+
 The `setup-environment.sh` script prepares a host to run the DX_DFIR (Digital
 Forensics and Incident Response) pipeline. It installs Docker and the userland
 tools the pipeline depends on, adds the invoking user to the Docker
@@ -17,9 +18,10 @@ images on first use.
 > when absent) and installs the pinned ansible layer (`requirements.txt`:
 > `ansible-core` + the docker SDK the collection's modules import), so
 > `ansible-playbook` lands in the repo's own `.venv` (gitignored), which
-> `dx` resolves by itself (see [How It Runs](../../README.md#how-it-runs)).
+> `dx` resolves by itself (see [the layers](../architecture/README.md#the-layers)).
 
 ## Prerequisites
+
 - A Debian- or Ubuntu-based Linux distribution (the Docker apt repository is
   derived from `/etc/os-release`, so derivatives that declare `ID_LIKE` work too)
 - Internet connectivity for installing Docker and the prerequisite packages
@@ -51,6 +53,7 @@ images on first use.
 > `dx build images`, alongside the other tool images.
 
 ### Options
+
 - `--yes` / `-y`: assume "yes" to all prompts (also assumed automatically when
   stdin is not a TTY, so the script is safe to run non-interactively)
 - `--help` / `-h`: print the script's header documentation and exit
@@ -58,6 +61,7 @@ images on first use.
 ## Usage
 
 ### Running the Script
+
 Execute the script from the terminal:
 
 ```bash
@@ -65,12 +69,14 @@ DX_DFIR/scripts/setup-environment.sh
 ```
 
 ### Script Execution Flow
+
 1. Displays what actions will be performed
 2. Prompts for confirmation before proceeding
 3. Performs the installation and setup process
 4. Provides completion message with next steps
 
 ## Pre-seeding Images for Offline Hosts
+
 Image tarball management is handled by `scripts/save-docker-images.sh`, not by
 the setup script. On a host with registry access it is optional.
 
@@ -86,6 +92,7 @@ scripts/save-docker-images.sh --load
 ```
 
 The images managed are:
+
 - the `get-sybers/*` hardened tool images from the GoDFIR-toolz `images.yml`, built in-repo by
   `ansible-playbook playbooks/dxdfir-build-images.yml` (see docs/Containers.md)
 - the Elastic stack's `docker.elastic.co/*` images at `ELASTIC_VERSION`
@@ -95,6 +102,7 @@ The images managed are:
 Tarballs are written to `data_store/docker_images/`.
 
 ## Post-Installation
+
 After running the script:
 
 1. `dx` is installed at `<repo>/.go/bin/dx` (gitignored; `$DXDFIR_BIN_DIR`
@@ -129,14 +137,6 @@ lean:
   dumb TERM, piped output and `--no-color` all fall back to plain): logs
   stay greppable, and braille/unicode spinner frames break `${#var}`
   substring math under the C/POSIX locale a clean machine runs.
-- **Git trust is invocation-scoped, never `--global`**: recursive submodule
-  operations walk into nested repos whose paths cannot be pre-enumerated, so
-  git ≥ 2.46 gets a trailing `/*` leading-path `safe.directory` match scoped
-  to the checkout root; older gits only match exact paths or the global
-  `"*"`, so there the fallback is that **global wildcard, confined to the
-  single git invocation** (`-c`, never persisted in the operator's config):
-  a wider trust grant for that one command, which is why ≥ 2.46 gets the
-  path-scoped form.
 - **Long steps run behind a heartbeat** (a redrawn spinner on a TTY, a line
   every 10s piped) with sudo credentials refreshed up front, so a
   backgrounded privileged command never blocks on a password prompt it
@@ -147,8 +147,6 @@ lean:
   (`dxdfir-bootstrap.yml` → `dxdfir_stack`'s `docker_ensure`): one
   implementation, shared with `dx deploy stack`; the script only probes
   the fact for its plan and closing notes.
-- **`--recursive` submodule init is kept on principle**: a nesting
-  submodule checks out complete instead of silently empty.
 - **Permissions are `u=rwX,g=rX`**: capital X keeps directories traversable
   by the docker group and `.sh` files runnable while evidence files stay
   non-executable.
@@ -189,8 +187,3 @@ lean:
   from any shell. The script **proves** the result before reporting success:
   it runs the installed `.go/bin/dx` by absolute path and checks its
   landing-readout `ansible` readiness line is `[ok]`.
-- **The build galaxy's primary path installs nothing**: the gitlink is the
-  pin and `roles_path` resolves the submodule in place; only a checkout
-  without submodule content has the galaxy imported from the `.gitmodules`
-  source at the gitlink revision (`--no-deps`: its dependency set is exactly
-  the pins already installed).

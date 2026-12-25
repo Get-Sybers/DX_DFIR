@@ -66,7 +66,7 @@ process.entity_id`, constants `event.module: car`, `car.object`, the native bag
 under `car.native`):
 
 | stream | `event.id` (guid) | what | owner (`process.entity_id`) | link |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `logs-car.process-riskgate` | `{…3c02}` | `notepad.exe` create, 09:15 (benign) | itself | definitive |
 | `logs-car.file-riskgate` | `WS01-Sysmon-4702` | `notes.txt` create, 09:16 (benign) | `{…3c02}` | definitive |
 | `logs-car.process-riskgate` | `{…3c01}` | `wevtutil cl Security`, 13:37 (**the hit**) | itself | definitive |
@@ -76,7 +76,7 @@ Three rows in the lookup index, one per (detection, guid), `_id` =
 `<detection.id>:<event.id>`, fields strictly those the contract template maps:
 
 | `_id` | keys | `join_via` | what it stands for |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `win-eventlog-cleared:{…3c01}` | `event.id` + `process.entity_id` | provenance | the ported EQL rule's 1102 hit on `logs-dxdfir.evtx-*`, resolved to the CAR guid |
 | `riskgate-wevtutil-clear:{…3c01}` | `event.id` + `process.entity_id` | direct | proof 1's own hit, as the sweep would write it |
 | `riskgate-evtx-modified:WS01-filestat-000ef2a1` | `event.id` only | direct | a file-level detection (no process key) |
@@ -96,7 +96,7 @@ a line-shaped Byakugan rule: `METADATA _id, _index, _version`, identity and
 ATT&CK mapping `EVAL`'d inline, the trailing `KEEP` proof-only).
 
 | check | demonstrates | pass bar |
-|---|---|---|
+| --- | --- | --- |
 | 1.1 | the streams accept rows dated 2019 | bulk of 4 rows, no item errors |
 | 1.2 | `@timestamp` is kept as the evidence time: nothing dropped, nothing re-stamped to ingest time | `_count` = 4 and `_count` with `@timestamp < 2020-01-01` = 4 |
 | 1.3 | nothing will age the evidence out later | no data-stream-lifecycle retention (`effective_retention` absent), no ILM delete phase on the streams |
@@ -106,7 +106,7 @@ ATT&CK mapping `EVAL`'d inline, the trailing `KEEP` proof-only).
 Expected table for 1.4 ([`expected/10-manual-detection-window.json`](../.github/tests/elastic-riskgate/expected/10-manual-detection-window.json)):
 
 | @timestamp | event.id | host.name | process.name | process.command_line | rule.id | rule.name | event.risk_score | threat.tactic.id | threat.technique.id |
-|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2019-04-12T13:37:00.000Z | `{…3c01}` | WS01 | wevtutil.exe | wevtutil cl Security | riskgate-wevtutil-clear | wevtutil clearing an event log | 73.0 | TA0005 | T1070.001 |
 
 **Proof 1 passes** when 1.1–1.5 all pass. What that establishes: the runner
@@ -128,7 +128,7 @@ The gate PUTs the template verbatim, writes the three lookup rows and runs the
 joins.
 
 | check | demonstrates | pass bar |
-|---|---|---|
+| --- | --- | --- |
 | 2.1 | the contract template is valid on this cluster | `PUT _index_template/car-detections` acknowledged |
 | 2.2 | the lookup index really is a lookup index | created from the template on first write; `index.mode: lookup`, 1 shard, 3 rows |
 | 2.3 | join-key type parity | `event.id` and `process.entity_id` are `keyword` on both CAR streams and on the lookup index (the CAR side is mapped by the built-in `ecs@mappings`) |
@@ -139,7 +139,7 @@ joins.
 Expected table for 2.4 ([`expected/20-lookup-join-flag.json`](../.github/tests/elastic-riskgate/expected/20-lookup-join-flag.json)):
 
 | @timestamp | event.id | car.object | host.name | process.entity_id | detection.id | detection.severity | detection.join_via | rule.id | threat.technique.id |
-|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2019-04-12T13:37:00.000Z | `{…3c01}` | process | WS01 | `{…3c01}` | riskgate-wevtutil-clear | high | direct | riskgate-wevtutil-clear | T1070.001 |
 | 2019-04-12T13:37:00.000Z | `{…3c01}` | process | WS01 | `{…3c01}` | win-eventlog-cleared | high | provenance | win-eventlog-cleared | T1070.001 |
 | 2019-04-12T13:37:05.000Z | WS01-filestat-000ef2a1 | file | WS01 | `{…3c01}` | riskgate-evtx-modified | medium | direct | riskgate-evtx-modified | T1070.001 |

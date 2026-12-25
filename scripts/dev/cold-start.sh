@@ -20,12 +20,14 @@ REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) \
 # required for both.
 if [[ "$EUID" -eq 0 ]]; then
   SUDO="" DOCKER="docker"
-elif id -nG | tr ' ' '\n' | grep -qx docker 2>/dev/null; then
+elif groups="$(id -nG)" && [[ " $groups " == *" docker "* ]]; then
   DOCKER="docker"
   SUDO="$(command -v sudo 2>/dev/null || true)"
 else
   command -v sudo >/dev/null 2>&1 \
-    || { echo "Not root, not in the docker group, and sudo is not installed." >&2; exit 1; }
+    || {
+      echo "Not root, not in the docker group, and sudo is not installed." >&2; exit 1
+    }
   SUDO="sudo" DOCKER="sudo docker"
 fi
 
@@ -35,8 +37,9 @@ if [[ "$FORCE" -eq 1 ]]; then
   containers=$($DOCKER ps -aq)
   if [[ -n "$containers" ]]; then
     echo "Stopping and removing containers..."
-    $DOCKER stop $containers >/dev/null 2>&1 || true
-    $DOCKER rm   $containers >/dev/null 2>&1 || true
+    mapfile -t container_ids <<<"$containers"
+    $DOCKER stop "${container_ids[@]}" >/dev/null 2>&1 || true
+    $DOCKER rm "${container_ids[@]}" >/dev/null 2>&1 || true
   fi
 fi
 
@@ -45,7 +48,8 @@ fi
 volumes=$($DOCKER volume ls -q)
 if [[ -n "$volumes" ]]; then
   echo "Removing volumes..."
-  $DOCKER volume rm $volumes >/dev/null 2>&1 || true
+  mapfile -t volume_names <<<"$volumes"
+  $DOCKER volume rm "${volume_names[@]}" >/dev/null 2>&1 || true
 else
   echo "No volumes to remove."
 fi
@@ -53,12 +57,13 @@ fi
 # Remove images.
 images=$($DOCKER images -aq | sort -u)
 if [[ -n "$images" ]]; then
+  mapfile -t image_ids <<<"$images"
   if [[ "$FORCE" -eq 1 ]]; then
     echo "Force-removing all images..."
-    $DOCKER rmi -f $images
+    $DOCKER rmi -f "${image_ids[@]}"
   else
     echo "Removing all images..."
-    $DOCKER rmi $images
+    $DOCKER rmi "${image_ids[@]}"
   fi
 else
   echo "No images to remove."
@@ -85,7 +90,8 @@ if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
       | grep -vx main || true)
     if [[ -n "$branches" ]]; then
       echo "Deleting branches: $branches"
-      git -C "$REPO_ROOT" branch -D $branches
+      mapfile -t branch_names <<<"$branches"
+      git -C "$REPO_ROOT" branch -D "${branch_names[@]}"
     else
       echo "No branches to remove."
     fi

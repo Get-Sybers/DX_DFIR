@@ -14,7 +14,7 @@ import (
 //
 // The base argv (binary, inventory, connection, --check, playbook path) comes
 // from the go-ansible typed builder. The extra vars are deliberately NOT fed
-// through AnsiblePlaybookOptions.ExtraVars: that field serializes the whole map
+// through AnsiblePlaybookOptions.ExtraVars: that field serialises the whole map
 // as ONE JSON --extra-vars blob, which loses the ordered last-wins override
 // contract (a user --extra-var must override collection scope vars via
 // ansible's last-wins across repeated -e) and breaks "-e @file.yml" values. So

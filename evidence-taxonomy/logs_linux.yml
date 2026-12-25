@@ -1,3 +1,4 @@
+---
 # Linux logs and staged root trees, one folder per host. Lane subdir: logs/linux/
 #
 # Read by the godaemonhunter lane (logs/linux/<host>/ is one host: a staged
