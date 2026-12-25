@@ -43,13 +43,17 @@ them up):
   separately-opted-in Kibana saved-objects import is on — the contract
   requires setup for it) need cluster/Kibana privileges the loader identity
   deliberately does not have.
-- **steady-state run** (`--no-setup`, templates already exist) →
-  `byakugan_loader`, whose `logs_car_writer` role is
-  create_doc/create_index/read/view_index_metadata on `logs-car.*` and
-  `car-relationships-*` (the CAR data streams plus the relationship LOOKUP
-  index the same load writes) **only** — evidence immutability at the
-  credential layer, and the counter-example to "filebeat writes as elastic"
-  (docs/architecture/the-stack.md).
+- **steady-state run** (`--no-setup`, templates already exist; a new case is
+  fine) → `byakugan_loader`, whose `logs_car_writer` role is
+  create_doc/create_index/auto_configure/read/view_index_metadata on
+  `logs-car.*` and `car-relationships-*` (the CAR data streams plus the
+  relationship LOOKUP index the same load writes) **only** — evidence
+  immutability at the credential layer, and the counter-example to "filebeat
+  writes as elastic" (docs/architecture/the-stack.md).
+
+Run with setup once on a new stack before the first `--no-setup` load. Without
+the templates Elasticsearch guesses the type of every field, and keeps the
+guess.
 
 `dxdfir_car_load_force` re-renders bundles and re-pushes even when the
 manifest/report already show the run complete (`BYAKUGAN_LOAD_FORCE`). The
