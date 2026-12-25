@@ -4,9 +4,8 @@ argument_specs:
     short_description: "The STIX/CTI exchange between the evidence stores and OpenCTI."
     description:
       - >-
-        Drives the Byakugan engine's own exchange sub-tools
-        (byakugan.exchange) as confined runs of the hardened
-        get-sybers/byakugan image, from its contract via the shared
+        Drives the Byakugan engine's own exchange sub-tools as confined
+        runs of the hardened get-sybers/byakugan image, from its contract via the shared
         dxdfir_lane skeleton. Four actions selected by
         dxdfir_exchange_action: export (`byakugan stix-export`: detection
         hits to STIX 2.1 sightings + indicators, the CAR projection's

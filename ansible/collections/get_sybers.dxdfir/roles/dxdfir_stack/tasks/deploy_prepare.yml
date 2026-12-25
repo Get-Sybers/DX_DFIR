@@ -4,6 +4,25 @@
 # then the network, the data volumes, the ingest tree filebeat tails, and the
 # image pull. All idempotent, so a rerun converges.
 
+# The config tree comes first: its files are found by globs, so a tree that is
+# missing, or laid out another way, would deploy nothing and report success.
+- name: "stack-deploy | the config tree has the layout this role deploys"
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/' ~ item, wantlist=true) | length > 0
+    fail_msg: >-
+      no {{ item }} under {{ dxdfir_stack_config_dir }}
+      (dxdfir_elastic_config_dir). The tree has a folder for each Elastic
+      product: beats/, elasticsearch/ and kibana/. One with filebeat/,
+      pipelines/, templates/ and dashboards/ at its top is the earlier layout;
+      move those folders as elastic/README.md shows.
+    quiet: true
+  loop:
+    - beats/filebeat/filebeat.yml
+    - elasticsearch/pipelines/*.json
+    - elasticsearch/templates/component/*.json
+    - elasticsearch/templates/index/*.json
+
 - name: "stack-deploy | retire compose-era containers (volumes survive)"
   community.docker.docker_container:
     name: "{{ item }}"

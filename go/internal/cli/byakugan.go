@@ -17,7 +17,7 @@ import (
 //	build / verify / load        — materialise, gate, and bulk-load the CAR
 //	export-timeline              — build one time-ordered CAR timeline
 //	export-stix / behaviour /    — the STIX 2.1 / OpenCTI exchange (dxdfir_exchange
-//	  pull / sightings             role; byakugan.exchange sub-tool)
+//	  pull / sightings             role)
 func newByakuganCmd(env *Env) *cobra.Command {
 	cmd := nounGroup("byakugan",
 		"CAR normalisation (build/verify/load/export-timeline) and STIX/OpenCTI exchange.",
@@ -27,7 +27,7 @@ func newByakuganCmd(env *Env) *cobra.Command {
 			"  verify           run the CAR correctness gate over the materialised CAR.\n"+
 			"  load             bulk-load the CAR into the Elastic stack's logs-car.* streams.\n"+
 			"  export-timeline  build one property-rich, time-ordered CAR timeline.\n\n"+
-			"STIX 2.1 / OpenCTI exchange (dxdfir_exchange role; `byakugan.exchange`):\n"+
+			"STIX 2.1 / OpenCTI exchange (dxdfir_exchange role):\n"+
 			"  export-stix      turn detection hits into a validated STIX 2.1 bundle.\n"+
 			"  behaviour        join the detection lanes to the CAR entities they touch.\n"+
 			"  pull             copy OpenCTI's indicators into the cti-* Elastic shape.\n"+

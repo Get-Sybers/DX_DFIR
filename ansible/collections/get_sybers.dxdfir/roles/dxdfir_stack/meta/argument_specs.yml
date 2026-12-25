@@ -250,8 +250,9 @@ argument_specs:
         type: str
         required: false
         description: >-
-          The Elastic config tree (filebeat config, ingest pipelines,
-          templates, Kibana saved objects) deploy reconciles verbatim
+          The Elastic config tree (beats/: the filebeat config;
+          elasticsearch/: ingest pipelines and templates; kibana/: saved
+          objects and spaces) deploy reconciles verbatim
           (inventory: dxdfir_elastic_config_dir; see elastic/README.md).
       dxdfir_stack_env_file:
         type: str

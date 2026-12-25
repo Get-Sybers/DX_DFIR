@@ -63,6 +63,12 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Changed
 
+- **`dxdfir_stack` reads the config tree's new layout**: a folder for each
+  Elastic product (`beats/filebeat/`, `elasticsearch/{pipelines,templates}/`,
+  `kibana/{dashboards,spaces}/`). The deploy first checks that
+  `dxdfir_stack_config_dir` has it, and stops with what is missing: the files
+  are found by globs, so a tree in another layout would have deployed nothing
+  and reported success.
 - **`dxdfir_stack` deploys the repo-root Elastic config tree.** A new
   `deploy_ingest.yml` stage (after kibana, before filebeat) reconciles
   `dxdfir_stack_config_dir` (inventory: `dxdfir_elastic_config_dir`,

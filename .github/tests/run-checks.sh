@@ -143,7 +143,7 @@ group "Elastic config tree (pipelines, templates, Kibana saved objects)"
 # the references between the saved objects, and keep the Malcolm-era field
 # names out of the dashboards derived from it
 ELASTIC_TREE="elastic"
-if command -v python3 >/dev/null 2>&1 && [[ -d "$ELASTIC_TREE/dashboards" ]]; then
+if command -v python3 >/dev/null 2>&1 && [[ -d "$ELASTIC_TREE/kibana/dashboards" ]]; then
     # stderr is captured too and the exit status checked: a crash of the
     # checker itself (a traceback, empty stdout) must fail, not pass
     _tree_out=$(python3 - "$ELASTIC_TREE" 2>&1 <<'PY'
@@ -157,7 +157,7 @@ def ndjson(path):
 
 # ---- pipelines and templates parse; the router names pipelines the tree ships
 pipelines = {}
-for fn in sorted(glob.glob(os.path.join(tree, "pipelines", "*.json"))):
+for fn in sorted(glob.glob(os.path.join(tree, "elasticsearch", "pipelines", "*.json"))):
     with open(fn, encoding="utf-8") as fh:
         pipelines[os.path.basename(fn)[:-5]] = json.load(fh)
 for name, body in pipelines.items():
@@ -165,10 +165,12 @@ for name, body in pipelines.items():
         target = pr.get("pipeline", {}).get("name")
         if target and target not in pipelines: err(f"pipelines/{name}.json hands to {target}, which the tree does not ship")
 templates = {}
+if not pipelines: err("no ingest pipeline under elasticsearch/pipelines/")
 for kind in ("component", "index"):
-    for fn in sorted(glob.glob(os.path.join(tree, "templates", kind, "*.json"))):
+    for fn in sorted(glob.glob(os.path.join(tree, "elasticsearch", "templates", kind, "*.json"))):
         with open(fn, encoding="utf-8") as fh:
             templates[(kind, os.path.basename(fn)[:-5])] = json.load(fh)
+    if not any(k == kind for k, _ in templates): err(f"no template under elasticsearch/templates/{kind}/")
 for (kind, name), body in templates.items():
     if kind == "component":
         dp = body.get("template", {}).get("settings", {}).get("index", {}).get("default_pipeline")
@@ -269,8 +271,8 @@ def check_objects(label, files):
             if bad in text: err(f"{rel}: contains {bad!r}")
     if not views: err(f"{label}: no data view")
 
-check_objects("dashboards", sorted(glob.glob(os.path.join(tree, "dashboards", "*.ndjson"))))
-for space_file in sorted(glob.glob(os.path.join(tree, "dashboards", "*", "space.json"))):
+check_objects("dashboards", sorted(glob.glob(os.path.join(tree, "kibana", "dashboards", "*.ndjson"))))
+for space_file in sorted(glob.glob(os.path.join(tree, "kibana", "dashboards", "*", "space.json"))):
     d = os.path.dirname(space_file)
     with open(space_file, encoding="utf-8") as fh:
         space = json.load(fh)
@@ -293,7 +295,7 @@ PY
         pass "elastic/ pipelines, templates and saved objects parse and reference each other"
     fi
 else
-    skip "python3 not available or no elastic/dashboards"
+    skip "python3 not available or no elastic/kibana/dashboards"
 fi
 
 # ------------------------------------------------------------------------------
