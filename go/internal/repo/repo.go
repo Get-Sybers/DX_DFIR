@@ -39,8 +39,8 @@ func Detect(explicit string) (*Repo, error) {
 		candidates = append(candidates, ancestors(cwd)...)
 	}
 	if exe, err := os.Executable(); err == nil {
-		if real, err := filepath.EvalSymlinks(exe); err == nil {
-			exe = real
+		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+			exe = resolved
 		}
 		candidates = append(candidates, ancestors(filepath.Dir(exe))...)
 	}

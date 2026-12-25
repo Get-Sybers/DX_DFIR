@@ -73,7 +73,7 @@ that obligation entirely.
 The terms still bind whoever downloads them, and they are not uniform:
 
 | Source | Licence / terms |
-|---|---|
+| --- | --- |
 | NPS corpora (`drives-nps-*`, `scenarios-2011-nps-*`) | Public domain / unrestricted research use |
 | DFTT images — `8-jpeg-search`, `12-carve-ext2` (Brian Carrier, Nick Mikus) | **GPL.** Redistributing them means carrying the GPL text and their READMEs; simply downloading them does not |
 | The Sleuth Kit test data | IBM-PL / CPL / GPL, mixed per file |
@@ -137,7 +137,7 @@ integrity lock; `go mod vendor` (pre-run on a connected host) captures
 them under `go/vendor/` for reproducible, air-gapped builds.
 
 | Module | Version | Licence |
-|---|---|---|
+| --- | --- | --- |
 | [github.com/spf13/cobra](https://github.com/spf13/cobra) | v1.10.2 | Apache-2.0 |
 | [github.com/spf13/pflag](https://github.com/spf13/pflag) | v1.0.10 | BSD-3-Clause |
 | [github.com/inconshreveable/mousetrap](https://github.com/inconshreveable/mousetrap) | v1.1.0 | Apache-2.0 |
@@ -173,7 +173,7 @@ them as unmodified, pinned versions through `setup-environment.sh`'s locked
 install.
 
 | Package | Licence |
-|---|---|
+| --- | --- |
 | [ansible-core](https://github.com/ansible/ansible) | GPL-3.0-or-later |
 | [requests](https://github.com/psf/requests) | Apache-2.0 |
 | [docker](https://github.com/docker/docker-py) (Docker SDK for Python) | Apache-2.0 |
@@ -232,7 +232,7 @@ Run by this project, not shipped with it. **These bind the operator, not this
 repository.**
 
 | Tool | How it is used | Licence | Operator obligation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [Plaso / log2timeline](https://github.com/log2timeline/plaso) | `log2timeline/plaso:latest` container | Apache-2.0 | None |
 | [Zeek](https://zeek.org/) | `zeek/zeek:latest` container | BSD-3-Clause | None |
 | [Elastic Stack](https://www.elastic.co/) (Elasticsearch, Kibana, Elastic Agent / Fleet Server, Filebeat) | `docker.elastic.co/*` images at a pinned `ELASTIC_VERSION` — **the analysis backend** (`docker/elastic/`) | [Elastic License 2.0](https://www.elastic.co/licensing/elastic-license) (default distribution; only the free Basic-tier features are enabled) | See below |

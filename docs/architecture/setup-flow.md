@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 | # | Step | What it provisions |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **Userland tools** | `ca-certificates curl git gnupg unzip python3 python3-venv tar` (only what is missing). |
 | 2 | **Git submodules** | `submodule update --init --recursive`: [anamnesis](https://github.com/Get-Sybers/Anamnesis) (memory lane) and [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) (the tool images). |
 | 3 | **Docker group + ownership** | The `docker` group is pre-created when absent (`groupadd --system docker`; docker itself only arrives at step 7, but the chown needs the group now on a fresh host), then `chown -R <user>:docker` + `chmod -R u=rwX,g=rX,o=` over the checkout (capital `X` keeps dirs traversable for the group). |

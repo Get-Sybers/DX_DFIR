@@ -1,0 +1,12 @@
+# Line endings: every text file is LF in the tree and on checkout, on every OS
+* text=auto eol=lf
+
+# Evidence samples and pictures are never normalised or diffed as text
+*.png binary
+*.evtx binary
+*.pcap binary
+*.zip binary
+*.gz binary
+
+# linguist
+docs/** linguist-documentation

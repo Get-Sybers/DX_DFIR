@@ -1,6 +1,6 @@
 ---
 title: Suricata fields
-description: Module for handling the EVE JSON logs produced by Suricata. Fields from the Suricata EVE log file. Fields exported by the EVE JSON logs 
+description: Module for handling the EVE JSON logs produced by Suricata. Fields from the Suricata EVE log file. Fields exported by the EVE JSON logs
 url: https://www.elastic.co/docs/reference/beats/filebeat/exported-fields-suricata
 products:
   - Beats
@@ -10,7 +10,8 @@ applies_to:
   - Elastic Stack: Generally available
 ---
 
-# Suricata fields
+## Suricata fields
+
 Module for handling the EVE JSON logs produced by Suricata.
 
 ## suricata

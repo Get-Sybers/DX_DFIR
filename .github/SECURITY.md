@@ -3,7 +3,7 @@
 ## Supported versions
 
 | Version | Supported |
-|:---|:---|
+| :--- | :--- |
 | The [latest release](https://github.com/Get-Sybers/DX_DFIR/-/releases), and `main` | ⚠️ Best effort only |
 | Any earlier release | ❌ No. Fixes land on `main` and ship in the next release; there is no backporting |
 | The `deprecated` branch | ❌ No. It is the frozen pre-release line and carries known unfixed defects — see [DEPRECATED.md](https://github.com/Get-Sybers/DX_DFIR/-/blob/deprecated/DEPRECATED.md) |

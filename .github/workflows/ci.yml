@@ -1,0 +1,131 @@
+---
+# CI: a thin caller of BalrogsGate's reusable workflows, pinned to an exact
+# release. Every check reads its configuration from a file in this repository
+# (.ansible-lint, .shellcheckrc, .editorconfig and the files in .github/), so a
+# linter change is a reviewed diff here. The real pipeline is smoke.yml's job.
+#
+# Order: `lint` and `docs` run first; the three gates run only after both pass;
+# `verdict` holds every job to having succeeded; `all_green` passes on that
+# verdict. No job plans a gate away: the Go tests read the documentation, the
+# ignore files and the playbooks (go/internal/repogate), and the repository's
+# own rules read all of it, so every change runs everything.
+#
+# What no job here runs yet: the Molecule scenarios and the Elastic risk gate
+# (.github/tests/run-molecule.sh, .github/tests/elastic-riskgate).
+# Raise the BalrogsGate tag in every `uses:` line together, in smoke.yml too.
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+  push:
+    branches:
+      - main
+  merge_group:
+  workflow_dispatch:
+  schedule:
+    # Weekly, on an unchanged tree: govulncheck against the current database.
+    - cron: "49 5 * * 1"
+
+permissions:
+  contents: none
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.3.0
+    permissions:
+      contents: read
+    with:
+      must-have: >-
+        Makefile .ansible-lint ansible.cfg requirements.txt .golangci.yml
+        .shellcheckrc .editorconfig-checker.json
+        .github/pull_request_template.md .github/pinact.yaml .github/zizmor.yml
+        ansible/collections/get_sybers.dxdfir/galaxy.yml
+        ansible/collections/get_sybers.dxdfir/requirements.yml
+      # The docs tier runs markdownlint-cli2, the Go gate golangci-lint and the
+      # Ansible gate ansible-lint, each at the hook's pin.
+      skip-hooks: no-commit-to-branch,markdownlint-cli2,golangci-lint-config-verify,ansible-lint
+
+  docs:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.3.0
+    permissions:
+      contents: read
+
+  # The front-end under go/.
+  go:
+    needs:
+      - lint
+      - docs
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.3.0
+    permissions:
+      contents: read
+
+  # ansible-lint over the whole repository, and the collection's build. The
+  # collection has no sanity or unit tests and no changelog fragments, and the
+  # rules for its pins are among the repository's own, in conform.
+  ansible:
+    needs:
+      - lint
+      - docs
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.3.0
+    permissions:
+      contents: read
+    with:
+      collection: ansible/collections/get_sybers.dxdfir
+      requirements: requirements.txt
+      ansible-core: ""
+      python: "3.13"
+      pins: false
+      changelog: false
+      tox: false
+
+  # The rules that are this repository's alone: make conform.
+  conform:
+    needs:
+      - lint
+      - docs
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.3.0
+    permissions:
+      contents: read
+    with:
+      python: "3.13"
+      python-requirements: requirements.txt
+
+  verdict:
+    if: ${{ always() }}
+    needs:
+      - lint
+      - docs
+      - go
+      - ansible
+      - conform
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.3.0
+    permissions:
+      contents: none
+    with:
+      results: ${{ toJSON(needs) }}
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs:
+      - verdict
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: none
+    timeout-minutes: 2
+    steps:
+      - name: The verdict passed
+        env:
+          VERDICT: ${{ needs.verdict.result }}
+        run: test "$VERDICT" = success

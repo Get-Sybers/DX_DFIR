@@ -1,0 +1,8 @@
+# typos — https://github.com/crate-ci/typos (BalrogsGate's docs tier spell-checks
+# Markdown with it). Domain vocabulary only: fix a real misspelling instead.
+
+[default.extend-words]
+helo = "helo" # the SMTP HELO command
+scap = "scap" # the Security Content Automation Protocol (OpenSCAP, scap-security-guide)
+seh = "seh" # Windows structured exception handling (the Zeek field pe.uses_seh)
+thonic = "thonic" # go-thonic, the naming vocabulary of docs/reference/go-standards.md

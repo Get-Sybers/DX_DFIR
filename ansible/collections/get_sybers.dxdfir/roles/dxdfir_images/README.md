@@ -107,8 +107,9 @@ runtime (the stock .NET runtime image is used only by the evtx lane's
 operator-supplied mode).
 
 ## Role variables
+
 | Variable | Default | Description |
-|---|---|---|
+| --- | --- | --- |
 | `dxdfir_images_namespace` | `get-sybers` | Image namespace — every image is tagged `<namespace>/<name>:latest`. |
 | `dxdfir_images_context` | `<repo>/docker/GoDFIR-toolz` | The GoDFIR-toolz submodule root — the default build context for every image; holds `<name>/Dockerfile` dirs + the canonical `hardening/harden.yml`. |
 | `dxdfir_runtime_uid` / `dxdfir_runtime_gid` | `2000` | Single run-as uid/gid, passed to every build as `DFIR_UID`/`DFIR_GID` and asserted in the contract. |
@@ -116,6 +117,7 @@ operator-supplied mode).
 | `dxdfir_images_force` | `false` | Rebuild existing images (layer cache applies). |
 
 ## Usage
+
 ```bash
 ansible-playbook playbooks/dxdfir-build-images.yml
 # one image:

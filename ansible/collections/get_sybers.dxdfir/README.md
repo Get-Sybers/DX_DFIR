@@ -7,10 +7,11 @@ Ansible **task is one action** — a role declares its runs, the shared skeleton
 builds each confined `docker run` from the contract and runs it — and the
 **playbook** holds every decision: which roles run.
 
-Conforms to the Get-Sybers Ansible standards (naming/structuring + one-action-per-task
-+ robustness) — see `Get-Sybers/Ludus-Ansible` `docs/standards/ansible/`.
+Conforms to the Get-Sybers Ansible standards (naming/structuring +
+one-action-per-task + robustness) — see `Get-Sybers/Ludus-Ansible` `docs/standards/ansible/`.
 
 ## Roles
+
 One role per evidence source; each declares its tool runs and delegates to
 `dxdfir_lane`, which reads the tool's contract, asserts the run fits it, builds the
 confined `docker run` (`-e` per declared variable, `-v` per mount, behind
@@ -20,7 +21,7 @@ and the image supply chain, runs each container in order and gates on its single
 summary line.
 
 | Role | Source | Tool image(s) (contract) |
-|---|---|---|
+| --- | --- | --- |
 | `godfir_zeek` | PCAPs → Zeek JSON | `get-sybers/zeek` |
 | `godfir_gowindowlicker` | Windows hosts — event logs (`logs/winevt/<host>/`) and disk images / VMs → the Windows artefact parse, one run per parser and host | `get-sybers/gowindowlicker` (goevtx, gore, gomft, goprefetch, goese, … as sub-tools; + `dxdfir_export`) |
 | `godfir_godaemonhunter` | Linux and macOS hosts — logs / root trees (`logs/linux/<host>/`) and disk images / VMs → the daemon parsers, knowledge-enriched, one run per parser and host | `get-sybers/godaemonhunter` (gohost, gousers, gonetwork, gomachost, gomacusers; gojournal, goauditd, golaunchd, … as sub-tools) |
@@ -55,14 +56,18 @@ prepares and gates the materialised CAR they read; `dxdfir_exchange` carries
 their hits into the STIX/CTI exchange.
 
 ## Usage
+
 The **`dxdfir` front-end** (the Go binary built from `go/`) drives these roles for
 you:
+
 ```bash
 dxdfir process zeek                     # = the godfir_zeek role, build → preflight → process → verify
 dxdfir process signatures               # every detection sub-tool
 ```
+
 Or run a playbook directly; each source has one under `playbooks/`, which selects
 the role:
+
 ```bash
 ansible-playbook playbooks/dxdfir-process-zeek.yml
 ansible-playbook playbooks/dxdfir-process-gowindowlicker.yml
@@ -80,8 +85,8 @@ delegated driver — the role runs its own tool containers). Run them without
 installing molecule on the host via the containerised harness:
 
 ```bash
-./.github/tests/run-molecule.sh                    # default set (see script header)
-./.github/tests/run-molecule.sh dxdfir_evidence      # one role
+bash .github/tests/run-molecule.sh                    # default set (see script header)
+bash .github/tests/run-molecule.sh dxdfir_evidence      # one role
 ```
 
 Scenarios that need operator-supplied fixtures (a sample `.evtx`, a disk image,
@@ -95,7 +100,7 @@ does not fit a localhost forensic pipeline, the deviation is deliberate and
 recorded here rather than half-implemented.
 
 | Practice | Where it lives here |
-|---|---|
+| --- | --- |
 | Structure, naming, docs | One role per evidence source; `main -> build -> preflight -> process` task files in the shared skeleton; house task-name prefix `<role>-<stage> \| description`; per-role `README.md` + `meta/argument_specs.yml`; collection `CHANGELOG.md`; playbooks under `playbooks/`. |
 | Variables, no hardcoding | Everything flows through `defaults/main.yml` with the `dxdfir_<role>_` prefix; inputs validated with `assert` at play start; each lane's output base is a resolved variable (`dxdfir_<role>_out_dir`); every `docker run` is built from the tool's `contract.yml` — no argv, image name or mount path is hardcoded in a task. |
 | Idempotency | State lives in the tool containers (an item with valid output is skipped unless `<TOOL>_FORCE`); `changed_when` reads each container's JSON summary line; the contract's exit table is honoured; molecule enforces `changed=0` on the second run. Check mode is supported: the container runs skip and their gates skip with them. |

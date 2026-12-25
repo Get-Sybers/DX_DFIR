@@ -14,7 +14,7 @@ Each action is one confined `docker run` of the engine image, built by the share
 (`docker/GoDFIR-toolz/byakugan/contract.yml`), with the processed evidence mounted
 read-only and the `byakugan/` output read-write. DX_DFIR holds **no CAR logic itself**.
 
-```
+```text
 processed/ ──build──▶ byakugan/<source>/car_<object>.jsonl ──timeline──▶ timeline.jsonl
                              │
                           verify  (the correctness gate)

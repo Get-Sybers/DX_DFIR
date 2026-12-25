@@ -1,3 +1,4 @@
+---
 # Byakugan Kibana — talks to Elasticsearch over TLS as kibana_system and hosts
 # Fleet. ${VAR} references are resolved from the container environment (set
 # by the dxdfir_stack role from the inventory's secret store).

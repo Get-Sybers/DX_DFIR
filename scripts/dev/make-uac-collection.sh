@@ -1,4 +1,4 @@
-#!/bin/bash
+# shellcheck shell=bash
 #
 # Build a UAC (Unix-like Artifacts Collector) collection from a Linux disk
 # image already in a case — the fixtures the UAC lane and godaemonhunter's
@@ -6,7 +6,7 @@
 # scripts/dev/: unsupported, and nothing here is case evidence handling the
 # pipeline depends on.
 #
-#   scripts/dev/make-uac-collection.sh [options] <image>
+#   bash scripts/dev/make-uac-collection.sh [options] <image>
 #
 #   --gomount BIN      the gomount binary to stage with (default: $GOMOUNT_BIN,
 #                      else `gomount` on PATH); it must carry `stream --all`
@@ -55,52 +55,93 @@ KEEP_RUNNER=false
 IMAGE=""
 
 # the help is the comment header: everything from line 2 to the first blank line
-usage() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+usage() {
+  sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"
+}
 
 while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --gomount)     GOMOUNT="${2:?}"; shift 2 ;;
-        --lv)          SELECT=(--lv "${2:?}"); shift 2 ;;
-        --volume)      SELECT=(--volume "${2:?}"); shift 2 ;;
-        --out)         OUT="${2:?}"; shift 2 ;;
-        --formats)     FORMATS="${2:?}"; shift 2 ;;
-        --profile)     PROFILE="${2:?}"; shift 2 ;;
-        --case)        CASE="${2:?}"; shift 2 ;;
-        --uac-ref)     UAC_REF="${2:?}"; shift 2 ;;
-        --keep-runner) KEEP_RUNNER=true; shift ;;
-        -h|--help)     usage 0 ;;
-        -*)            echo "unknown option: $1" >&2; usage 2 ;;
-        *)             [[ -z "$IMAGE" ]] || { echo "one image at a time" >&2; usage 2; }; IMAGE="$1"; shift ;;
-    esac
+  case "$1" in
+    --gomount)
+      GOMOUNT="${2:?}"; shift 2
+      ;;
+    --lv)
+      SELECT=(--lv "${2:?}"); shift 2
+      ;;
+    --volume)
+      SELECT=(--volume "${2:?}"); shift 2
+      ;;
+    --out)
+      OUT="${2:?}"; shift 2
+      ;;
+    --formats)
+      FORMATS="${2:?}"; shift 2
+      ;;
+    --profile)
+      PROFILE="${2:?}"; shift 2
+      ;;
+    --case)
+      CASE="${2:?}"; shift 2
+      ;;
+    --uac-ref)
+      UAC_REF="${2:?}"; shift 2
+      ;;
+    --keep-runner)
+      KEEP_RUNNER=true; shift
+      ;;
+    -h | --help) usage 0 ;;
+    -*)
+      echo "unknown option: $1" >&2
+      usage 2
+      ;;
+    *)
+      [[ -z "$IMAGE" ]] || {
+        echo "one image at a time" >&2
+        usage 2
+      }
+      IMAGE="$1"; shift
+      ;;
+  esac
 done
 [[ -n "$IMAGE" ]] || usage 2
-[[ -f "$IMAGE" ]] || { echo "no such image: $IMAGE" >&2; exit 2; }
-command -v docker >/dev/null 2>&1 || { echo "docker is required" >&2; exit 2; }
+[[ -f "$IMAGE" ]] || {
+  echo "no such image: $IMAGE" >&2; exit 2
+}
+command -v docker >/dev/null 2>&1 || {
+  echo "docker is required" >&2; exit 2
+}
 if [[ -z "$GOMOUNT" ]]; then
-    GOMOUNT="$(command -v gomount || true)"
+  GOMOUNT="$(command -v gomount || true)"
 fi
-[[ -n "$GOMOUNT" && -x "$GOMOUNT" ]] || { echo "gomount binary not found: pass --gomount BIN or set GOMOUNT_BIN" >&2; exit 2; }
-if ! "$GOMOUNT" stream --help 2>&1 | grep -q -- '--all'; then
-    echo "this gomount has no 'stream --all' (needs gomount >= 0.3.0): $GOMOUNT" >&2; exit 2
+[[ -n "$GOMOUNT" && -x "$GOMOUNT" ]] || {
+  echo "gomount binary not found: pass --gomount BIN or set GOMOUNT_BIN" >&2; exit 2
+}
+if ! STREAM_HELP="$("$GOMOUNT" stream --help 2>&1)" || ! grep -q -- '--all' <<<"$STREAM_HELP"; then
+  echo "this gomount has no 'stream --all' (needs gomount >= 0.3.0): $GOMOUNT" >&2; exit 2
 fi
-case "$FORMATS" in tar|zip|tar,zip|zip,tar) ;; *) echo "--formats must be tar, zip or tar,zip" >&2; exit 2 ;; esac
+case "$FORMATS" in tar | zip | tar,zip | zip,tar) ;; *)
+  echo "--formats must be tar, zip or tar,zip" >&2; exit 2
+  ;;
+esac
 
 IMAGE="$(readlink -f "$IMAGE")"
 IMAGE_DIR="$(dirname "$IMAGE")"
 IMAGE_BASE="$(basename "$IMAGE")"
 # the collection the image sits in, when it does: data_store/raw/collections/<name>/…
 if [[ -z "$CASE" ]]; then
-    case "$IMAGE" in
-        "$REPO_ROOT_DIR"/data_store/raw/collections/*)
-            CASE="${IMAGE#"$REPO_ROOT_DIR"/data_store/raw/collections/}"; CASE="${CASE%%/*}" ;;
-    esac
+  case "$IMAGE" in
+    "$REPO_ROOT_DIR"/data_store/raw/collections/*)
+      CASE="${IMAGE#"$REPO_ROOT_DIR"/data_store/raw/collections/}"
+      CASE="${CASE%%/*}"
+      ;;
+    *) ;; # the image sits in no collection
+  esac
 fi
 if [[ -z "$OUT" ]]; then
-    if [[ -n "$CASE" && -d "data_store/raw/collections/$CASE" ]]; then
-        OUT="data_store/raw/collections/$CASE/UAC"
-    else
-        OUT="data_store/raw/UAC"
-    fi
+  if [[ -n "$CASE" && -d "data_store/raw/collections/$CASE" ]]; then
+    OUT="data_store/raw/collections/$CASE/UAC"
+  else
+    OUT="data_store/raw/UAC"
+  fi
 fi
 mkdir -p "$OUT"
 OUT="$(readlink -f "$OUT")"
@@ -108,8 +149,8 @@ OUT="$(readlink -f "$OUT")"
 # the UAC release, cloned once beside the other operator-supplied tools
 UAC_DIR="data_store/dependencies/uac"
 if [[ ! -x "$UAC_DIR/uac" ]]; then
-    echo "fetching UAC $UAC_REF into $UAC_DIR"
-    git clone --quiet --depth 1 --branch "$UAC_REF" https://github.com/tclahr/uac.git "$UAC_DIR"
+  echo "fetching UAC $UAC_REF into $UAC_DIR"
+  git clone --quiet --depth 1 --branch "$UAC_REF" https://github.com/tclahr/uac.git "$UAC_DIR"
 fi
 UAC_HAVE="$(git -C "$UAC_DIR" describe --tags --always 2>/dev/null || echo unknown)"
 [[ "$UAC_HAVE" == "$UAC_REF" ]] || echo "note: $UAC_DIR is at $UAC_HAVE, not $UAC_REF (remove it to re-fetch)"
@@ -119,12 +160,12 @@ UAC_DIR="$(readlink -f "$UAC_DIR")"
 # removed on the way out — a failed run too — unless --keep-runner
 RUNNER="dxdfir-uac-runner:3.22"
 cleanup_runner() {
-    [[ "$KEEP_RUNNER" == true ]] || docker image rm -f "$RUNNER" >/dev/null 2>&1 || true
+  [[ "$KEEP_RUNNER" == true ]] || docker image rm -f "$RUNNER" >/dev/null 2>&1 || true
 }
 trap cleanup_runner EXIT
 if ! docker image inspect "$RUNNER" >/dev/null 2>&1; then
-    echo "building the runner image $RUNNER"
-    docker build -q -t "$RUNNER" - <<'DOCKERFILE' >/dev/null
+  echo "building the runner image $RUNNER"
+  docker build -q -t "$RUNNER" - <<'DOCKERFILE' >/dev/null
 FROM alpine:3.22
 RUN apk add --no-cache tar gzip zip coreutils findutils
 DOCKERFILE
@@ -136,10 +177,10 @@ echo "volume:   ${SELECT[*]:-auto}"
 echo "out:      $OUT  (case: ${CASE:-none}, formats: $FORMATS, profile: $PROFILE, UAC $UAC_REF)"
 
 docker run --rm --network none \
-    -v "$IMAGE_DIR:/evidence:ro" -v "$GOMOUNT:/opt/gomount:ro" -v "$UAC_DIR:/uac:ro" -v "$OUT:/out" \
-    -e IMAGE_BASE="$IMAGE_BASE" -e SELECT="${SELECT[*]:-}" -e FORMATS="${FORMATS//,/ }" \
-    -e PROFILE="$PROFILE" -e CASE="$CASE" -e OWNER="$OWNER" \
-    --entrypoint sh "$RUNNER" -c '
+  -v "$IMAGE_DIR:/evidence:ro" -v "$GOMOUNT:/opt/gomount:ro" -v "$UAC_DIR:/uac:ro" -v "$OUT:/out" \
+  -e IMAGE_BASE="$IMAGE_BASE" -e SELECT="${SELECT[*]:-}" -e FORMATS="${FORMATS//,/ }" \
+  -e PROFILE="$PROFILE" -e CASE="$CASE" -e OWNER="$OWNER" \
+  --entrypoint sh "$RUNNER" -c '
 set -eu
 mkdir -p /mnt/image
 echo "== staging: gomount stream --all $SELECT /evidence/$IMAGE_BASE"

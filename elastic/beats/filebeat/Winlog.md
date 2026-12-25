@@ -1,6 +1,6 @@
 ---
 title: Windows ETW fields
-description: Fields from the ETW input (Event Tracing for Windows). All fields specific to the Windows Event Tracing are defined here. 
+description: Fields from the ETW input (Event Tracing for Windows). All fields specific to the Windows Event Tracing are defined here.
 url: https://www.elastic.co/docs/reference/beats/filebeat/exported-fields-winlog
 products:
   - Beats
@@ -10,7 +10,8 @@ applies_to:
   - Elastic Stack: Generally available
 ---
 
-# Windows ETW fields
+## Windows ETW fields
+
 Fields from the ETW input (Event Tracing for Windows).
 
 ## winlog

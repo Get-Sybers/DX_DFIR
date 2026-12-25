@@ -12,7 +12,7 @@ NTUSER/UsrClass, SRUM, SUM, the Timeline database, the event logs, Prefetch,
 `/var/log`, journals, units, cron, shell histories, trash — docs/linux §5.4)
 out of every disk image under the caller's trees into the one canonical stage:
 
-```
+```text
 data_store/processed/_extracted/[<collection>/]<image>/export/…                 the artefact tree
                                               <image>/export/materialise.jsonl  the origin manifest = the done marker
 ```

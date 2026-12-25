@@ -10,8 +10,8 @@ import (
 )
 
 // Line is a raw output line from the child, tagged by stream. Text is verbatim
-// (not sanitized), so consumers can parse machine-readable JSON / sentinel lines
-// exactly; display consumers call Sanitize themselves.
+// (not sanitised), so consumers can parse machine-readable JSON / sentinel lines
+// exactly; display consumers call Sanitise themselves.
 type Line struct {
 	Stream string // "out" | "err"
 	Text   string
@@ -26,7 +26,7 @@ var forcePlainEnv = []string{
 	"TERM=dumb",
 }
 
-// Stream starts the plan and returns a channel of raw (verbatim, unsanitized)
+// Stream starts the plan and returns a channel of raw (verbatim, unsanitised)
 // output lines and a single-value channel with the exit error (nil on success).
 // The lines channel is closed when both pipes drain; the done channel delivers
 // exactly once and is then closed, so a consumer that reads lines to close then
@@ -35,7 +35,7 @@ var forcePlainEnv = []string{
 // including the early setup failures below, so a caller may safely range over
 // done or receive from it once.
 //
-// Display consumers Sanitize each Line.Text themselves; machine-readable
+// Display consumers Sanitise each Line.Text themselves; machine-readable
 // consumers parse it verbatim (JSON / ::dxdfir:: sentinels).
 //
 // Cancelling ctx kills the child (exec.CommandContext), which is how an operator

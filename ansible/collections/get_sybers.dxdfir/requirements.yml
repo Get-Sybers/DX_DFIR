@@ -9,50 +9,13 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
-    # GoDFIR-toolz main @ 55678a0: #136 (the signatures v0.4.0 content digest)
-    # on top of the #135 merge (c95020b). #135: Zircolite in the detection
-    # lane — signatures v0.4.0 bakes the Zircolite 4.10.2 bundle behind a
-    # `zircolite` sub-tool: raw mode (Sigma over Windows .evtx, Linux auditd and
-    # Sysmon for Linux; hosts, disk images and UAC collections) and records mode
-    # (SigmaHQ fitted at build onto godaemonhunter's records). godfir_signatures
-    # runs raw mode per host tree, with a new godfir_signatures_linux_dir, and
-    # records mode over godfir_signatures_daemonhunter_dir. godfir_run galaxy
-    # 0.2.10; images.yml records the release + content digest:
-    #   signatures     v0.4.0  sha256:20656009ec5b361255a3395879fa873f1a1b0aefea8d638b784c86ca89c31533
-    # Before that:
-    # GoDFIR-toolz @ 7488f5c: #133 (the v0.3.0 content digests) on top of the
-    # #132 merge (c6b3f92) — on main once #133 merges (a merge commit keeps it
-    # reachable). #132: plaso and signatures read UAC collections —
-    # godfir_plaso_uac_dir / _work_dir / _uac_parsers and godfir_signatures_uac_dir,
-    # plaso v0.3.0 (gomount baked in, <item>/<item>.plaso, PLASO_VERSION 20261027)
-    # and signatures v0.3.0 (scan over a collection's [root]/). godfir_run galaxy
-    # 0.2.9; images.yml records the releases + content digests:
-    #   plaso          v0.3.0  sha256:3196b67714fe2ec67360858876a7ab0febf2c87c23fc370dd35208f21e4dc9ff
-    #   signatures     v0.3.0  sha256:93e2138ed739fd9c6abe2c12d2fa4a05fe0980d11265b95d6652ea6d406119b4
-    # Before that:
-    # GoDFIR-toolz main @ the #131 merge: the flat lane output, on top of the
-    # evidence-identity capture. Lane records now land flat at
-    # <subtool>/<asset-id>.jsonl — one file per (parser, evidence asset), the
-    # per-artefact path carried in each row's Origin.Path. gowindowlicker v0.3.1
-    # and godaemonhunter v0.4.1 do the collapse engine-side (gopinfo untouched),
-    # and the godfir_run loose-host lanes mount /input/<host> so the flat leaf is
-    # named by the host (#129: gowindowlicker's contract now declares its input
-    # mount optional, matching godaemonhunter, so godfir_run's argv gate accepts
-    # that mount); godaemonhunter's Layer-1 knowledge store stays per-item.
-    # The evidence-asset identity it builds on (gopinfo v0.3.0 Origin fields +
-    # stamp hook, gomount v0.4.0 surfacing the disk/volume/image ids, host.id +
-    # Origin.{DiskSerial,VolumeGUID,ImageSHA256,DiskID,PartGUID,PartOffset} on
-    # every row) is carried from #125. godfir_run galaxy 0.2.8; images.yml records
-    # the releases + content digests:
-    #   gowindowlicker v0.3.1  sha256:c128a94401c43a86e00e311a8f32f9b9fe992913035398d0633e51e262776768
-    #   godaemonhunter v0.4.1  sha256:7a1afdd751050ad105223db557fd49fe03dd912005801c62c8187da0e51f788f
-    #   gomount        v0.4.0  sha256:0619ddef7ec63d558d249044d88fcf0c1699e2b3c3906490513082ff4d1b1871
-    #   signatures     v0.2.2  sha256:04e7209204a0aa936425c24261fc841ba2b631bd66a7a8152abcfb71c5e2bdd0
-    #   byakugan       v0.2.6  sha256:870377124f9e995971a5924dcfaca638f9dd665e7f0955458618bb4edfabac03
-    # byakugan is now v0.2.6 — its CAR build reads the flat lane layout (#131). Pull
-    # every tool image by its :<release> tag, then
-    # verify it against the content digest images.yml records. A commit SHA, not a
-    # release tag — the collection is not tagged; move to the tag once it is cut.
+    # GoDFIR-toolz main @ 55678a0, galaxy 0.2.10: Zircolite in the detection lane
+    # (#135, signatures v0.4.0) and that image's content digest (#136). images.yml
+    # there records every tool image's release and content digest: pull by the
+    # :<release> tag, then verify against the digest.
+    # A commit SHA, not a release tag — the collection is not tagged; move to the
+    # tag once it is cut. CHANGELOG.md says what this pin and the earlier ones
+    # brought, with the digests.
     version: 55678a03cf2f97c30613abc7d12cda5230caf05f
   - name: community.docker
     version: "3.13.10"

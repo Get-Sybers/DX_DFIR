@@ -1,3 +1,4 @@
+---
 # Forensic disk images (single-file). Lane subdir: disk_images/
 #
 # Raw/dd/img carry no header magic, so they are extension-only; content-typed

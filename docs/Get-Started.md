@@ -4,10 +4,10 @@
 > [THIRD_PARTY_NOTICES.md](../.github/THIRD_PARTY_NOTICES.md) for the terms that bind
 > you as the operator (the tools, the fetched rulesets, the Elastic licence).
 
-### Driving the pipeline
+## Driving the pipeline
 
 The **`dx` CLI** is the pipeline's front-end (three-layer design; see
-[How It Runs](../README.md#how-it-runs)). Install it, then the numbered steps below
+[the layers](architecture/README.md#the-layers)). Install it, then the numbered steps below
 walk a run end to end:
 
 ```bash
@@ -22,29 +22,37 @@ The processors write the tree the CAR lane builds from and Filebeat ships.
 `dx --help` is the source of truth for the commands.
 
 ### Step 1: Setup Environment
+
 - **Run setup-environment.sh:**
+
   ```bash
   DX_DFIR/scripts/setup-environment.sh
   ```
+
 _Refer to [📁 Setup_Environment](scripts/Setup_Environment.md) for details on the script._
 
 ### Step 2: Place Raw Data
+
 - **Disk Images (`.E01`):**
+
   ```bash
   DX_DFIR/data_store/raw/disk_images/
   ```
 
 - **VMware VM Exports (one folder per VM):**
+
   ```bash
   DX_DFIR/data_store/raw/VM_files/
   ```
 
 - **Network Captures (`.pcap`, `.pcapng`):**
+
   ```bash
   DX_DFIR/data_store/raw/pcaps/
   ```
 
 - **Other Raw Data Sources:**
+
   ```bash
   DX_DFIR/data_store/raw/other_raw_data/
   ```
@@ -52,9 +60,11 @@ _Refer to [📁 Setup_Environment](scripts/Setup_Environment.md) for details on 
 _Refer to [📁 Dir-Structure](Dir-Structure.md) for detailed directory structures._
 
 ### Step 3: Process Forensic Images (E01 / VMware) and UAC collections
+
 ```bash
 dx process plaso
 ```
+
 - Automates forensic analysis of all `.E01` disk images and VMware VM exports using Plaso.
 - UAC collections in `raw/UAC/` are timelined too. The plaso image reads each
   archive through its baked gomount, timelining the host's files plus UAC's
@@ -64,17 +74,21 @@ dx process plaso
   its tool log; a collection-scoped run one level down (`log2timeline/<collection>/<host>/`).
 
 ### Step 4: Process PCAPs with Zeek
+
 ```bash
 dx process zeek
 ```
+
 - Automates processing of all network capture files (`.pcap` and `.pcapng`) using Zeek.
 - Output lands in `data_store/processed/zeek/[<collection>/]<pcap-name>/`.
 
 ### Step 5: Parse Windows and Linux hosts (optional)
+
 ```bash
 dx process gowindowlicker   # alias: evtx
 dx process godaemonhunter   # alias: daemonhunter
 ```
+
 - `gowindowlicker` converts `.evtx` in `data_store/raw/logs/winevt/<host>/` with
   **goevtx** and runs every Windows artefact parser (registry, MFT, Prefetch, SRUM, …)
   over the disk images' export; output lands in
@@ -87,11 +101,13 @@ dx process godaemonhunter   # alias: daemonhunter
 - See [Scripts-Overview](scripts/Scripts-Overview.md) for the pipeline layers.
 
 ### Step 6: Build and verify the CAR
+
 ```bash
 dx byakugan build                            # every source under data_store/processed
 dx byakugan verify                           # the promotion gate over the result
 dx byakugan export-timeline data_store/processed/byakugan # one time-ordered timeline across every source
 ```
+
 - `byakugan build` drives the external [Byakugan](https://github.com/Get-Sybers/Byakugan)
   engine inside the hardened `get-sybers/byakugan` image (cloned + built at the
   `BYAKUGAN_REF` commit pinned in its Dockerfile by `dx build images`). Each processed
@@ -108,10 +124,12 @@ dx byakugan export-timeline data_store/processed/byakugan # one time-ordered tim
   [CAR-Pipeline.md](https://github.com/Get-Sybers/Byakugan/blob/main/docs/CAR-Pipeline.md).
 
 ### Step 7: Bring up the Elastic-native backend
+
 ```bash
 sudo sysctl -w vm.max_map_count=262144
 dx deploy stack             # installs docker if missing, generates secrets + TLS, brings the stack up, verifies it
 ```
+
 - Elasticsearch + Kibana (security **on**, TLS on the Elasticsearch API), Fleet
   Server, and Filebeat as the shipper: official Elastic images pinned to
   `ELASTIC_VERSION`, all published on `127.0.0.1`. Kibana is at
@@ -123,6 +141,7 @@ dx deploy stack             # installs docker if missing, generates secrets + TL
 - Full detail (Fleet enrolment, the CA, shipping): [the stack](architecture/the-stack.md).
 
 ### Step 8: Deliver evidence to the backend
+
 - Filebeat tails the tree mounted at `ELASTIC_INGEST_DIR` (`<type>/**/*.json[l]`)
   and writes each line into the `logs-dxdfir.<type>-<namespace>` data stream.
   Point `ELASTIC_INGEST_DIR` at `data_store/processed` (or mount your own curated
@@ -143,6 +162,7 @@ dx deploy stack             # installs docker if missing, generates secrets + TL
   detection runs, ES|QL `LOOKUP JOIN`) and documents the projection.
 
 ### Step 9: Detect and exchange
+
 - The detections are Elastic rules-as-code: one ES|QL or EQL rule file per
   detection, [shipped with the Byakugan engine and baked into its image at
   `/rules`](https://github.com/Get-Sybers/Byakugan/blob/main/rules/README.md), validated by the engine's build gate and

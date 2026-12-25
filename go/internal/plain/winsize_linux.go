@@ -20,7 +20,7 @@ func termCols(f *os.File) int {
 		syscall.SYS_IOCTL,
 		f.Fd(),
 		uintptr(syscall.TIOCGWINSZ),
-		uintptr(unsafe.Pointer(&ws)),
+		uintptr(unsafe.Pointer(&ws)), //nolint:gosec // G103: the ioctl writes through this address, and x/sys stays out (see above)
 	)
 	if errno != 0 || ws.cols == 0 {
 		return 80

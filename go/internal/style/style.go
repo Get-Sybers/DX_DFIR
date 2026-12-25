@@ -10,8 +10,8 @@ package style
 
 import "os"
 
-// Enabled reports whether ANSI styling should be emitted (honours NO_COLOR and
-// requires stderr to be a terminal).
+// Enabled reports whether ANSI styling should be emitted (honours the
+// convention of https://no-color.org and requires stderr to be a terminal).
 var Enabled = colorEnabled()
 
 func colorEnabled() bool {

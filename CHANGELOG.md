@@ -8,6 +8,7 @@ is `0`, anything may change without notice.
 ## [Unreleased]
 
 ### Added
+
 - **Zircolite in the detection lane (Sigma over Windows and Linux).** The
   signatures lane gains a fifth sub-tool, `zircolite`, from GoDFIR-toolz
   signatures `v0.4.0` (`get_sybers.godfir_run` 0.2.10). It runs Zircolite's
@@ -47,6 +48,12 @@ is `0`, anything may change without notice.
   [processing lanes](docs/architecture/processing-lanes.md).
 
 ### Fixed
+
+- **`setup-environment.sh` replaces a Go toolchain that is older by a patch.** It
+  compared the minor version alone, so a host with Go 1.27.1 kept it and the build
+  then refused a `go.mod` that asks for 1.27.5.
+- **`setup-environment.sh --help` prints its usage.** It printed the first lines
+  of its own code.
 - **The YARA disk and UAC scan's hits never reached Elasticsearch.**
   Filebeat's run-summary exclude list named `yara/<item>/scan.jsonl`, but
   that file is the scan's hit records, not an index. Only `suricata.jsonl`
@@ -69,6 +76,20 @@ is `0`, anything may change without notice.
   same set.
 
 ### Changed
+
+- **CI is a caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate),
+  pinned to `v0.3.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
+  and Ansible gates check what every repository has in common, on every file and
+  with every optional shellcheck and golangci-lint rule this repository sets.
+  `make conform` (`run-checks.sh --own`) holds the rules that are this
+  repository's alone, and a check in it that cannot run now fails instead of
+  being skipped. `all_green` is the one result. `smoke.yml` still runs the smoke
+  test every night, as `make smoke`. What runs where:
+  [Checks and Smoke](docs/reference/build-and-test.md#11-what-this-repository-runs).
+- **Go 1.27.5.** The front-end was built with 1.27.1, whose standard library has
+  seven known vulnerabilities that `govulncheck` finds in reach of it.
+- **Files brought to the lint rules, behaviour unchanged:** shell scripts, YAML,
+  Markdown and spelling, a few names in the Go code, and code nothing called.
 - **`elastic/` has a folder for each Elastic product**, the layout the
   Byakugan engine's own tree takes with its restructure: `filebeat/` is
   `beats/filebeat/`, `pipelines/` and `templates/` are under `elasticsearch/`,
@@ -97,6 +118,7 @@ Elastic-native, and the processing lanes gained macOS, a UAC lane, evidence-asse
 identity, and flat per-asset output.
 
 ### Added
+
 - **Evidence-asset identity on every lane row** — each record carries the artefact
   spindle (`host.id` / `disk_serial` / `volume_guid` / `image_sha256`); gopinfo
   v0.3.0 and gomount v0.4.0 emit it, and the `logs-dxdfir-*` Elastic pipelines set
@@ -113,6 +135,7 @@ identity, and flat per-asset output.
   (`dx byakugan load --kibana`) and **malcolm**.
 
 ### Changed
+
 - **Flat processing-lane output** — `processed/<proc>/<case>/<subtool>/<asset-id>.jsonl`,
   one file per (sub-tool, evidence asset) keyed by the gomount spindle id
   (`disk_serial` → `volume_guid` → `image_sha256`, else host/item name). Same-asset
@@ -133,6 +156,7 @@ identity, and flat per-asset output.
   cache; `godfir_images` re-verifies already-present images against the manifest.
 
 ### Fixed
+
 - `dx purge evidence` / `dx purge car` remove flat lane output, and cleanup keeps the
   whole tracked skeleton.
 - `dx byakugan load` reaches the engine container again, and Filebeat evidence ingest
@@ -144,6 +168,7 @@ identity, and flat per-asset output.
   `make-uac-collection.sh` no longer passes an empty `--case-number`.
 
 ### Removed
+
 - **The host Python package** (`python/`, ~4,000 lines) — byakugan owns the engine,
   GoDFIR-toolz owns the detections.
 - SOF-ELK, the Kusto/ADX layer, the Python Typer front-end, the Python/shell
@@ -153,22 +178,26 @@ identity, and flat per-asset output.
 ## [0.6.0] - 2026-08-30
 
 ### Added
+
 - Materialized MITRE CAR: the engine ([PIIAT-MitreCar](https://github.com/Get-Sybers/PIIAT-MitreCar)) normalises each source to `car_<object>.jsonl`, ingested as the 13 `mitre.car_*` tables + `car_relationships`, with `Car()`/`CarObjects()` views.
 - `dxdfir build-car` (build the per-source CAR stores) and `dxdfir car-timeline` (one property-rich, time-ordered timeline from car.db + superset.db).
 - `dxdfir ingest --only car` loads the CAR stores into `mitre.car_*`.
 - Zimmerman (EZ-Tools) lane: hardened `dxdfir/*` containers (RECmd, SRUM via Plaso, MFT, …) → CAR.
 
 ### Changed
+
 - CAR extraction moved into the PIIAT-MitreCar engine (pinned submodule); memory/Volatility driven via the [Anamnesis](https://github.com/Get-Sybers/Anamnesis) CLI. `40-mitre.kql` is now the materialized tables, schema generated from the engine model.
 - `dxdfir verify-car` rewritten against the `mitre.car_*` tables; `car_action` validated against the engine model's vocabulary.
 
 ### Removed
+
 - The query-time `Car*()` / `Car<Object>_<Artefact>()` KQL functions — no backwards compatibility; read the `car_*` tables directly.
 - The Velociraptor lane (role, playbook, ingest source, `host.VelociraptorJson`).
 
 ## [0.5.0] - 2026-08-28
 
 ### Added
+
 - **Plaso loose-artefact sources** (`--loose-dir` / `dxdfir_plaso_loose_dir`): one
   folder per host (/var/log copies, mobile filesystem dumps, triage output),
   parsed by log2timeline as directory sources — how the non-image OS families
@@ -196,6 +225,7 @@ identity, and flat per-asset output.
   (prefetch/amcache/MFT/UsnJrnl). Replaces the retired `tests/car-runthrough.sh`.
 
 ### Fixed
+
 - **CAR-model logic (from a Fable audit against the pinned Volatility 2.28.0 /
   Plaso 20260720 field names)** — bugs a value run-through over Sysmon-dominated
   evidence could not surface: `CarProcess_Plaso` mapped exe/image_path to the
@@ -204,7 +234,7 @@ identity, and flat per-asset output.
   UsnJrnl row `modify`, hiding deletes (M3); `CarService_Evtx` read 7045's keys
   for 4697 (M1); `CarUserSession_Security` read the wrong keys for 4778/4779
   (M2); Sysmon-23 file hashes dropped (M5); svcscan `Binary (Registry)` skipped
-  (M6); amcache sha1 / BAM sid mis-sourced (M4/M7); plus identity/representation
+  (M6); amcache sha1 / BAM sid wrongly sourced (M4/M7); plus identity/representation
   fixes (SourceFile aliases, Velociraptor host/fqdn, packet_count null,
   vocabulary calls for 4625/4648/4779). Also added provider/Channel guards.
 - The `dxdfir` CLI now declares the Python docker SDK (`requests`, `docker`) as
@@ -212,8 +242,8 @@ identity, and flat per-asset output.
   clean install (and would have failed from the offline wheel bundle, which is
   built from these declared deps).
 
-
 ### Changed
+
 - **Container posture reworked from the ansible-run-role model to a minimal /
   attack-surface-reduction model** — stronger against both container escape and
   a supply-chain-compromised tool. The runtime images no longer ship ansible or
@@ -227,7 +257,8 @@ identity, and flat per-asset output.
   Images shrank substantially (yara 66→40MB, suricata 209→55MB, evtxecmd
   263→93MB).
 
-### Added
+### Added (offline packaging, image guard)
+
 - **Offline packaging** (`scripts/package-offline.sh` + `scripts/setup-offline.sh`):
   one portable `dxdfir-offline-<ver>-<arch>.tar.gz` carrying the hardened
   images, the CLI + deps as wheels, the pinned collections, the repo, and
@@ -243,10 +274,10 @@ identity, and flat per-asset output.
   added to the namespace that should not be there. The role verifies each build
   with a shell-free `docker export` scan.
 
-
 ## [0.4.0] - 2026-08-27
 
 ### Added
+
 - **Build-it-yourself hardened tool containers** (`docker/{yara,suricata,zeek,
   volatility,plaso,evtxecmd}`), Splunk-docker posture: ansible is the
   container's only execution path (pinned `ansible-playbook` ENTRYPOINT running
@@ -286,6 +317,7 @@ identity, and flat per-asset output.
   are pure, unit-tested helpers.
 
 ### Changed
+
 - Plaso is built from pinned PyPI with the libyal stack compiled from source
   (GIFT stable lags the `--output_fallback_hostname` the pipeline requires).
 - No third-party tool image is pulled at runtime; the proprietary Kusto
@@ -295,6 +327,7 @@ identity, and flat per-asset output.
   `git status` 25s → 0.014s.
 
 ### Removed
+
 - The last data-pipeline shell scripts: `deploy-kusto.sh`,
   `apply-kusto-schema.sh`, `ingest-kusto.sh` and `scripts/lib/`
   (`docker-lifecycle.sh`, `kusto-api.sh`, `l2t-split.py`). The framework fully
@@ -326,6 +359,7 @@ identity, and flat per-asset output.
 ## [0.3.1] - 2026-08-26
 
 ### Fixed
+
 - `dxdfir` CLI worked only where `ansible-playbook` happened to be on `PATH`.
   `ansible-core` is now a declared dependency of the package and the CLI resolves the
   `ansible-playbook` installed alongside it, so `dxdfir process`/`ingest`/`deploy`/`detect`
@@ -338,13 +372,14 @@ identity, and flat per-asset output.
   …), each level showing its own options.
 
 ### Added
+
 - Root `README.md` **Quick Start**: clone -> `setup-environment.sh` -> `dxdfir deploy`
   -> `process` / `ingest` / `detect`.
-
 
 ## [0.3.0] - 2026-08-26
 
 ### Added
+
 - Hayabusa (Sigma detection) inside the evtx lane (`get_sybers_dxdfir.evtx --hayabusa`,
   `dxdfir_evtx_hayabusa`), scanning the same `.evtx` the lane collects — loose or
   disk-image-extracted.
@@ -371,6 +406,7 @@ identity, and flat per-asset output.
   Velociraptor and the three signature lanes.
 
 ### Fixed
+
 - `EvtxPayload()` parses EvtxECmd's JSON payload; it matched only the legacy XML shape
   before, silently emptying every Sysmon/Security-derived CAR field (command line, parent,
   service name/path, Sysmon network 5-tuple, driver/module/thread).
@@ -380,6 +416,7 @@ identity, and flat per-asset output.
 ## [0.2.0] - 2026-08-21
 
 ### Changed
+
 - Rebuilt the pipeline as three layers: the **`dxdfir` CLI** → the
   **`get_sybers.dxdfir` Ansible collection** (one role per source, one action per task)
   → the **`get_sybers_dxdfir` Python package**. Ten per-source roles/processors, each
@@ -393,6 +430,7 @@ identity, and flat per-asset output.
   container lifecycle into `scripts/lib/docker-lifecycle.sh`.
 
 ### Added
+
 - `dxdfir` CLI (Typer): `process` / `ingest` / `deploy` / `validate`, a man page, and
   80+ unit tests.
 - From-source SOF-ELK image (`docker/sof-elk/`) and a bundled `dxdfir/evtxecmd` image
@@ -406,6 +444,7 @@ identity, and flat per-asset output.
   model as KQL functions pinned against MITRE's `car_data_model.json`.
 
 ### Fixed
+
 - First live-emulator run: bracket-quote reserved database names (`network`),
   `0L` → `long(0)`, broadened the `CarFile` `modify` classifier, confirmed `tolong()`
   hex-pid conversion, and a dozen first-cut defects (query-vs-mgmt endpoint routing,
@@ -413,6 +452,7 @@ identity, and flat per-asset output.
   coercion, `ppid` source, header/`ignoreFirstRecord` handling).
 
 ### Removed
+
 - The entire Splunk stack — deploy scripts, the eight Splunk apps, the in-container
   Ansible, and the ESCU lookups. The Kusto emulator is the analysis backend now.
 - The KAPE automation (PowerShell, `KapeJson`); Velociraptor offline collectors
@@ -424,6 +464,7 @@ identity, and flat per-asset output.
 First versioned release, on the (since-retired) Splunk backend.
 
 ### Added
+
 - Licensing: `LICENSE` (Apache-2.0), `NOTICE`, and `THIRD_PARTY_NOTICES.md`.
 - The MITRE CAR data model + field mapping (Splunk `MITRE_CAR_App`), generated from
   the vendored `car_data_model.json`.
@@ -431,14 +472,17 @@ First versioned release, on the (since-retired) Splunk backend.
   `CHANGELOG.md`.
 
 ### Changed
+
 - `deploy-splunk.sh` gained `--purge` / `--persist`; redeploy became the default;
   first-party app versions demoted `1.0.0` → `0.2.0`.
 
 ### Security
+
 - Network-isolated the Splunk container and closed an evidence-leak hole in
   `data_store/.gitignore`.
 
 ### Fixed
+
 - Ten defects found by auditing the pre-versioned line — Splunk UI reachability,
   `--purge` safety, the `host` inputs-field literal, and the repository-root
   resolution across seven scripts, among others.

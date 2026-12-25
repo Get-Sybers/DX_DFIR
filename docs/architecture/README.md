@@ -21,7 +21,7 @@ flowchart TD
 ## Who does what, and what they don't
 
 | Layer | Owns | Explicitly does **not** |
-|---|---|---|
+| --- | --- | --- |
 | **Go CLI** (`go/`) | Build a run plan, drive `ansible-playbook`, stream progress by watching output files land | No processing, no `docker run`, no CAR logic (the one native read is the [collection registry](processing-lanes.md#collections)) |
 | **Ansible** (`ansible/`) | *Roles group; playbooks decide.* Assert inputs, build each confined `docker run` from the tool's contract (the `dxdfir_lane` skeleton), gate on the result | No idempotence in `when:`; that lives in the tool |
 | **Containers** (`docker/`) | Run one hardened tool over one input; discover, batch and skip inside | Nothing else: fixed non-root user, no network, read-only rootfs |
@@ -38,7 +38,7 @@ a lane's stdout until it exits.
 
 Everything is file-driven, so any stage can be inspected on disk:
 
-```
+```text
 raw ──process──▶ processed ──byakugan build──▶ car ──byakugan export-timeline──▶ timeline.jsonl
  │                   │                           │                                  │
  │ data_store/raw/   │ data_store/processed/     │ data_store/processed/            │  (written beside

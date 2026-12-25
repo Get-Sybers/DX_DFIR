@@ -1,3 +1,4 @@
+---
 # DX_DFIR shipper: /ingest (<type>/**/*.json[l]) straight into
 # logs-dxdfir.<type>-<namespace> data streams; no Logstash. Per-type parsing
 # happens cluster-side (elastic/elasticsearch/pipelines/, wired as the streams'

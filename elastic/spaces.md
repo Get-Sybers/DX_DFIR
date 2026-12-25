@@ -3,7 +3,7 @@
 Three spaces, two owners:
 
 | space | colour | holds | comes from | deployed by |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `default` (**DX DFIR**) | — | the evidence overview, the `logs-dxdfir.*` / `logs-car.*` data views, the per-lane saved searches, the pipeline-errors view; the Security app's home | identity in [`kibana/dashboards/default.space.json`](kibana/dashboards/default.space.json), objects in [`kibana/dashboards/*.ndjson`](kibana/dashboards/) | `dx deploy stack` / `dx update stack` (`dxdfir_stack`) |
 | `malcolm` (**Malcolm**, navy `#54B399`) | navy | 36 dashboards derived from cisagov/Malcolm over `logs-dxdfir.zeek-*` and `logs-dxdfir.detections-*`; logo from [`kibana/spaces/malcolm/malcolm.png`](kibana/spaces/malcolm/malcolm.png) | [`kibana/dashboards/malcolm/`](kibana/dashboards/malcolm/README.md) in this tree | `dx deploy stack` / `dx update stack` |
 | `byakugan` (**Byakugan**, steel blue `#4682B4`) | steel blue | the `logs-car.*` data view and the **CAR timeline** dashboard (saved search + histogram by `car.object`) | [the Byakugan engine's own `elastic/` tree](https://github.com/Get-Sybers/Byakugan/blob/main/elastic/README.md), rendered from its CAR→ECS contract and baked into the `get-sybers/byakugan` image | `dx byakugan load --kibana` (a `--setup` run; the same run installs the `logs-car.*` templates) |

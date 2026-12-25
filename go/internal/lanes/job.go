@@ -219,7 +219,7 @@ func (j *Job) runLane(ctx context.Context, updates chan<- model.Update, lane *mo
 //
 // The base command (inventory localhost,/connection local + playbook path)
 // comes from the go-ansible typed builder. The -e vars are deliberately NOT
-// fed through AnsiblePlaybookOptions.ExtraVars (that would serialize them as
+// fed through AnsiblePlaybookOptions.ExtraVars (that would serialise them as
 // one JSON --extra-vars blob and lose ordering); they are appended manually as
 // ordered repeated -e pairs: force first, then the collection
 // ScopeVars, then the user's --extra-var values LAST so ansible's last-wins
@@ -305,13 +305,13 @@ func cloneLanes(in []model.Lane) []model.Lane {
 	return out
 }
 
-func appendCapped(s []string, v string, cap int) []string {
+func appendCapped(s []string, v string, limit int) []string {
 	for _, x := range s {
 		if x == v {
 			return s // de-dup
 		}
 	}
-	if len(s) >= cap {
+	if len(s) >= limit {
 		return s
 	}
 	return append(s, v)

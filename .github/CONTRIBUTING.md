@@ -86,14 +86,17 @@ Run this before submitting anything:
 ```
 
 It covers shell syntax, shellcheck, the collection's pinned requirements,
-ansible-lint (production profile), repo-root path resolution, the Python
-package's unit tests (when pytest is installed), version and documentation
-consistency, evidence-gitignore coverage, secret patterns, and documentation
-links. It exits non-zero on failure.
+ansible-lint (production profile), the Elastic config tree, repo-root path
+resolution, the Go front-end, version and documentation consistency,
+evidence-gitignore coverage, secret patterns, and documentation links. It exits
+non-zero on failure.
 
-It does **not** test the pipeline — nothing does yet. That is the single most
-valuable contribution available (see above), and it runs in CI on every push via
-`.github/workflows/checks.yml`.
+CI (`.github/workflows/ci.yml`) runs the same on every pull request, the general
+part of it more strictly, through BalrogsGate's gates. It does **not** test the
+pipeline: `.github/workflows/smoke.yml` does, every night and on pull requests
+that touch the lanes it drives. Both are described in
+[Checks](../docs/reference/build-and-test.md#checks) and
+[Smoke](../docs/reference/build-and-test.md#smoke).
 
 ## Documentation
 

@@ -1,3 +1,4 @@
+---
 # gomount/contract.yml — the single source of truth for how DX_DFIR drives this tool.
 tool: gomount
 image: get-sybers/gomount:latest
@@ -37,19 +38,52 @@ description: >
 env: {}
 
 mounts:
-  - {name: evidence, path: /evidence, mode: ro, required: true,  desc: 'the disk image(s) named in argv'}
-  - {name: output,   path: /output,   mode: rw, required: true,  desc: 'the --out directory of materialise (unused by the streaming and read verbs)'}
-  - {name: fuse,     path: /dev/fuse, mode: rw, required: false, desc: 'device the mount verb needs (--device /dev/fuse); the userspace verbs need none'}
-  - {name: mnt,      path: /mnt/ntfs, mode: rw, required: false, desc: "the mount verb's default mount point"}
+  - name: evidence
+    path: /evidence
+    mode: ro
+    required: true
+    desc: 'the disk image(s) named in argv'
+  - name: output
+    path: /output
+    mode: rw
+    required: true
+    desc: 'the --out directory of materialise (unused by the streaming and read verbs)'
+  - name: fuse
+    path: /dev/fuse
+    mode: rw
+    required: false
+    desc: 'device the mount verb needs (--device /dev/fuse); the userspace verbs need none'
+  - name: mnt
+    path: /mnt/ntfs
+    mode: rw
+    required: false
+    desc: "the mount verb's default mount point"
 
 network: none
 # materialise follows the batch table (0 ok, 1 nothing pulled, 2 config
 # error, 3 partial — the image or some of its files failed); every other verb
 # exits 0 on success and 1 on a usage or fatal error.
-exit_codes: {0: success, 1: nothing_produced (materialise) / usage or fatal error (other verbs), 2: config_error (materialise), 3: partial (materialise)}
+exit_codes:
+  0: success
+  1: nothing_produced (materialise) / usage or fatal error (other verbs)
+  2: config_error (materialise)
+  3: partial (materialise)
 
 summary_schema:
-  required: [tool, subtool, version, status, inputs, processed, skipped, failed, records, outputs, exit, started, duration_s]
+  required:
+    - tool
+    - subtool
+    - version
+    - status
+    - inputs
+    - processed
+    - skipped
+    - failed
+    - records
+    - outputs
+    - exit
+    - started
+    - duration_s
   note: >
     materialise prints exactly ONE summary line on stdout (inputs is always
     1, the image; records = files pulled; on partial failed is 1, processed 1
@@ -72,19 +106,48 @@ summary_schema:
     one stderr summary line.
 
 outputs:
-  stream: "stdout: a tar archive, one regular-file entry per volume file (entry name = the file's volume path; with --all every entry — directories and symlinks too — carrying uid/gid/mode and the access/change times, so the tar extracts into a browsable root), or one JSON object per file with --jsonl"
-  materialise: "<out>/<volume-path> at mode 0400 per pulled file (+ named siblings with --siblings), residue/<kind>/<id>/<volume-path> with --residue, <out>/materialise.jsonl with --manifest (the done marker a lane gates on); stdout: the one summary line"
-  identify: "stdout: ONE JSON document — image (path/format/size, plus disk_serial, disk_id and, with --hash, sha256), partitions (with part_guid), LVM findings, every volume's fstype/UUID/label/OS guess plus volume_guid/part_guid (an NTFS volume's uuid is its $Boot serial), snapshot inventory (P3, empty until then); for a UAC collection a `collection` block (tool, version, container, hostname, os, arch, timezone, mount_point, started, finished, command_line, member counts, truncated) and the two volumes [root] (fstype uac) and uac (fstype uac-meta)"
-  timeline: "stdout: one JSONL row per (file, timestamp kind) with allocation state (--residue adds recovered rows, --hash content digests); stderr: one summary line"
+  stream: >-
+    stdout: a tar archive, one regular-file entry per volume file (entry name
+    = the file's volume path; with --all every entry — directories and
+    symlinks too — carrying uid/gid/mode and the access/change times, so the
+    tar extracts into a browsable root), or one JSON object per file with
+    --jsonl
+  materialise: >-
+    <out>/<volume-path> at mode 0400 per pulled file (+ named siblings with
+    --siblings), residue/<kind>/<id>/<volume-path> with --residue,
+    <out>/materialise.jsonl with --manifest (the done marker a lane gates on);
+    stdout: the one summary line
+  identify: >-
+    stdout: ONE JSON document — image (path/format/size, plus disk_serial,
+    disk_id and, with --hash, sha256), partitions (with part_guid), LVM
+    findings, every volume's fstype/UUID/label/OS guess plus
+    volume_guid/part_guid (an NTFS volume's uuid is its $Boot serial),
+    snapshot inventory (P3, empty until then); for a UAC collection a
+    `collection` block (tool, version, container, hostname, os, arch,
+    timezone, mount_point, started, finished, command_line, member counts,
+    truncated) and the two volumes [root] (fstype uac) and uac (fstype
+    uac-meta)
+  timeline: >-
+    stdout: one JSONL row per (file, timestamp kind) with allocation state
+    (--residue adds recovered rows, --hash content digests); stderr: one
+    summary line
   mount: "a read-only NTFS mount at --mount-point (default /mnt/ntfs) held in the foreground until umount"
 
 hardening:
-  declared: {shell: true, python: false, static_binary: false}
-  justification: "the runtime is debian:trixie-slim with ntfs-3g + fuse3 (the mount verb execs the distro ntfs-3g and fusermount3, never links libntfs-3g); sh stays with it, python and the package manager are removed and every setuid bit is stripped; the Go binary itself is static"
+  declared:
+    shell: true
+    python: false
+    static_binary: false
+  justification: >-
+    the runtime is debian:trixie-slim with ntfs-3g + fuse3 (the mount verb
+    execs the distro ntfs-3g and fusermount3, never links libntfs-3g); sh
+    stays with it, python and the package manager are removed and every setuid
+    bit is stripped; the Go binary itself is static
 
 argv_passthrough: >
   gomount stream [--jsonl] [--all] [--filter GLOB] [--volume N | --lv vg/lv] <image> |
-  gomount materialise --out DIR [--set NAME]... [--select GLOB]... [--siblings] [--manifest] [--max-file-size N] [--residue] [--hash] [--volume N | --lv vg/lv] <image> |
+  gomount materialise --out DIR [--set NAME]... [--select GLOB]... [--siblings] [--manifest] [--max-file-size N]
+  [--residue] [--hash] [--volume N | --lv vg/lv] <image> |
   gomount identify [--hash] <image> |
   gomount timeline [--volume N | --lv vg/lv] [--residue] [--hash] <image> |
   gomount ls|cat|stat|tree|browse [--volume N | --lv vg/lv] <image> [path] |

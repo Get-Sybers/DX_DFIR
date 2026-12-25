@@ -10,7 +10,7 @@ its saved objects, imported together with overwrite whenever their content
 changes. Every dashboard, with its file, data view, the logs it selects and
 its panels: [DASHBOARDS.md](DASHBOARDS.md).
 
-```
+```text
 malcolm/
 ├── space.json               id malcolm, name Malcolm, initials Ma, colour #54B399, every feature enabled
 ├── 00-data-views.ndjson     malcolm-zeek on logs-dxdfir.zeek-*, malcolm-suricata on logs-dxdfir.detections-*
@@ -65,7 +65,7 @@ Malcolm's dashboards use the ECS names its Logstash pipelines produce; these
 use the names above. A Zeek column name applies to the log that carries it.
 
 | Malcolm | Zeek (`logs-dxdfir.zeek-*`) | Suricata (`logs-dxdfir.detections-*`) |
-|---|---|---|
+| --- | --- | --- |
 | `event.provider` | `event.module` | `event.module` |
 | `event.dataset` (`conn`, `dns`, …; `alert`) | `event.dataset` (`zeek.conn`, `zeek.dns`, …) | `event.dataset` (`suricata.alert`) |
 | `source.ip`, `source.port` | `id.orig_h`, `id.orig_p` (dhcp: `client_addr`) | `src_ip`, `src_port` |

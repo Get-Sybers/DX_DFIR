@@ -13,7 +13,7 @@ variable. There is **no registration step** and nothing is copied into the image
 
 Outputs land in `data_store/processed/detections/[<collection>/]<sub-tool>/<item>/` as
 self-describing JSONL. Lane basics are in
-[Scripts-Overview](scripts/Scripts-Overview.md#signature-detection).
+[Processing lanes](architecture/processing-lanes.md#the-six-lanes).
 
 ---
 
@@ -80,15 +80,17 @@ jq -r '.rule' data_store/processed/detections/yara/files/*/yara.jsonl | sort | u
 The `files` source scans `data_store/raw/other_raw_data/` (every immediate child
 is one target). Plant an EICAR-style test file there to prove a rule fires.
 
-**Gotchas**
+**Gotchas:**
 
 - **One broken rule aborts the scan:** the ruleset compiles as one unit, so a
   syntax error in any rule fails the whole target. Pre-check a new file with the
   image's debug pass-through:
+
   ```bash
   docker run --rm -v "$PWD/data_store/dependencies/yara-rules":/rules:ro \
       get-sybers/signatures:latest yara /rules/mine.yar /dev/null
   ```
+
 - A target whose output already exists is skipped; pass
   `godfir_signatures_force=true` (or delete its folder) to re-scan.
 
@@ -123,14 +125,16 @@ jq -r 'select(.event_type=="alert") | .alert.signature' \
     data_store/processed/detections/suricata/*/eve.json | sort | uniq -c
 ```
 
-**Gotchas**
+**Gotchas:**
 
 - A rules file with syntax errors shows up as a failed capture in the run
   summary. Test first with the image's debug pass-through:
+
   ```bash
   docker run --rm -v "$PWD/data_store/dependencies/suricata-rules":/rules:ro \
       get-sybers/signatures:latest suricata -T -S /rules/suricata.rules
   ```
+
 - Every rule needs a **unique `sid`** (use ≥ 1000000 for local rules):
   duplicates are rejected at load.
 - A capture whose output already exists is skipped; pass
@@ -187,7 +191,7 @@ evidence tree:
 What it reads, per platform, in each of its two modes:
 
 | Platform | Raw mode: the logs, Zircolite's own parsers and rulesets | Records mode: godaemonhunter's records, SigmaHQ fitted at image build |
-|---|---|---|
+| --- | --- | --- |
 | Windows | `.evtx` (Security, System, Sysmon, PowerShell, …): `rules_windows_merged.json` (4529 rules) | not yet |
 | Linux | auditd `audit.log*` (rotations too); Sysmon for Linux in `syslog*`/`messages*`: `rules_linux.json` (217 rules) | execve events (122 `process_creation` rules), sudo/cron command lines and shell history (13), typed sudo lines (1), syslog and journal keywords (26) |
 | macOS | none | shell history (7 `process_creation` rules) |
@@ -246,7 +250,7 @@ jq -r '[.LogType, .Level, .RuleTitle] | @tsv' \
     data_store/processed/detections/*/zircolite/*/zircolite.jsonl | sort | uniq -c
 ```
 
-**Gotchas**
+**Gotchas:**
 
 - **Hayabusa and Zircolite both run Sigma over the same `.evtx`.** They convert
   the rules differently (Hayabusa's own set, Zircolite's pySigma build of

@@ -1,4 +1,4 @@
-## Find Your Way Around
+# Find Your Way Around
 
 The pipeline is a three-layer design: the **`dx` front-end** (the Go binary,
 `go/`, the verbs) drives the **`get_sybers.dxdfir` Ansible collection**
@@ -6,7 +6,7 @@ The pipeline is a three-layer design: the **`dx` front-end** (the Go binary,
 per-item processing: every lane is a confined `docker run` built from the
 tool's contract; no host python).
 
-```
+```text
   $DX_DFIR
     └── go/                                           # the dx front-end (Go): verbs; shells out, re-implements nothing
     │

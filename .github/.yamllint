@@ -1,0 +1,47 @@
+---
+# yamllint — https://yamllint.readthedocs.io
+# The handbook's YAML style (devops-handbook, repository/template/000-git). The
+# yamllint hook in .github/.pre-commit-config.yaml checks every committed YAML
+# file with it, in strict mode.
+extends: default
+
+ignore: |
+  .cache/
+  .tox/
+  .venv/
+  node_modules/
+  **/testdata/
+  **/vendor/
+
+rules:
+  document-start:
+    present: true
+  truthy:
+    allowed-values:
+      - "true"
+      - "false"
+    # GitHub workflows use the key `on:`; keys are not values.
+    check-keys: false
+  line-length:
+    max: 160
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  indentation:
+    spaces: 2
+    indent-sequences: true
+  empty-lines:
+    max: 1
+    max-start: 0
+    max-end: 0
+  new-line-at-end-of-file: enable
+  trailing-spaces: enable

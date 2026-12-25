@@ -17,7 +17,7 @@ single source of truth every consumer references.
 A folder for each Elastic product, the layout the Byakugan engine's own
 `elastic/` tree has:
 
-```
+```text
 elastic/
 ├── beats/filebeat/filebeat.yml    # the shipper: processed tree → logs-dxdfir.<type>-<ns>
 ├── elasticsearch/

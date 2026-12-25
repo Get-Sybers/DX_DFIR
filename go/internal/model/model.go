@@ -116,7 +116,7 @@ type Snapshot struct {
 	// Active is the ID of the long-pole lane whose filtered log-tail should be
 	// shown (memory / plaso while running); "" hides the tail pane.
 	Active string
-	// Tail is the active lane's filtered, bounded log-tail (already sanitized and
+	// Tail is the active lane's filtered, bounded log-tail (already sanitised and
 	// deduplicated). It is the single source of truth for the log pane; the plain
 	// presenter prints only the newly-appended lines.
 	Tail []string

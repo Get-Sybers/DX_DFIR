@@ -10,7 +10,8 @@ applies_to:
   - Elastic Stack: Generally available
 ---
 
-# Zeek (Bro) fields
+## Zeek (Bro) fields
+
 Module for handling logs produced by Zeek/Bro
 
 ## zeek
@@ -22,7 +23,6 @@ Fields from Zeek/Bro logs after normalization
     type: keyword
   </definition>
 </definitions>
-
 
 ## capture_loss
 
@@ -49,7 +49,6 @@ Fields exported by the Zeek capture_loss log
     type: double
   </definition>
 </definitions>
-
 
 ## connection
 
@@ -97,7 +96,6 @@ Fields exported by the Zeek Connection log
   </definition>
 </definitions>
 
-
 ## dce_rpc
 
 Fields exported by the Zeek DCE_RPC log
@@ -119,7 +117,6 @@ Fields exported by the Zeek DCE_RPC log
     type: keyword
   </definition>
 </definitions>
-
 
 ## dhcp
 
@@ -146,7 +143,6 @@ Fields exported by the Zeek DHCP log
     type: integer
   </definition>
 </definitions>
-
 
 ## address
 
@@ -210,7 +206,6 @@ Addresses seen in this DHCP exchange.
   </definition>
 </definitions>
 
-
 ## dnp3
 
 Fields exported by the Zeek DNP3 log
@@ -228,7 +223,6 @@ Fields exported by the Zeek DNP3 log
     type: integer
   </definition>
 </definitions>
-
 
 ## dns
 
@@ -316,7 +310,6 @@ Fields exported by the Zeek DNS log
   </definition>
 </definitions>
 
-
 ## dpd
 
 Fields exported by the Zeek DPD log
@@ -334,7 +327,6 @@ Fields exported by the Zeek DPD log
     type: keyword
   </definition>
 </definitions>
-
 
 ## files
 
@@ -442,7 +434,6 @@ Fields exported by the Zeek Files log.
   </definition>
 </definitions>
 
-
 ## ftp
 
 Fields exported by the Zeek FTP log
@@ -485,7 +476,6 @@ Fields exported by the Zeek FTP log
   </definition>
 </definitions>
 
-
 ## data_channel
 
 Expected FTP data channel.
@@ -511,7 +501,6 @@ Expected FTP data channel.
     type: keyword
   </definition>
 </definitions>
-
 
 ## cmdarg
 
@@ -546,7 +535,6 @@ Command that is currently waiting for a response.
     type: keyword
   </definition>
 </definitions>
-
 
 ## http
 
@@ -630,7 +618,6 @@ Fields exported by the Zeek HTTP log
   </definition>
 </definitions>
 
-
 ## intel
 
 Fields exported by the Zeek Intel log.
@@ -693,7 +680,6 @@ Fields exported by the Zeek Intel log.
   </definition>
 </definitions>
 
-
 ## irc
 
 Fields exported by the Zeek IRC log
@@ -735,7 +721,6 @@ Fields exported by the Zeek IRC log
     type: keyword
   </definition>
 </definitions>
-
 
 ## kerberos
 
@@ -823,7 +808,6 @@ Fields exported by the Zeek Kerberos log
   </definition>
 </definitions>
 
-
 ## modbus
 
 Fields exported by the Zeek modbus log.
@@ -841,7 +825,6 @@ Fields exported by the Zeek modbus log.
     type: integer
   </definition>
 </definitions>
-
 
 ## mysql
 
@@ -868,7 +851,6 @@ Fields exported by the Zeek MySQL log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## notice
 
@@ -972,7 +954,6 @@ Fields exported by the Zeek Notice log.
   </definition>
 </definitions>
 
-
 ## ntlm
 
 Fields exported by the Zeek NTLM log.
@@ -1006,7 +987,6 @@ Fields exported by the Zeek NTLM log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## ntp
 
@@ -1066,7 +1046,6 @@ Fields exported by the Zeek NTP log.
   </definition>
 </definitions>
 
-
 ## ocsp
 
 Fields exported by the Zeek OCSP log
@@ -1113,7 +1092,6 @@ Online Certificate Status Protocol (OCSP). Only created if policy script is load
     type: date
   </definition>
 </definitions>
-
 
 ## pe
 
@@ -1164,7 +1142,7 @@ Fields exported by the Zeek pe log.
     type: boolean
   </definition>
   <definition term="zeek.pe.uses_seh">
-    Does the file use structured exception handing?
+    Does the file use structured exception handling?
     type: boolean
   </definition>
   <definition term="zeek.pe.has_import_table">
@@ -1188,7 +1166,6 @@ Fields exported by the Zeek pe log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## radius
 
@@ -1232,7 +1209,6 @@ Fields exported by the Zeek Radius log.
   </definition>
 </definitions>
 
-
 ## rdp
 
 Fields exported by the Zeek RDP log.
@@ -1242,7 +1218,7 @@ Fields exported by the Zeek RDP log.
     type: keyword
   </definition>
   <definition term="zeek.rdp.result">
-    Status result for the connection. It's a mix between RDP negotation failure messages and GCC server create response messages.
+    Status result for the connection. It's a mix between RDP negotiation failure messages and GCC server create response messages.
     type: keyword
   </definition>
   <definition term="zeek.rdp.security_protocol">
@@ -1307,7 +1283,6 @@ Fields exported by the Zeek RDP log.
   </definition>
 </definitions>
 
-
 ## rfb
 
 Fields exported by the Zeek RFB log.
@@ -1354,7 +1329,6 @@ Fields exported by the Zeek RFB log.
   </definition>
 </definitions>
 
-
 ## signature
 
 Fields exported by the Zeek Signature log.
@@ -1384,7 +1358,6 @@ Fields exported by the Zeek Signature log.
     type: integer
   </definition>
 </definitions>
-
 
 ## sip
 
@@ -1476,7 +1449,6 @@ Fields exported by the Zeek SIP log.
   </definition>
 </definitions>
 
-
 ## smb_cmd
 
 Fields exported by the Zeek smb_cmd log.
@@ -1519,7 +1491,6 @@ Fields exported by the Zeek smb_cmd log.
   </definition>
 </definitions>
 
-
 ## file
 
 If the command referenced a file, store it here.
@@ -1554,7 +1525,6 @@ If the command referenced a file, store it here.
   </definition>
 </definitions>
 
-
 ## smb_files
 
 Fields exported by the Zeek SMB Files log.
@@ -1585,7 +1555,6 @@ Fields exported by the Zeek SMB Files log.
   </definition>
 </definitions>
 
-
 ## times
 
 Timestamps of the file.
@@ -1612,7 +1581,6 @@ Timestamps of the file.
   </definition>
 </definitions>
 
-
 ## smb_mapping
 
 Fields exported by the Zeek SMB_Mapping log.
@@ -1634,7 +1602,6 @@ Fields exported by the Zeek SMB_Mapping log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## smtp
 
@@ -1734,13 +1701,12 @@ Fields exported by the Zeek SMTP log.
   </definition>
 </definitions>
 
-
 ## snmp
 
 Fields exported by the Zeek SNMP log.
 <definitions>
   <definition term="zeek.snmp.duration">
-    The amount of time between the first packet beloning to the SNMP session and the latest one seen.
+    The amount of time between the first packet belonging to the SNMP session and the latest one seen.
     type: double
   </definition>
   <definition term="zeek.snmp.version">
@@ -1776,7 +1742,6 @@ Fields exported by the Zeek SNMP log.
     type: date
   </definition>
 </definitions>
-
 
 ## socks
 
@@ -1820,7 +1785,6 @@ Fields exported by the Zeek SOCKS log.
   </definition>
 </definitions>
 
-
 ## ssh
 
 Fields exported by the Zeek SSH log.
@@ -1847,7 +1811,6 @@ Fields exported by the Zeek SSH log.
   </definition>
 </definitions>
 
-
 ## algorithm
 
 Cipher algorithms used in this session.
@@ -1873,7 +1836,7 @@ Cipher algorithms used in this session.
     type: keyword
   </definition>
   <definition term="zeek.ssh.auth.attempts">
-    The number of authentication attemps we observed. There's always at least one, since some servers might support no authentication at all. It's important to note that not all of these are failures, since some servers require two-factor auth (e.g. password AND pubkey).
+    The number of authentication attempts we observed. There's always at least one, since some servers might support no authentication at all. It's important to note that not all of these are failures, since some servers require two-factor auth (e.g. password AND pubkey).
     type: integer
   </definition>
   <definition term="zeek.ssh.auth.success">
@@ -1881,7 +1844,6 @@ Cipher algorithms used in this session.
     type: boolean
   </definition>
 </definitions>
-
 
 ## ssl
 
@@ -1937,7 +1899,6 @@ Fields exported by the Zeek SSL log.
   </definition>
 </definitions>
 
-
 ## issuer
 
 Subject of the signer of the X.509 certificate offered by the server.
@@ -1967,7 +1928,6 @@ Subject of the signer of the X.509 certificate offered by the server.
     type: keyword
   </definition>
 </definitions>
-
 
 ## subject
 
@@ -2007,8 +1967,7 @@ Subject of the X.509 certificate offered by the server.
   </definition>
 </definitions>
 
-
-## issuer
+## client issuer
 
 Subject of the signer of the X.509 certificate offered by the client.
 <definitions>
@@ -2038,8 +1997,7 @@ Subject of the signer of the X.509 certificate offered by the client.
   </definition>
 </definitions>
 
-
-## subject
+## client subject
 
 Subject of the X.509 certificate offered by the client.
 <definitions>
@@ -2068,7 +2026,6 @@ Subject of the X.509 certificate offered by the client.
     type: keyword
   </definition>
 </definitions>
-
 
 ## stats
 
@@ -2176,7 +2133,6 @@ Fields exported by the Zeek stats log.
   </definition>
 </definitions>
 
-
 ## syslog
 
 Fields exported by the Zeek syslog log.
@@ -2195,7 +2151,6 @@ Fields exported by the Zeek syslog log.
   </definition>
 </definitions>
 
-
 ## tunnel
 
 Fields exported by the Zeek SSH log.
@@ -2209,7 +2164,6 @@ Fields exported by the Zeek SSH log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## weird
 
@@ -2237,7 +2191,6 @@ Fields exported by the Zeek Weird log.
   </definition>
 </definitions>
 
-
 ## x509
 
 Fields exported by the Zeek x509 log.
@@ -2247,7 +2200,6 @@ Fields exported by the Zeek x509 log.
     type: keyword
   </definition>
 </definitions>
-
 
 ## certificate
 
@@ -2263,8 +2215,7 @@ Basic information about the certificate.
   </definition>
 </definitions>
 
-
-## subject
+## certificate subject
 
 Subject.
 <definitions>
@@ -2294,8 +2245,7 @@ Subject.
   </definition>
 </definitions>
 
-
-## issuer
+## certificate issuer
 
 Issuer.
 <definitions>
@@ -2328,7 +2278,6 @@ Issuer.
     type: keyword
   </definition>
 </definitions>
-
 
 ## valid
 
@@ -2368,7 +2317,6 @@ Certificate validity timestamps
   </definition>
 </definitions>
 
-
 ## san
 
 Subject alternative name extension of the certificate.
@@ -2394,7 +2342,6 @@ Subject alternative name extension of the certificate.
     type: boolean
   </definition>
 </definitions>
-
 
 ## basic_constraints
 

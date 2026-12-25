@@ -1,3 +1,4 @@
+---
 # Memory captures. Lane subdir: memory/
 #
 # Raw RAM dumps have no universal header, so this lane is mostly extension-led;

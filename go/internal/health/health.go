@@ -7,7 +7,6 @@ package health
 
 import (
 	"context"
-	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -211,21 +210,4 @@ func firstLine(s string) string {
 		return s[:i]
 	}
 	return s
-}
-
-// lastMeaningful returns the last non-blank line of a python traceback — the
-// "ModuleNotFoundError: ..." line, not the framing above it.
-func lastMeaningful(s string) string {
-	lines := strings.Split(strings.TrimRight(s, "\n"), "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		if t := strings.TrimSpace(lines[i]); t != "" {
-			return t
-		}
-	}
-	return ""
-}
-
-func isExecutable(p string) bool {
-	fi, err := os.Stat(p)
-	return err == nil && !fi.IsDir() && fi.Mode()&0o111 != 0
 }

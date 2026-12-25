@@ -3,7 +3,7 @@
 [goDFIR-Toolz](https://github.com/Get-Sybers/GoDFIR-toolz) images are built from the docker files located. goDFIR-toolz also hosts the pre-built container images via the GitHub registry.
 
 | Image | Tool | Source |
-|---|---|---|
+| --- | --- | --- |
 | [get-sybers/zeek](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/zeek/README.md) | PCAP → Zeek JSON | Zeek LTS from the project's OBS Debian repo (`docker/GoDFIR-toolz/zeek/`) |
 | [get-sybers/signatures](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/signatures/README.md) | detections: YARA + Suricata (offline replay) + Hayabusa + Zircolite (Sigma over Windows, Linux auditd and Sysmon for Linux) + the gomount→goyara disk scan | Debian packages + the pinned Hayabusa and Zircolite releases (`docker/GoDFIR-toolz/signatures/`) |
 | [get-sybers/byakugan](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/byakugan/README.md) | [Byakugan](https://github.com/Get-Sybers/Byakugan) CAR/STIX behaviour engine | `BYAKUGAN_REF` pin (`docker/GoDFIR-toolz/byakugan/`) |
@@ -14,6 +14,7 @@
 | [get-sybers/gomount](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/gomount/README.md) | [gomount](https://github.com/Get-Sybers/gomount) the disk-image reader (E01/Ex01, raw, VMDK, VHDX, VHD, QCOW2, VDI, DMG, sparseimage; a sparsebundle directory is readable by gomount itself but is not a lane item; NTFS, the Linux filesystems, APFS, HFS+, LVM2): drives the signatures disk and UAC scan, the hayabusa export (`materialise`), and baked into the two host-lane images and the plaso image so their tools run on the image or UAC collection | static Go (`docker/GoDFIR-toolz/gomount/`) |
 
 ## Ansible
+
 The `dxdfir_images` role builds each one and **verifies the minimal-posture
 contract** per build: the static image config plus a shell-free
 `docker export` scan proving the removed binaries (and, for the tool-only

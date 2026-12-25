@@ -5,7 +5,7 @@ point of the DX_DFIR pipeline (the Python Typer CLI it replaced is retired —
 this binary is the only front-end). It owns *only* the verbs and their
 presentation — the heavy work stays where it belongs:
 
-```
+```text
 dx (Go)                              this directory — the verbs + plain streaming output
   └─ get_sybers.dxdfir (Ansible)     orchestration: one role per source, preflight → process → verify
 ```
@@ -19,7 +19,7 @@ export-stix`). See [the command reference](../docs/dx-cli.md).
 The binary never re-implements processing. It shells out to what already exists:
 
 | Verb | Driven by |
-|---|---|
+| --- | --- |
 | `process` | `ansible-playbook … dxdfir-process-<tool>.yml` (per tool), progress reconstructed by watching output files |
 | `build images` | `ansible-playbook … dxdfir-build-images.yml` |
 | `byakugan build` / `verify` / `export-timeline` | `ansible-playbook … dxdfir-{build-car,verify-car,car-timeline}.yml` (the `godfir_byakugan` role over the engine + carcheck gate) |
@@ -104,7 +104,7 @@ built into the hardened `get-sybers/byakugan` image at its Dockerfile's
 Broken into small, independently-testable packages — nothing imports a terminal
 library, so the runner, watchers and repo detection need no terminal:
 
-```
+```text
 cmd/dx/               thin entry: build the command tree, map exit codes
 internal/
   cli/                 cobra verb tree, one file per area (stack, evidence, byakugan, purge, …)
