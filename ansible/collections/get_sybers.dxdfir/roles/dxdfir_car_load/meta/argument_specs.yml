@@ -21,8 +21,8 @@ argument_specs:
         also on, need privileges the loader identity deliberately lacks) or as
         the least-privilege byakugan_loader identity otherwise (see
         the dxdfir_stack deploy: role logs_car_writer, create_doc /
-        create_index / read / view_index_metadata on logs-car.* and
-        car-relationships-* only). Either
+        create_index / auto_configure / read / view_index_metadata on
+        logs-car.* and car-relationships-* only). Either
         way the password never reaches the docker run argv — it is passed
         through dxdfir_lane's secret_env, a 0600 --env-file.
     options:

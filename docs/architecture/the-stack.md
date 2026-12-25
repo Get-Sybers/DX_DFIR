@@ -64,13 +64,15 @@ ansible:
 | --- | --- | --- | --- |
 | `elastic` | superuser | everything | bootstrap, Fleet, and any `dx byakugan load --setup` run (template + saved-object creation needs cluster privileges the loader below deliberately lacks) |
 | `kibana_system` | built-in | Kibana -> Elasticsearch | Kibana |
-| `byakugan_loader` | `logs_car_writer` (created by deploy) | `create_doc`, `create_index`, `read`, `view_index_metadata` on `logs-car.*` and `car-relationships-*` (the CAR data streams + the relationship LOOKUP index the same load writes) only, no cluster privileges | routine (non-`--setup`) `dx byakugan load` runs |
+| `byakugan_loader` | `logs_car_writer` (created by deploy) | `create_doc`, `create_index`, `auto_configure`, `read`, `view_index_metadata` on `logs-car.*` and `car-relationships-*` (the CAR data streams + the relationship LOOKUP index the same load writes) only, no cluster privileges | routine (non-`--setup`) `dx byakugan load` runs |
 
 `byakugan_loader` is scoped so it can land evidence and read it back but never
 alter, delete or re-template what is already indexed: least privilege
-enforced at the credential layer, not by convention. Deploy reconciles all
-three against the live Elasticsearch API: read first, change only what
-differs.
+enforced at the credential layer, not by convention. `auto_configure` is what
+lets it start a case, because a stream's first document sets the stream's
+constants. Deploy reconciles all three against the live Elasticsearch API: read
+first, change only what differs. So a stack that is already up gets a changed
+role at its next `dx deploy stack`.
 
 ## Fleet enrolment
 

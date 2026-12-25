@@ -34,12 +34,14 @@ dxdfir_stack_tls_extra_ips: >-
 # car-relationships-* is the relationship LOOKUP index the same `byakugan load`
 # writes (a native-Elastic join layer in ADDITION to logs-car.rel-*; the engine
 # owns its shape). Both carry the same create-only grant so the
-# loader can never alter or delete what it has written.
+# loader can never alter or delete a document it has written. auto_configure
+# lets it start a case: a stream's first document sets the stream's constants,
+# which Elasticsearch counts as a change of the mapping and refuses without it.
 dxdfir_stack_security_roles:
   - name: logs_car_writer
     indices:
       - names: ["logs-car.*", "car-relationships-*"]
-        privileges: [create_doc, create_index, read, view_index_metadata]
+        privileges: [create_doc, create_index, auto_configure, read, view_index_metadata]
 # the loader user bound to that role; its password comes from the secret store
 dxdfir_stack_security_users:
   - name: byakugan_loader

@@ -49,6 +49,12 @@ is `0`, anything may change without notice.
 
 ### Fixed
 
+- **`byakugan_loader` can load a new case.** With `--no-setup`, Elasticsearch
+  refused every document of a case it did not have yet, in every stream but the
+  lookup index: the first one sets the stream's constants, and the account had no
+  privilege for that. Its `logs_car_writer` role has `auto_configure` now. It
+  still cannot change or delete a document. Run `dx deploy stack` again on a
+  stack that is already up.
 - **`setup-environment.sh` replaces a Go toolchain that is older by a patch.** It
   compared the minor version alone, so a host with Go 1.27.1 kept it and the build
   then refused a `go.mod` that asks for 1.27.5.
