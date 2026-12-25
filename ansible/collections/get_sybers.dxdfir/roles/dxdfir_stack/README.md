@@ -20,7 +20,7 @@ ingest pipelines and `logs-dxdfir.*` templates `deploy_ingest.yml`
 reconciles read-first against the live APIs, and the Kibana saved objects
 it imports (gated on the tree's content hash, a deploy artifact in the
 secret store), into the default space and into every space the tree
-defines (`dashboards/<id>/space.json`, created or updated first). It also
+defines (`kibana/dashboards/<id>/space.json`, created or updated first). It also
 rolls over every existing `logs-dxdfir.*` stream when a template changed
 (and once when a stream's write index is not yet on the router pipeline), so
 the change applies from the next document on. The role carries no pipeline

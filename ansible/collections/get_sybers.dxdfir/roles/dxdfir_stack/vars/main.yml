@@ -32,8 +32,8 @@ dxdfir_stack_tls_extra_ips: >-
 # inside tasks/deploy.yml). Definitions are DATA; deploy_security.yml acts.
 # the least-privilege CAR loader role. logs-car.* are the CAR data streams;
 # car-relationships-* is the relationship LOOKUP index the same `byakugan load`
-# writes (a native-Elastic join layer in ADDITION to logs-car.rel-*; the engine's
-# model/projection/rel_lookup.yml). Both carry the same create-only grant so the
+# writes (a native-Elastic join layer in ADDITION to logs-car.rel-*; the engine
+# owns its shape). Both carry the same create-only grant so the
 # loader can never alter or delete what it has written.
 dxdfir_stack_security_roles:
   - name: logs_car_writer

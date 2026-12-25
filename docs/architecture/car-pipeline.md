@@ -51,8 +51,8 @@ The **13 CAR objects**: `authentication`, `driver`, `email`, `file`, `flow`, `ht
 dx byakugan verify
 ```
 
-The **correctness gate** over the materialised tree: the engine's own `verify` sub-tool
-(`byakugan.verify`), driven inside the image by its env contract like every lane. The tree
+The **correctness gate** over the materialised tree: the engine's own `verify` sub-tool,
+driven inside the image by its env contract like every lane. The tree
 is its read-only input mount; its report, `verify.txt`, is written through the output
 mount (beside the stores by default), and the run passes only on the summary's
 `status: ok`. It reads what `byakugan build` wrote and asserts:

@@ -18,7 +18,7 @@ tool's contract; no host python).
     │
     └── docker/                                       # Container builds: the hardened get-sybers/* tool images, the GoDFIR-toolz submodule (every tool-image build context)
     │
-    └── elastic/                                      # The Elastic config tree: filebeat ingest config, per-type ingest pipelines (grok/dates), index templates, Kibana saved objects — deployed verbatim by the dxdfir_stack role (see elastic/README.md)
+    └── elastic/                                      # The Elastic config tree, a folder for each product: beats/ (the filebeat ingest config), elasticsearch/ (per-type ingest pipelines (grok/dates), index templates), kibana/ (saved objects, spaces) — deployed verbatim by the dxdfir_stack role (see elastic/README.md)
     │
     └── .github/                                      # CI workflows + the check harness (tests/: run-checks.sh, smoke-test.sh, the Elastic risk gate) + CONTRIBUTING / SECURITY / THIRD_PARTY_NOTICES
     │

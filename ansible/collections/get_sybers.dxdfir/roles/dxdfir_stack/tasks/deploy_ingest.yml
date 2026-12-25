@@ -6,7 +6,7 @@
 # Runs after kibana (saved objects need its API); pipelines/templates land
 # before filebeat ever writes, so the streams' first document is routed.
 
-# ---- ingest pipelines (elastic/pipelines/*.json; the name is the filename)
+# ---- ingest pipelines (elastic/elasticsearch/pipelines/*.json; the name is the filename)
 
 - name: "stack-deploy | read the live ingest pipelines"
   ansible.builtin.uri:
@@ -33,7 +33,7 @@
     body_format: json
     body: "{{ lookup('ansible.builtin.file', item) | from_json }}"
     status_code: [200]
-  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/pipelines/*.json', wantlist=true) | sort }}"
+  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/elasticsearch/pipelines/*.json', wantlist=true) | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   vars:
@@ -75,7 +75,7 @@
     body_format: json
     body: "{{ lookup('ansible.builtin.file', item) | from_json }}"
     status_code: [200]
-  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/templates/component/*.json', wantlist=true) | sort }}"
+  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/elasticsearch/templates/component/*.json', wantlist=true) | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   vars:
@@ -119,7 +119,7 @@
     body_format: json
     body: "{{ lookup('ansible.builtin.file', item) | from_json }}"
     status_code: [200]
-  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/templates/index/*.json', wantlist=true) | sort }}"
+  loop: "{{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/elasticsearch/templates/index/*.json', wantlist=true) | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   vars:
@@ -188,9 +188,9 @@
   loop_control:
     label: "{{ item['item']['name'] }}"
   vars:
-    # the pipeline the tree binds to the streams (templates/component/logs-dxdfir@settings.json)
+    # the pipeline the tree binds to the streams (elasticsearch/templates/component/logs-dxdfir@settings.json)
     _router: >-
-      {{ (lookup('ansible.builtin.file', dxdfir_stack_config_dir ~ '/templates/component/logs-dxdfir@settings.json')
+      {{ (lookup('ansible.builtin.file', dxdfir_stack_config_dir ~ '/elasticsearch/templates/component/logs-dxdfir@settings.json')
           | from_json)['template']['settings']['index']['default_pipeline'] }}
     _index: "{{ (item['item']['indices'] | last)['index_name'] }}"
     _bound: >-
@@ -205,14 +205,14 @@
   changed_when: true
   no_log: true
 
-# ---- Kibana saved objects (elastic/dashboards/*.ndjson): imported with
+# ---- Kibana saved objects (elastic/kibana/dashboards/*.ndjson): imported with
 # overwrite, gated on the tree's content hash (a deploy artifact in the secret
 # store) so hand-edits in Kibana survive until the tree itself changes
 
 - name: "stack-deploy | reconcile the Kibana saved objects"
   vars:
     _ndjson_files: >-
-      {{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/dashboards/*.ndjson', wantlist=true) | sort }}
+      {{ lookup('ansible.builtin.fileglob', dxdfir_stack_config_dir ~ '/kibana/dashboards/*.ndjson', wantlist=true) | sort }}
   when: _ndjson_files | length > 0
   block:
     - name: "stack-deploy | assemble the saved-objects payload"
@@ -295,7 +295,7 @@
         mode: "0640"
       changed_when: false
 
-# ---- the default space's identity (elastic/dashboards/default.space.json):
+# ---- the default space's identity (elastic/kibana/dashboards/default.space.json):
 # Kibana ships a reserved `default` space named "Default"; converge it to the
 # DX DFIR identity (name/description/colour/initials). The default space's
 # saved objects are the top-level dashboards/*.ndjson imported above — only its
@@ -303,7 +303,7 @@
 # directory with its own space.json plus *.ndjson) are handled below.
 - name: "stack-deploy | find the default space identity file"
   ansible.builtin.stat:
-    path: "{{ dxdfir_stack_config_dir }}/dashboards/default.space.json"
+    path: "{{ dxdfir_stack_config_dir }}/kibana/dashboards/default.space.json"
   register: __dxdfir_stack_default_space_file
 
 - name: "stack-deploy | converge the default space identity"
@@ -347,7 +347,7 @@
       changed_when: true
       no_log: true
 
-# ---- Kibana spaces (elastic/dashboards/<dir>/space.json plus that
+# ---- Kibana spaces (elastic/kibana/dashboards/<dir>/space.json plus that
 # directory's *.ndjson): each space is created when missing and updated when
 # one of its fields differs; its saved objects are imported into it the same
 # way as the default space's above, gated on their own content hash and on
@@ -356,7 +356,7 @@
 
 - name: "stack-deploy | the Kibana spaces in the config tree"
   ansible.builtin.find:
-    paths: "{{ dxdfir_stack_config_dir }}/dashboards"
+    paths: "{{ dxdfir_stack_config_dir }}/kibana/dashboards"
     patterns: space.json
     recurse: true
     depth: 2
@@ -371,7 +371,7 @@
     # a data: URL keyed by dir
     - name: "stack-deploy | find the space avatar images"
       ansible.builtin.find:
-        paths: "{{ dxdfir_stack_config_dir }}/spaces"
+        paths: "{{ dxdfir_stack_config_dir }}/kibana/spaces"
         patterns: "*.png"
         recurse: true
         depth: 2

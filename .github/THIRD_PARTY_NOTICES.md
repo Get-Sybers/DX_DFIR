@@ -24,12 +24,12 @@ redistributes MITRE's `car` repo.)
 
 ### Malcolm dashboards (Apache-2.0)
 
-`elastic/dashboards/malcolm/` holds 36 Kibana dashboards **derived from**
+`elastic/kibana/dashboards/malcolm/` holds 36 Kibana dashboards **derived from**
 [cisagov/Malcolm](https://github.com/cisagov/Malcolm) v26.09.0 (commit
 `7cfac5bc448bd9031a2cbb35bd058d7253c2e2c8`, `dashboards/dashboards/*.json`),
 Copyright 2026 Battelle Energy Alliance, LLC, licensed under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Malcolm's
-licence notice ships next to them as `elastic/dashboards/malcolm/LICENSE.txt`.
+licence notice ships next to them as `elastic/kibana/dashboards/malcolm/LICENSE.txt`.
 They are modified from the originals: the field names, queries and data views
 are those of DX_DFIR's `logs-dxdfir.zeek-*` and `logs-dxdfir.detections-*`
 streams, the visualisations are Kibana Lens objects stored in the dashboards

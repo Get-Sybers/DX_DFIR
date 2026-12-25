@@ -69,6 +69,19 @@ is `0`, anything may change without notice.
   same set.
 
 ### Changed
+- **`elastic/` has a folder for each Elastic product**, the layout the
+  Byakugan engine's own tree takes with its restructure: `filebeat/` is
+  `beats/filebeat/`, `pipelines/` and `templates/` are under `elasticsearch/`,
+  `dashboards/` and `spaces/` are under `kibana/`. What the stack is given is
+  the same. The first deploy after this refreshes the pipelines and templates,
+  because each file names its own place, and so rolls every `logs-dxdfir.*`
+  stream over once; it also recreates the filebeat container, whose config is
+  mounted from the new path (its registry is in a volume, so nothing is read
+  twice). A `dxdfir_elastic_config_dir` that points at a tree of your own needs
+  the same move: the deploy now stops, before it touches a container, when the
+  tree does not have this layout.
+- The documents and the CLI help name the Byakugan engine by its sub-tools, not
+  by the modules and files inside it, which its restructure moves.
 - **Plaso timelines land beside their storage file.** With the new
   `godfir_run` pin, an image's storage file is
   `log2timeline/[<case>/]<image>/<image>.plaso`, and `timeline.jsonl` sits
