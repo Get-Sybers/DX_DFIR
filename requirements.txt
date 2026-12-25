@@ -64,4 +64,4 @@ referencing==0.37.0
 rich==15.0.0
 rpds-py==2026.6.3
 subprocess-tee==0.4.2
-wcmatch==11.0.1
+wcmatch==13.0.1
