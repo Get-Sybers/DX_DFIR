@@ -9,14 +9,14 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
-    # GoDFIR-toolz main @ 55678a0, galaxy 0.2.10: Zircolite in the detection lane
-    # (#135, signatures v0.4.0) and that image's content digest (#136). images.yml
-    # there records every tool image's release and content digest: pull by the
-    # :<release> tag, then verify against the digest.
+    # GoDFIR-toolz main @ b61ce60, galaxy 0.2.12: the eight images published on
+    # 26 December 2026, each on the latest release of its tool, and their content
+    # digests (#148, #150). images.yml there records every tool image's release and
+    # content digest: pull by the :<release> tag, then verify against the digest.
     # A commit SHA, not a release tag — the collection is not tagged; move to the
     # tag once it is cut. CHANGELOG.md says what this pin and the earlier ones
     # brought, with the digests.
-    version: 55678a03cf2f97c30613abc7d12cda5230caf05f
+    version: b61ce609f58f143df2c2c83a5d62979fda125c35
   - name: community.docker
     version: "3.13.10"
   # ansible.cfg enables its profile_tasks callback — a runtime dependency

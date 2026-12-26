@@ -83,8 +83,26 @@ is `0`, anything may change without notice.
 
 ### Changed
 
+- **The pipeline runs the tool images of 26 December 2026** (`get_sybers.godfir_run`
+  0.2.12), each built on the latest release of its tool:
+  signatures `v0.5.2`, byakugan `v0.4.0`, zeek `v0.2.3`, anamnesis `v0.5.0`,
+  plaso `v0.3.4`, gowindowlicker `v0.3.5`, godaemonhunter `v0.4.4`, gomount `v0.6.2`. What
+  you notice:
+  - **Each case has to be built and loaded again.** Byakugan 0.4.0 writes a value in
+    one form whatever its source wrote: `HKLM` for `HKEY_LOCAL_MACHINE`, `REG_SZ`,
+    hashes, DNS names and integrity levels in small letters. An indicator from a feed
+    finds the row it is about now. No id of a row changes.
+    [byakugan's README](https://github.com/Get-Sybers/GoDFIR-toolz/blob/main/byakugan/README.md)
+    says how to load a case again.
+  - **Elasticsearch takes the rows it refused**: every Windows logon (4624 and
+    4625), Zeek's DNS queries, the processes of a memory image that have a SID, and
+    its UDP sockets. The CAR trees always had them.
+  - `user` in the CAR rows of a memory image is `SYSTEM`, `LOCAL SERVICE` or
+    `NETWORK SERVICE` for the service accounts, the names the other lanes use.
+  - The detection lane runs YARA 4.6.0, Suricata 8.0.9, Hayabusa 4.6.0 and
+    Zircolite 4.12.0, with their newest rules.
 - **CI is a caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate),
-  pinned to `v0.5.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
+  pinned to `v0.7.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
   and Ansible gates check what every repository has in common, on every file and
   with every optional shellcheck and golangci-lint rule this repository sets.
   `make conform` (`run-checks.sh --own`) holds the rules that are this

@@ -69,6 +69,18 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   every tool image: pull an image by its `:<release>` tag, then verify it
   against that digest. A pin is a commit SHA, not a release tag, because the
   collection is not tagged; it moves to the tag once one is cut.
+  - **0.2.12, GoDFIR-toolz main `b61ce60`:** #148 and #150 (the digests of the
+    eight images published on 26 December 2026) on top of #139 to #149. Every image is
+    built on the latest release of its tool. No variable, default, mount or exit
+    code that a lane uses changes. Digests:
+    - signatures v0.5.2 `sha256:5a7f563bfaa1d402108e8c2dff19aefae0846256fea1cbc505c89738bd0130d2`
+    - byakugan v0.4.0 `sha256:b724d27bbbf7f4cdd3c583d56bb59c9bdddc614be6f853427845882d90dfced7`
+    - zeek v0.2.3 `sha256:23a9c53d541a2aef97247dc4978c94445a3ecd5eead88be7202c8e5f7af1684f`
+    - anamnesis v0.5.0 `sha256:6b376f207a0672ab847262db12a793ba06afb027d960b5e66b9ee74d48e683be`
+    - plaso v0.3.4 `sha256:e6604a60a2a798b21ed89eabc34e2cce30d395402c5f38596be38be46f311cd5`
+    - gowindowlicker v0.3.5 `sha256:5601c0df68f98fbed3ed436721c41e1d5eef9bee3dbbcb045d29a625bdf63ede`
+    - godaemonhunter v0.4.4 `sha256:c12b9f0caf3ec38dd01a005a7dd4e750f3f0927d27ac77bcd3ff8b09ac91be10`
+    - gomount v0.6.2 `sha256:9442f5c19541ef5e6c3a3f9158e5c2cff8d2ec9979f0f9ee5ff19dd404e737db`
   - **0.2.10, GoDFIR-toolz main `55678a0`:** #136 (the signatures v0.4.0
     content digest) on top of the #135 merge (`c95020b`). #135: Zircolite in
     the detection lane. signatures v0.4.0 bakes the Zircolite 4.10.2 bundle

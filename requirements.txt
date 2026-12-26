@@ -28,11 +28,11 @@
 # python/constraints.txt 2026-09-26 when the host-python package retired;
 # pins unchanged.
 
-ansible-core==2.22.1
+ansible-core==2.21.4
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
-cryptography==50.0.2
+cryptography==51.0.1
 docker==7.2.0
 idna==3.22
 Jinja2==3.1.6
