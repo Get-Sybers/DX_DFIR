@@ -28,40 +28,40 @@
 # python/constraints.txt 2026-09-26 when the host-python package retired;
 # pins unchanged.
 
-ansible-core==2.21.4
+ansible-core==2.22.1
 certifi==2026.11.20
 cffi==2.1.1
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
 cryptography==50.0.2
 docker==7.2.0
-idna==3.20
+idna==3.22
 Jinja2==3.1.6
 MarkupSafe==3.0.4
-packaging==26.3
-pycparser==3.0
-PyYAML==6.0.3
+packaging==26.4
+pycparser==3.12
+PyYAML==6.0.5
 requests==2.34.2
 resolvelib==1.2.1
-urllib3==2.8.0
+urllib3==2.8.1
 
 # The molecule runner's layer (2026-10-04, same interpreter contract):
 # molecule itself and its transitive closure, resolved against the pins
 # above so .github/tests/molecule-runner.Dockerfile's `pip install -c`
 # floats nothing (ansible-standards §2).
-ansible-compat==26.9.0
+ansible-compat==26.11.1
 attrs==26.1.0
 bracex==3.3
-click==8.5.0
+click==8.5.1
 enrich==1.2.7
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-markdown-it-py==4.2.0
+markdown-it-py==4.4.0
 mdurl==0.1.2
-molecule==26.9.0
-pluggy==1.6.0
+molecule==26.12.0
+pluggy==1.7.0
 Pygments==2.21.0
 referencing==0.37.0
 rich==15.0.0
-rpds-py==2026.6.3
+rpds-py==2026.9.1
 subprocess-tee==0.4.2
 wcmatch==13.0.1
