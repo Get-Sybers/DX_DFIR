@@ -2,6 +2,7 @@
 # Markdown with it). Domain vocabulary only: fix a real misspelling instead.
 
 [default.extend-words]
+certifi = "certifi" # the Python package with the root certificates
 helo = "helo" # the SMTP HELO command
 scap = "scap" # the Security Content Automation Protocol (OpenSCAP, scap-security-guide)
 seh = "seh" # Windows structured exception handling (the Zeek field pe.uses_seh)
