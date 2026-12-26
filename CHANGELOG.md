@@ -116,6 +116,15 @@ is `0`, anything may change without notice.
   timeline into a second `<image>_<stem>/` folder. Re-run with `--force` to
   move an existing image's output.
 
+### Security
+
+- **Two of the pinned Python packages had a published vulnerability.** `certifi`
+  2026.11.20 (was 2026.7.22) no longer trusts `emSign ECC Root CA - G3`, eight of whose
+  intermediate keys were compromised: whoever has one could pose as any host to
+  `requests` and `pip` (GHSA-6q48-6c7w-9gw2). `wcmatch` 13.0.1 (was 11.0.1), which molecule
+  uses, no longer hangs on a crafted path (CVE-2026-132276, CVE-2026-141598). It needs
+  `bracex` 3.3.
+
 ## [0.7.0] - 2026-10-20
 
 The arc since 0.6.0: the host Python package is gone and the CLI is the Go `dx`

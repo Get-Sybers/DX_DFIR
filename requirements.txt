@@ -29,7 +29,7 @@
 # pins unchanged.
 
 ansible-core==2.21.4
-certifi==2026.7.22
+certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.2
 cryptography==50.0.2
@@ -50,7 +50,7 @@ urllib3==2.8.0
 # floats nothing (ansible-standards §2).
 ansible-compat==26.9.0
 attrs==26.1.0
-bracex==3.0.1
+bracex==3.3
 click==8.5.0
 enrich==1.2.7
 jsonschema==4.26.0
@@ -64,4 +64,4 @@ referencing==0.37.0
 rich==15.0.0
 rpds-py==2026.6.3
 subprocess-tee==0.4.2
-wcmatch==11.0.1
+wcmatch==13.0.1
