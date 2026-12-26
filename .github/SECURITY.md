@@ -19,7 +19,9 @@ rather than a public issue. If advisories are unavailable, open an issue that
 describes the *class* of problem without a working exploit, and say you have
 details to share privately.
 
-Expect a slow response — this is a personal project, not a maintained product.
+You get a first answer within 14 days. A repair can take longer: this is a
+personal project, not a maintained product. Once the repair is released, the
+vulnerability is disclosed in a security advisory.
 
 ## Known weaknesses
 

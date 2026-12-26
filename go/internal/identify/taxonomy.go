@@ -165,22 +165,25 @@ func (s *Signature) compile() error {
 	return nil
 }
 
-// match reports whether path carries this signature.
+// match reports whether path carries this signature: its bytes, and behind them
+// what a special detector looks for. Without the bytes, any text that holds the
+// name of an archive's member would pass for the archive.
 func (s *Signature) match(path string) bool {
-	if s.Kind != "" {
-		return matchSpecial(s.Kind, path)
+	if len(s.pattern) > 0 {
+		switch {
+		case s.scan:
+			if !scanFor(path, s.pattern, s.mask) {
+				return false
+			}
+		case s.off >= 0:
+			if buf, ok := readAt(path, s.off, len(s.pattern)); !ok || !maskedEqual(buf, s.pattern, s.mask) {
+				return false
+			}
+		case s.Kind == "":
+			return false // negative offsets are only meaningful to special detectors
+		}
 	}
-	if s.scan {
-		return scanFor(path, s.pattern, s.mask)
-	}
-	if s.off < 0 {
-		return false // negative offsets are only meaningful to special detectors
-	}
-	buf, ok := readAt(path, s.off, len(s.pattern))
-	if !ok {
-		return false
-	}
-	return maskedEqual(buf, s.pattern, s.mask)
+	return s.Kind == "" || matchSpecial(s.Kind, path)
 }
 
 // Classify types a file by content, in precedence order: any lane's magic

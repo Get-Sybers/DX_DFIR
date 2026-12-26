@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -37,6 +38,56 @@ func TestSafeLaneDest_RefusesSymlinkedLaneDir(t *testing.T) {
 		t.Fatal("symlinked lane dir was NOT refused — arbitrary-write primitive is open")
 	} else if !strings.Contains(err.Error(), "symlink") {
 		t.Errorf("unexpected refusal reason: %v", err)
+	}
+}
+
+// TestPromoteStaysInsideTheCollection: a dropzone folder can hold a link where
+// the folder above a lane goes, a file with a lane's name and a named pipe. None
+// takes the promotion out of the collection, or stops it.
+func TestPromoteStaysInsideTheCollection(t *testing.T) {
+	repo, outside := t.TempDir(), t.TempDir()
+	stageTaxonomy(t, repo)
+	staged := filepath.Join(dropzoneRoot(repo), "case")
+	touch(t, filepath.Join(staged, "a.evtx"))
+	touch(t, filepath.Join(staged, "b.mem"))
+	touch(t, filepath.Join(staged, "c.pcap"))
+	touch(t, filepath.Join(staged, "memory"))
+	if err := os.Symlink(outside, filepath.Join(staged, "logs")); err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Mkfifo(filepath.Join(staged, "pipe"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Register(repo, "case", staged, "manual", nil); err != nil {
+		t.Fatalf("the promotion stopped: %v", err)
+	}
+	if entries, err := os.ReadDir(outside); err != nil || len(entries) != 0 {
+		t.Errorf("written outside the collection: %v (%v)", entries, err)
+	}
+	root := filepath.Join(collectionsRoot(repo), "case")
+	for _, rel := range []string{"a.evtx", "b.mem", "pcaps/c.pcap", "other_raw_data/memory"} {
+		if _, err := os.Lstat(filepath.Join(root, rel)); err != nil {
+			t.Errorf("%s is not where it belongs: %v", rel, err)
+		}
+	}
+}
+
+// TestLinkMakesNoLaneThroughALink: a tree outside the repository is registered
+// where it lies, and gets its lane dirs there, but none through a link in it.
+func TestLinkMakesNoLaneThroughALink(t *testing.T) {
+	repo, external, outside := t.TempDir(), t.TempDir(), t.TempDir()
+	stageTaxonomy(t, repo)
+	if err := os.Symlink(outside, filepath.Join(external, "logs")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Register(repo, "case", external, "manual", nil); err != nil {
+		t.Fatal(err)
+	}
+	if entries, err := os.ReadDir(outside); err != nil || len(entries) != 0 {
+		t.Errorf("made outside the tree: %v (%v)", entries, err)
+	}
+	if fi, err := os.Stat(filepath.Join(external, "pcaps")); err != nil || !fi.IsDir() {
+		t.Errorf("the other lanes are not made: %v", err)
 	}
 }
 

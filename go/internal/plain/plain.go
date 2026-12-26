@@ -14,8 +14,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/Get-Sybers/DX_DFIR/go/internal/model"
 	"github.com/Get-Sybers/DX_DFIR/go/internal/style"
@@ -95,7 +98,7 @@ func (p *Presenter) runLive(updates <-chan model.Update) error {
 				p.printLog(u.Log)
 			}
 			if u.Snapshot != nil {
-				last = *u.Snapshot
+				last = presentable(*u.Snapshot)
 				if !have {
 					started = time.Now()
 				}
@@ -125,7 +128,7 @@ func (p *Presenter) runLines(updates <-chan model.Update) error {
 		case u.Log != nil:
 			p.printLog(u.Log)
 		case u.Snapshot != nil:
-			last = *u.Snapshot
+			last = presentable(*u.Snapshot)
 			if last.Overall.LanesDone != lastLanesDone || time.Since(lastPrint) >= p.interval {
 				p.printProgress(last)
 				lastPrint = time.Now()
@@ -139,6 +142,42 @@ func (p *Presenter) runLines(updates <-chan model.Update) error {
 	}
 	p.printSummary(last)
 	return nil
+}
+
+// presentable is the snapshot with all its text safe to print. The names of the
+// evidence's files are in it, and whoever made the evidence chose them.
+func presentable(s model.Snapshot) model.Snapshot {
+	all := func(in []string) []string {
+		out := make([]string, len(in))
+		for i := range in {
+			out[i] = shown(in[i])
+		}
+		return out
+	}
+	s.Title, s.Overall.Detail = shown(s.Title), shown(s.Overall.Detail)
+	s.Tail, s.Summary = all(s.Tail), all(s.Summary)
+	s.Lanes = slices.Clone(s.Lanes)
+	for i := range s.Lanes {
+		l := &s.Lanes[i]
+		l.Title, l.Detail, l.Item = shown(l.Title), shown(l.Detail), shown(l.Item)
+		l.Fails, l.Notes = all(l.Fails), all(l.Notes)
+	}
+	return s
+}
+
+// shown writes a character that a terminal acts on, or that turns the text
+// around, as its Go escape: a name stays recognisable, and does nothing.
+func shown(text string) string {
+	var b strings.Builder
+	for _, r := range text {
+		if unicode.IsGraphic(r) {
+			b.WriteRune(r)
+			continue
+		}
+		escaped := strconv.QuoteRune(r)
+		b.WriteString(escaped[1 : len(escaped)-1])
+	}
+	return b.String()
 }
 
 // paint redraws the block in place: move up over the previous block, rewrite
@@ -378,7 +417,7 @@ func (p *Presenter) trunc(s string) string {
 }
 
 func (p *Presenter) printLog(l *model.LogLine) {
-	line := l.Text
+	line := shown(l.Text)
 	if l.LaneID != "" {
 		line = style.Grey("["+l.LaneID+"] ") + line
 	}

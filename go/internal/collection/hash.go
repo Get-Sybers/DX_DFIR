@@ -148,7 +148,7 @@ func WriteManifest(repoRoot, name string, p HashProgress) (rollup string, files 
 	fmt.Fprintf(&b, "# DX_DFIR collection manifest\n# collection: %s\n# collection_sha1: %s\n# files: %d\n# generated: %s\n# columns: sha1  path\n",
 		name, rollup, len(perFile), ts)
 	for _, f := range perFile {
-		fmt.Fprintf(&b, "%s  %s\n", f.sum, f.rel)
+		b.WriteString(manifestLine(f.sum, f.rel))
 	}
 	if err := os.WriteFile(filepath.Join(root, manifestName), []byte(b.String()), 0o644); err != nil {
 		return "", 0, 0, err
@@ -177,6 +177,16 @@ func WriteManifest(repoRoot, name string, p HashProgress) (rollup string, files 
 		})
 	}
 	return rollup, len(perFile), total, nil
+}
+
+// manifestLine is a file's line in the manifest. A name that holds a line break
+// is escaped the way sha1sum does it, with a backslash before the sum: as it is,
+// it would add a line, and a sum, for a file of its choice.
+func manifestLine(sum, rel string) string {
+	if strings.ContainsAny(rel, "\n\r") {
+		sum, rel = `\`+sum, strings.NewReplacer(`\`, `\\`, "\n", `\n`, "\r", `\r`).Replace(rel)
+	}
+	return sum + "  " + rel + "\n"
 }
 
 // evidenceRelpaths returns the collection's evidence files as root-relative

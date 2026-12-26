@@ -189,6 +189,28 @@ func TestReader(t *testing.T) {
 
 // TestNoRegistry: a repo with no .registry.db yet is not an error — nothing is
 // registered, but filesystem-derived unregistered/candidates still work.
+// The manifest lies in the collection's folder, where the evidence is: only a
+// sum is taken from it, and shown.
+func TestManifestRollup(t *testing.T) {
+	root := t.TempDir()
+	for text, want := range map[string]string{
+		"# files: 1\n# collection_sha1: 0f1e2d\n0f1e2d  a": "0f1e2d",
+		"# collection_sha1: \x1b]0;x\x07\n":                "",
+		"# collection_sha1:\n":                             "",
+	} {
+		if err := os.WriteFile(filepath.Join(root, manifestName), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got := ""
+		if sum := manifestRollup(root); sum != nil {
+			got = *sum
+		}
+		if got != want {
+			t.Errorf("%q gives the sum %q, want %q", text, got, want)
+		}
+	}
+}
+
 func TestNoRegistry(t *testing.T) {
 	repo := t.TempDir()
 	touch(t, filepath.Join(repo, "data_store", "raw", "collections", "hand", "memory", "m.raw"))

@@ -69,6 +69,7 @@ jobs:
     uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.7.0
     permissions:
       contents: read
+      issues: write # what a fuzz test finds is logged as an issue
 
   # ansible-lint over the whole repository, and the collection's build. The
   # collection has no sanity or unit tests and no changelog fragments, and the

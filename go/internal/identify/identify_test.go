@@ -108,6 +108,12 @@ func TestSpecialDetectors(t *testing.T) {
 	if sub, _ := tax.Classify(mk(t, "doc.dat", ooxml)); sub != "filesystem/documents" {
 		t.Errorf("ooxml zip = %q, want filesystem/documents", sub)
 	}
+	// a text that names such a member is no archive
+	for _, member := range []string{"[Content_Types].xml", "AndroidManifest.xml"} {
+		if sub, by := tax.Classify(mk(t, "access.log", []byte("GET /"+member+" HTTP/1.1\n"))); sub != "other_raw_data" || by != "catch-all" {
+			t.Errorf("a log that names %s = (%q,%q), want (other_raw_data, catch-all)", member, sub, by)
+		}
+	}
 	bareZip := append([]byte{0x50, 0x4B, 0x03, 0x04}, []byte("just a zip of stuff")...)
 	if sub, by := tax.Classify(mk(t, "arc.dat", bareZip)); sub != "other_raw_data" || by != "catch-all" {
 		t.Errorf("bare zip = (%q,%q), want (other_raw_data, catch-all)", sub, by)
