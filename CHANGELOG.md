@@ -9,6 +9,9 @@ is `0`, anything may change without notice.
 
 ### Added
 
+- **The practices of the [OpenSSF](https://openssf.org/).** Its Scorecard runs every
+  week and shows what it finds under *Security, Code scanning*. `SECURITY.md` says by
+  when a report is answered, and GitHub's form for a private report is switched on.
 - **Zircolite in the detection lane (Sigma over Windows and Linux).** The
   signatures lane gains a fifth sub-tool, `zircolite`, from GoDFIR-toolz
   signatures `v0.4.0` (`get_sybers.godfir_run` 0.2.10). It runs Zircolite's
@@ -46,9 +49,37 @@ is `0`, anything may change without notice.
   pipeline maps a UAC event's path back to the host path, and a bodyfile
   row's `file.path` to the file it describes. See
   [processing lanes](docs/architecture/processing-lanes.md).
+- **Fuzz tests for what `dx` takes from the evidence and from the tools' logs:** the
+  classifier and its UAC probe, the sort and its manifest, the log tail, and all that
+  is printed. Each says what holds for every input. Writing and running them showed
+  the first seven faults below.
 
 ### Fixed
 
+- **`dx sort` and `dx register` could move evidence out of the collection.** A link
+  in the evidence called `logs`, `filesystem` or `other_raw_data` took the files of
+  the lanes below it, such as `logs/winevt`, to wherever it points. The guard looked
+  at the lane's own folder and not at the one above it. Such files are skipped now,
+  with the reason.
+- **A file called like a lane's folder (`memory`, `pcaps`, `logs`) ended the sort.**
+  The rest of the evidence stayed where it was, and the summary said that there was
+  nothing to sort. The files of that lane are skipped with the reason, and all others
+  are sorted. A second sort files them, once that file has gone to its own lane.
+- **`dx register` waited for ever at a named pipe** in the dropzone folder.
+- **A file that only mentions a member of an Office or Android archive was filed as
+  one.** `AndroidManifest.xml` in the first 64 KiB, as a request in a syslog can put
+  it there, sent the log to `mobile/`, which no lane reads. Only a ZIP is one now, as
+  the taxonomy says.
+- **A name in the evidence could act on the analyst's terminal:** set its title, write
+  to its clipboard, clear what was printed or turn the text around. Such characters
+  are shown as escapes (`\x1b`, `\u202e`), and taken out of the tools' log lines.
+- **A file name with a line break added a line of its choice to
+  `.collection.hashes`,** with a sum for another file. Such a name is escaped as
+  `sha1sum` does it, and `sha1sum -c` reads it.
+- **`dx process` miscounted a repeated log line** that itself ends in a count, such as
+  `(x5)`.
+- **`dx sort` and `dx register` say why they stopped.** The summary ended with "nothing
+  to sort" and the reason was lost.
 - **`byakugan_loader` can load a new case.** With `--no-setup`, Elasticsearch
   refused every document of a case it did not have yet, in every stream but the
   lookup index: the first one sets the stream's constants, and the account had no

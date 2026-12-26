@@ -2,16 +2,14 @@ package lanes
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"syscall"
-)
 
-// ansiRE matches ANSI/VT escape sequences; kept in step with run.Sanitise's
-// regexp (this package cannot import run without a cycle).
-var ansiRE = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]`)
+	"github.com/Get-Sybers/DX_DFIR/go/internal/run"
+)
 
 // readTail returns up to n filtered trailing lines of a (possibly large) log
 // file: it reads only the last maxBytes, strips redraw noise, collapses runs of
@@ -36,7 +34,7 @@ func readTail(path string, n, maxBytes int) []string {
 	sc.Buffer(make([]byte, 64*1024), 1024*1024)
 	var lines []string
 	for sc.Scan() {
-		t := sanitizeLog(sc.Text())
+		t := run.Sanitise(sc.Text())
 		if t == "" || !keepLine(t) {
 			continue
 		}
@@ -66,82 +64,21 @@ func keepLine(s string) bool {
 	return false
 }
 
+// collapseDuplicates folds each run of one line to that line and its count.
 func collapseDuplicates(in []string) []string {
 	var out []string
-	for _, s := range in {
-		if len(out) > 0 && base(out[len(out)-1]) == s {
-			// bump the count on the previous line
-			out[len(out)-1] = incCount(out[len(out)-1])
-			continue
+	for len(in) > 0 {
+		n := 1
+		for n < len(in) && in[n] == in[0] {
+			n++
 		}
-		out = append(out, s)
+		line := in[0]
+		if n > 1 {
+			line = fmt.Sprintf("%s  (x%d)", line, n)
+		}
+		out, in = append(out, line), in[n:]
 	}
 	return out
-}
-
-func base(s string) string {
-	if i := strings.LastIndex(s, "  (x"); i >= 0 && strings.HasSuffix(s, ")") {
-		return s[:i]
-	}
-	return s
-}
-
-func incCount(s string) string {
-	b := base(s)
-	if b == s {
-		return s + "  (x2)"
-	}
-	// parse existing count
-	rest := strings.TrimSuffix(strings.TrimPrefix(s[len(b):], "  (x"), ")")
-	n := 2
-	if v, err := atoi(rest); err == nil {
-		n = v + 1
-	}
-	return b + "  (x" + itoa(n) + ")"
-}
-
-// small strconv-free helpers to keep the hot path allocation-light
-func atoi(s string) (int, error) {
-	n := 0
-	for _, c := range s {
-		if c < '0' || c > '9' {
-			return 0, errNaN
-		}
-		n = n*10 + int(c-'0')
-	}
-	return n, nil
-}
-
-var errNaN = &parseErr{}
-
-type parseErr struct{}
-
-func (*parseErr) Error() string { return "not a number" }
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var b [20]byte
-	i := len(b)
-	for n > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(b[i:])
-}
-
-// sanitizeLog mirrors run.Sanitise without importing run (avoids a cycle): drop
-// everything before the last carriage return (collapsing in-place redraws to
-// their final state), strip ANSI escape sequences, and trim — so a tailed log
-// line is safe to print verbatim.
-func sanitizeLog(line string) string {
-	if i := strings.LastIndexByte(line, '\r'); i >= 0 {
-		line = line[i+1:]
-	}
-	line = ansiRE.ReplaceAllString(line, "")
-	return strings.TrimRight(line, " \t")
 }
 
 // walkOpt narrows a counting walk.

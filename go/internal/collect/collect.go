@@ -216,6 +216,9 @@ func (st *state) rateETA() (float64, string) {
 }
 
 func (r *Runner) finish(ctx context.Context, updates chan<- model.Update, st *state, summary []string, err error) {
+	if err != nil {
+		summary = append(summary, "  stopped: "+err.Error())
+	}
 	final := &model.Snapshot{Title: st.title, Active: st.phase, Summary: summary}
 	sendUpdate(ctx, updates, model.Update{Snapshot: final, Done: true, Err: err})
 }

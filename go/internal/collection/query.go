@@ -295,7 +295,8 @@ func manifestRollup(root string) *string {
 		line := sc.Text()
 		if strings.HasPrefix(line, prefix) {
 			sha := strings.TrimSpace(strings.TrimPrefix(line, prefix))
-			if sha == "" {
+			// the file lies in the evidence: only a sum is taken from it
+			if sha == "" || strings.Trim(sha, "0123456789abcdef") != "" {
 				return nil
 			}
 			return &sha

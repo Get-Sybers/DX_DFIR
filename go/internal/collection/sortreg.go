@@ -274,45 +274,61 @@ func pruneEmptyDirs(root string, subdirs []string) {
 }
 
 // safeLaneDest returns <root>/<subdir>/<name> for a classified move, but refuses
-// to write THROUGH a lane subdir that is a symlink (or that otherwise resolves
-// outside the collection root). data_store is group-writable, so a hostile
-// evidence stager could replace, say, collections/<c>/pcaps with a symlink to
-// /etc/cron.d; without this guard the operator's `dx sort` / promote would
-// rename an attacker-named, attacker-content file through the link and write
-// outside the tree — an arbitrary-write → host-code-execution primitive. An
-// externally-linked collection (root itself a legitimate symlink) still works,
-// because containment is checked against the RESOLVED root.
+// a lane subdir that safeLaneDir refuses.
 func safeLaneDest(root, subdir, name string) (string, error) {
 	if name != filepath.Base(name) || name == "." || name == ".." {
 		return "", fmt.Errorf("refusing unsafe evidence name %q (not a plain file name)", name)
 	}
-	realRoot, err := filepath.EvalSymlinks(root)
+	laneDir, err := safeLaneDir(root, subdir)
 	if err != nil {
-		return "", fmt.Errorf("collection root unresolvable: %w", err)
-	}
-	laneDir := filepath.Join(root, subdir)
-	fi, err := os.Lstat(laneDir)
-	switch {
-	case err == nil:
-		if fi.Mode()&os.ModeSymlink != 0 {
-			return "", fmt.Errorf("refusing to move through symlinked lane dir %q", subdir)
-		}
-		realLane, err := filepath.EvalSymlinks(laneDir)
-		if err != nil {
-			return "", err
-		}
-		if realLane != realRoot && !strings.HasPrefix(realLane, realRoot+string(os.PathSeparator)) {
-			return "", fmt.Errorf("lane dir %q resolves outside the collection root", subdir)
-		}
-	case os.IsNotExist(err):
-		// Not created yet: MkdirAll will make a real dir under the resolved root
-		// (subdir is a single, constant lane name), so no symlink to traverse.
-	default:
-		// A safety guard must not move evidence it couldn't verify (e.g. an
-		// EACCES on the lane dir) — refuse rather than proceed blind.
-		return "", fmt.Errorf("cannot verify lane dir %q: %w", subdir, err)
+		return "", err
 	}
 	return filepath.Join(laneDir, name), nil
+}
+
+// safeLaneDir returns <root>/<subdir>, but refuses to write THROUGH a lane
+// subdir, or a folder above it such as logs/, that is a symlink. data_store is
+// group-writable, so a hostile evidence stager could replace, say,
+// collections/<c>/pcaps with a symlink to /etc/cron.d; without this guard the
+// operator's `dx sort` / promote would rename an attacker-named,
+// attacker-content file through the link and write outside the tree — an
+// arbitrary-write → host-code-execution primitive. An externally-linked
+// collection (root itself a legitimate symlink) still works. A file of the
+// evidence that has the lane's name is no place for the lane either.
+func safeLaneDir(root, subdir string) (string, error) {
+	if _, err := filepath.EvalSymlinks(root); err != nil {
+		return "", fmt.Errorf("collection root unresolvable: %w", err)
+	}
+	dir := root
+	for _, part := range strings.Split(filepath.ToSlash(subdir), "/") {
+		dir = filepath.Join(dir, part)
+		fi, err := os.Lstat(dir)
+		switch {
+		case os.IsNotExist(err):
+			// Not created yet: MkdirAll will make it, and all below it, real
+			// dirs, so there is no symlink to traverse.
+			return filepath.Join(root, subdir), nil
+		case err != nil:
+			// A safety guard must not move evidence it couldn't verify (e.g. an
+			// EACCES on the lane dir) — refuse rather than proceed blind.
+			return "", fmt.Errorf("cannot verify lane dir %q: %w", subdir, err)
+		case fi.Mode()&os.ModeSymlink != 0:
+			return "", fmt.Errorf("refusing to move through symlinked lane dir %q", subdir)
+		case !fi.IsDir():
+			return "", fmt.Errorf("a file called %q stands where the lane dir %q goes", part, subdir)
+		}
+	}
+	return dir, nil
+}
+
+// makeLaneDirs makes the lane subdirs under root, but for those safeLaneDir
+// refuses. Best-effort.
+func makeLaneDirs(root string, subdirs []string) {
+	for _, sub := range subdirs {
+		if dir, err := safeLaneDir(root, sub); err == nil {
+			_ = os.MkdirAll(dir, 0o755)
+		}
+	}
 }
 
 // Register is the unified register entry point (mirrors register): from=""
@@ -416,9 +432,7 @@ func promote(db *sql.DB, repoRoot, name string, onItem ItemFn) (RegisterResult, 
 	if err := os.Rename(src, dest); err != nil { // dropzone + collections share a filesystem
 		return RegisterResult{}, err
 	}
-	for _, sub := range subdirs {
-		_ = os.MkdirAll(filepath.Join(dest, sub), 0o755)
-	}
+	makeLaneDirs(dest, subdirs)
 	writeMarker(dest, name)
 	upsertCollection(db, repoRoot, name, "promote", "")
 	logEvent(db, dest, name, now(), "registered", [][2]any{{"source", "promote"}})
@@ -427,8 +441,8 @@ func promote(db *sql.DB, repoRoot, name string, onItem ItemFn) (RegisterResult, 
 	entries, _ := os.ReadDir(dest) // sorted
 	for _, e := range entries {
 		nm := e.Name()
-		if e.IsDir() || control[nm] || strings.HasPrefix(nm, ".") {
-			continue
+		if !e.Type().IsRegular() || control[nm] || strings.HasPrefix(nm, ".") {
+			continue // reading a named pipe would wait for ever
 		}
 		p := filepath.Join(dest, nm)
 		subdir, how := tax.Classify(p)
@@ -487,9 +501,7 @@ func linkExternal(db *sql.DB, repoRoot, name, target string) (RegisterResult, er
 		return RegisterResult{}, err
 	}
 	subdirs := tax.Subdirs()
-	for _, sub := range subdirs {
-		_ = os.MkdirAll(filepath.Join(target, sub), 0o755)
-	}
+	makeLaneDirs(target, subdirs)
 	writeMarker(target, name)
 	upsertCollection(db, repoRoot, name, "link", target)
 	logEvent(db, target, name, now(), "registered", [][2]any{{"source", "link"}, {"target", target}})
