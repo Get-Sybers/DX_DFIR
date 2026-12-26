@@ -14,7 +14,7 @@ import (
 )
 
 // version is the project version — this constant is its one home.
-const version = "0.7.0"
+const version = "0.8.0"
 
 // buildVersion augments the semantic version with the short VCS revision and the
 // dirty flag that `go build` embeds in the binary. The dashboards show it at the

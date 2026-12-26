@@ -406,6 +406,7 @@ file here.
 | `ansible` | ansible-lint over the whole repository, and the collection's build |
 | `conform` | `make conform`: the rules that are this repository's alone |
 | `all_green` | that every job above succeeded |
+| `release` | on `main` only, after `all_green`: releases the version that `CHANGELOG.md` names, unless its tag is there |
 
 `make conform` is `.github/tests/run-checks.sh --own`: the collection's pins, the
 Elastic config tree, the path every script takes for the repository's root, the

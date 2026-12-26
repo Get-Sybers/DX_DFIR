@@ -2,32 +2,21 @@
 
 ## Releasing
 
-Maturity lives in **the git tag and the GitHub Release**, nowhere else. The
-README badge reads the latest Release directly, so promoting alpha → beta is a
-tag, not a documentation edit. It used to be a twelve-file edit, which is how
-stale labels got in.
+A release is a pull request. It
 
-```bash
-./scripts/dev/set-version.sh 0.3.0-beta.1   # CHANGELOG heading + app.conf only
-./.github/tests/run-checks.sh
-git commit -am "Release v0.3.0-beta.1"
-git tag -a v0.3.0-beta.1 -m "v0.3.0-beta.1"
-git push origin main --follow-tags
-```
+1. gives the notes under `[Unreleased]` in `CHANGELOG.md` their version and day,
+   as in `## [0.8.0] - 2026-12-26`;
+2. raises `version` in `go/cmd/dx/main.go` to the same number.
 
-Then create the GitHub Release from the tag, ticking **"set as a pre-release"**
-for anything with an `-alpha` / `-beta` / `-rc` suffix. That flag is what keeps
-it out of "Latest release".
+`./scripts/dev/set-version.sh 0.9.0` does both.
 
-**Prereleases all target one version.** `0.3.0-alpha.1` → `0.3.0-beta.1` →
-`0.3.0-rc.1` → `0.3.0` are steps toward the *same* release, and SemVer sorts
-them in that order. Going `0.1.0-alpha` → `0.2.0-beta` is not a promotion: those
-are prereleases of two different versions, and it means 0.1.0 was abandoned
-unreleased. This project did exactly that once — hence the note.
+Once it is merged and `all_green`, CI's job `release` tags the commit, as `v0.8.0`
+and as `go/v0.8.0`, by which Go finds the front-end. It makes the GitHub Release
+with those notes. It stops when the two numbers differ, and does nothing for a
+version whose tag is there.
 
-Only one thing carries a literal version: `CHANGELOG.md`, whose job that is.
-The checks enforce that no status line creeps back into the README — the badge
-reads the latest Release directly.
+Maturity lives in the git tag and the GitHub Release, nowhere else: the README
+badge reads the latest Release, so no document carries a status.
 
 ## Contributing
 

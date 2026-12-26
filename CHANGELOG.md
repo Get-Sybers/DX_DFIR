@@ -7,6 +7,13 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+Every tool image is built on the latest release of its tool. The detection lane
+gains Zircolite, log2timeline and the signatures read UAC collections, and
+Elasticsearch takes every row of a case. **Build and load each case again after the
+upgrade**: the values in it are written in one form now.
+
 ### Added
 
 - **The practices of the [OpenSSF](https://openssf.org/).** Its Scorecard runs every
@@ -132,6 +139,11 @@ is `0`, anything may change without notice.
     `NETWORK SERVICE` for the service accounts, the names the other lanes use.
   - The detection lane runs YARA 4.6.0, Suricata 8.0.9, Hayabusa 4.6.0 and
     Zircolite 4.12.0, with their newest rules.
+- **CI makes the releases.** Once a version section of this file is merged and
+  `all_green`, the job `release` tags the commit and makes the GitHub release with
+  that section. It also sets `go/vX.Y.Z`, the tag by which Go finds the front-end:
+  `go install github.com/Get-Sybers/DX_DFIR/go/cmd/dx@latest` works from this
+  release on. `scripts/dev/set-version.sh` makes the two edits a release needs.
 - **CI is a caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate),
   pinned to `v0.7.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
   and Ansible gates check what every repository has in common, on every file and

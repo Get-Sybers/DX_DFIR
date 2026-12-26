@@ -130,3 +130,16 @@ jobs:
         env:
           VERDICT: ${{ needs.verdict.result }}
         run: test "$VERDICT" = success
+
+  # After the gate and no part of it: tags and releases the version that
+  # CHANGELOG.md names, unless its tag is there.
+  release:
+    needs:
+      - all_green
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-version.yml@v0.7.0
+    permissions:
+      contents: write
+    with:
+      names: go/cmd/dx/main.go
+      go-modules: go
