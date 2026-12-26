@@ -69,6 +69,20 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   every tool image: pull an image by its `:<release>` tag, then verify it
   against that digest. A pin is a commit SHA, not a release tag, because the
   collection is not tagged; it moves to the tag once one is cut.
+  - **0.2.13, GoDFIR-toolz main `0d9e2e4`:** #152 and #153 (the images on the
+    newest releases of their tools, and the digests of the eight that were
+    published). No variable, default or mount that a lane uses changes. An image
+    of which a tool cannot read everything ends as `partial` (exit 3) with the
+    rest read, where it was given up before. The copy of gomount's contract in
+    `dxdfir_export` is the one of the pinned image. Digests:
+    - signatures v0.5.3 `sha256:1bf63435e6ba05fb22eaaa4054bf8d328ed902fbc6ad373339730a6c8d60eddd`
+    - byakugan v0.4.2 `sha256:34b4f15464c4342c525b2b332a28859ecc1ab71613285cda72e0d9278ef077e1`
+    - zeek v0.2.4 `sha256:937b09049719be5962622c1104b68483f5585a3dcf27be91d63e1b7120ca5b2a`
+    - anamnesis v0.6.1 `sha256:91d5a09323f2a5753639c77edae97803b4cd2af292605e421b440eb45dad4c5e`
+    - plaso v0.3.5 `sha256:5d2e958fd5e52adaa5d3964c5e35e29060fce4dafc3efa390fe8cae59a73eb29`
+    - gowindowlicker v0.4.1 `sha256:f975e2cfd94c544d1a344edca9823037bfb7ebd0a688c3d4cb3c945feed0ca35`
+    - godaemonhunter v0.5.0 `sha256:dd4fe711ac9819e72309d16ebbe952f7c9d38aa005e87142c94d56fa50fcbab4`
+    - gomount v0.7.1 `sha256:e17a9d5a2ac4ca21fda7a286da78f3ca79533f272459b7885549ea17e3f41f86`
   - **0.2.12, GoDFIR-toolz main `b61ce60`:** #148 and #150 (the digests of the
     eight images published on 26 December 2026) on top of #139 to #149. Every image is
     built on the latest release of its tool. No variable, default, mount or exit

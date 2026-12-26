@@ -115,10 +115,15 @@ is `0`, anything may change without notice.
 ### Changed
 
 - **The pipeline runs the tool images of 26 December 2026** (`get_sybers.godfir_run`
-  0.2.12), each built on the latest release of its tool:
-  signatures `v0.5.2`, byakugan `v0.4.0`, zeek `v0.2.3`, anamnesis `v0.5.0`,
-  plaso `v0.3.4`, gowindowlicker `v0.3.5`, godaemonhunter `v0.4.4`, gomount `v0.6.2`. What
+  0.2.13), each built on the latest release of its tool:
+  signatures `v0.5.3`, byakugan `v0.4.2`, zeek `v0.2.4`, anamnesis `v0.6.1`,
+  plaso `v0.3.5`, gowindowlicker `v0.4.1`, godaemonhunter `v0.5.0`, gomount `v0.7.1`. What
   you notice:
+  - **Every disk image and memory image has to be read again.** Files that Windows
+    compresses came out of a disk image empty or wrong, and nothing said so: event
+    logs, registry snapshots, crash dumps, and programs packed by CompactOS. On a
+    public sample disk 107 of 141 event logs were empty. Of memory images the host
+    name, the TCP states and the user of a registry row were missing or wrong.
   - **Each case has to be built and loaded again.** Byakugan 0.4.0 writes a value in
     one form whatever its source wrote: `HKLM` for `HKEY_LOCAL_MACHINE`, `REG_SZ`,
     hashes, DNS names and integrity levels in small letters. An indicator from a feed
@@ -133,7 +138,7 @@ is `0`, anything may change without notice.
   - The detection lane runs YARA 4.6.0, Suricata 8.0.9, Hayabusa 4.6.0 and
     Zircolite 4.12.0, with their newest rules.
 - **CI is a caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate),
-  pinned to `v0.7.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
+  pinned to `v0.8.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
   and Ansible gates check what every repository has in common, on every file and
   with every optional shellcheck and golangci-lint rule this repository sets.
   `make conform` (`run-checks.sh --own`) holds the rules that are this

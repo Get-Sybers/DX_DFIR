@@ -19,7 +19,12 @@ description: >
   collection, the tar.gz/tar/zip the collector writes, detected by content
   and resolved as two volumes: [root], the host's files at their own paths
   (what every artefact set and read verb reads, as off a disk image's root
-  volume), and uac, the collector's own output. A declared argv deviation: its
+  volume), and uac, the collector's own output — and any other archive: ZIP
+  (EPUB, CBZ, OOXML, ODF, JAR), RAR 1.5 to 7, 7z, tar bare or compressed,
+  single gzip/bzip2/xz/zstd/lzip/LZMA/LZ4/compress files, ISO 9660, UDF and
+  CAB, sets of volumes read whole from any of their files, archives inside
+  archives opened in turn and nothing unpacked to disk, bounded by member
+  count, unpacked bytes and nesting depth. A declared argv deviation: its
   verbs are streaming and interactive (stream a tar of every file to
   stdout for a consuming tool, materialise artefact sets into a directory
   — windows-core, linux-core and macos-core included, with the origin-record manifest
@@ -62,11 +67,12 @@ mounts:
 network: none
 # materialise follows the batch table (0 ok, 1 nothing pulled, 2 config
 # error, 3 partial — the image or some of its files failed); every other verb
-# exits 0 on success and 1 on a usage or fatal error.
+# exits 0 on success and 1 on a usage or fatal error, and stream exits 2 when
+# it finished but could not read everything.
 exit_codes:
   0: success
   1: nothing_produced (materialise) / usage or fatal error (other verbs)
-  2: config_error (materialise)
+  2: config_error (materialise) / finished with unread files (stream)
   3: partial (materialise)
 
 summary_schema:
@@ -108,10 +114,17 @@ summary_schema:
 outputs:
   stream: >-
     stdout: a tar archive, one regular-file entry per volume file (entry name
-    = the file's volume path; with --all every entry — directories and
+    = the file's volume path; on NTFS a further name of a file that is in the
+    tar is a hard link to it; with --all every entry — directories and
     symlinks too — carrying uid/gid/mode and the access/change times, so the
     tar extracts into a browsable root), or one JSON object per file with
-    --jsonl
+    --jsonl (on NTFS with link_of for a further name: the path of the row with
+    its content); of an ordinary archive the rows cover every member of every type
+    and add format, nesting, stored_name, outcome (encrypted | truncated |
+    corrupt | unsupported | limit) and detail, with a row of type archive for
+    an archive not read to its end; stderr: one summary line (files, links on
+    NTFS, bytes, errors; for an archive also format, members and the errors by
+    outcome)
   materialise: >-
     <out>/<volume-path> at mode 0400 per pulled file (+ named siblings with
     --siblings), residue/<kind>/<id>/<volume-path> with --residue,
@@ -126,7 +139,9 @@ outputs:
     `collection` block (tool, version, container, hostname, os, arch,
     timezone, mount_point, started, finished, command_line, member counts,
     truncated) and the two volumes [root] (fstype uac) and uac (fstype
-    uac-meta)
+    uac-meta); for any other archive an `archive` block (format, the volumes
+    of a set, members, files, bytes, nested archives with path/format/members,
+    outcomes by kind, the first problems) and one volume of fstype archive
   timeline: >-
     stdout: one JSONL row per (file, timestamp kind) with allocation state
     (--residue adds recovered rows, --hash content digests); stderr: one
@@ -145,10 +160,10 @@ hardening:
     bit is stripped; the Go binary itself is static
 
 argv_passthrough: >
-  gomount stream [--jsonl] [--all] [--filter GLOB] [--volume N | --lv vg/lv] <image> |
+  gomount stream [--jsonl] [--all] [--filter GLOB] [--volume N | --lv vg/lv] [--max-members N] [--max-unpacked BYTES] [--max-depth N] <image> |
   gomount materialise --out DIR [--set NAME]... [--select GLOB]... [--siblings] [--manifest] [--max-file-size N]
   [--residue] [--hash] [--volume N | --lv vg/lv] <image> |
-  gomount identify [--hash] <image> |
+  gomount identify [--hash] [--max-members N] [--max-unpacked BYTES] [--max-depth N] <image> |
   gomount timeline [--volume N | --lv vg/lv] [--residue] [--hash] <image> |
   gomount ls|cat|stat|tree|browse [--volume N | --lv vg/lv] <image> [path] |
   gomount mount [--read-only] [--mount-point PATH] [--volume N] [--work PATH] [--no-self-unshare] [--foreground] <image> |
