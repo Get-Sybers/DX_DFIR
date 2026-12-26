@@ -1,19 +1,27 @@
 ---
-# Dependabot: weekly, grouped pull requests, a seven-day cooldown after every
+# Dependabot: grouped pull requests, and a seven-day cooldown after every
 # upstream release. Three pin sets live here: the BalrogsGate release tag in
 # .github/workflows/, raised in every `uses:` line together, the Go modules in
 # go/, and the Python lock in requirements.txt. The Ansible collections are
 # pinned in ansible/collections/get_sybers.dxdfir/requirements.yml and raised
 # by hand: Dependabot has no ecosystem for them.
+# BalrogsGate and the modules of Get-Sybers are taken without the cooldown,
+# BalrogsGate the day after its release.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     cooldown:
       default-days: 7
+      exclude:
+        - Get-Sybers/BalrogsGate*
     groups:
+      # BalrogsGate at once, every `uses:` line together.
+      balrogsgate:
+        patterns:
+          - Get-Sybers/BalrogsGate*
       github-actions:
         patterns:
           - "*"
@@ -24,6 +32,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      exclude:
+        - github.com/Get-Sybers/*
     groups:
       go-modules:
         patterns:

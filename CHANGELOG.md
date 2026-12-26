@@ -84,7 +84,7 @@ is `0`, anything may change without notice.
 ### Changed
 
 - **CI is a caller of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate),
-  pinned to `v0.4.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
+  pinned to `v0.5.0`.** `checks.yml` became `ci.yml`. BalrogsGate's lint, docs, Go
   and Ansible gates check what every repository has in common, on every file and
   with every optional shellcheck and golangci-lint rule this repository sets.
   `make conform` (`run-checks.sh --own`) holds the rules that are this

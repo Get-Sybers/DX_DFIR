@@ -42,7 +42,7 @@ concurrency:
 
 jobs:
   lint:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.5.0
     permissions:
       contents: read
     with:
@@ -57,7 +57,7 @@ jobs:
       skip-hooks: no-commit-to-branch,markdownlint-cli2,golangci-lint-config-verify,ansible-lint
 
   docs:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.5.0
     permissions:
       contents: read
 
@@ -66,7 +66,7 @@ jobs:
     needs:
       - lint
       - docs
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-go.yml@v0.5.0
     permissions:
       contents: read
 
@@ -77,7 +77,7 @@ jobs:
     needs:
       - lint
       - docs
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-ansible.yml@v0.5.0
     permissions:
       contents: read
     with:
@@ -94,7 +94,7 @@ jobs:
     needs:
       - lint
       - docs
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.5.0
     permissions:
       contents: read
     with:
@@ -109,7 +109,7 @@ jobs:
       - go
       - ansible
       - conform
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.4.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.5.0
     permissions:
       contents: none
     with:
