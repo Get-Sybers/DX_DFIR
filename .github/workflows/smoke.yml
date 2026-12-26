@@ -44,7 +44,7 @@ jobs:
   # SDK the collection's modules import) and the collections of
   # requirements.yml, get_sybers.godfir_run by its URL among them.
   smoke:
-    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.7.0
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.8.0
     permissions:
       contents: read
     with:
