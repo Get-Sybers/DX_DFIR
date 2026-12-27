@@ -433,7 +433,8 @@ export ANSIBLE_HOME="$REPO_ROOT_DIR/.ansible"
 _ansible_stamp=$(mktemp) || die "mktemp failed."
 DXDFIR_COLLECTIONS="${DXDFIR_COLLECTIONS:-$REPO_ROOT_DIR/.ansible/collections}"
 step "Installing pinned Ansible collections into $DXDFIR_COLLECTIONS ..."
-"$DXDFIR_VENV/bin/ansible-galaxy" collection install \
+# --offline: each comes from its GitHub repository, and no Galaxy server is asked
+"$DXDFIR_VENV/bin/ansible-galaxy" collection install --offline \
   -r "$REPO_ROOT_DIR/ansible/collections/get_sybers.dxdfir/requirements.yml" \
   -p "$DXDFIR_COLLECTIONS" --force \
   || die "Failed to install the pinned Ansible collections (requirements.yml)."

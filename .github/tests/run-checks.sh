@@ -80,7 +80,7 @@ check_shellcheck() {
 
 check_requirements() {
   group "Collection requirements"
-  # the requirements gate: parses, exact pins only, every galaxy.yml dep covered, setup installs it
+  # the requirements gate: parses, GitHub alone, exact pins only, every galaxy.yml dep covered, setup installs it
   REQS="ansible/collections/get_sybers.dxdfir/requirements.yml"
   GALAXY="ansible/collections/get_sybers.dxdfir/galaxy.yml"
   if command -v python3 >/dev/null 2>&1 && [[ -f "$REQS" ]]; then
@@ -96,20 +96,15 @@ problems = []
 pinned = {}
 for entry in (reqs or {}).get("collections", []):
     name, ver = entry.get("name"), str(entry.get("version", ""))
-    is_git = entry.get("type") == "git" or str(name).startswith(("http", "git+"))
-    if is_git:
-        # a git-URL collection (imported by URL): the version must be a reproducible
-        # ref — a vX.Y.Z tag or a full 40-hex sha, never a bare branch
-        if not (re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", ver) or re.fullmatch(r"[0-9a-f]{40}", ver)):
-            problems.append(f"{name}: git version '{ver}' is not a tag (vX.Y.Z) or full-sha pin")
-        # the FQCN it supplies is the #/ansible_collections/<ns>/<name> fragment
-        m = re.search(r"#.*/ansible_collections/([^/]+)/([^/,]+)", str(name))
-        if m:
-            pinned[f"{m.group(1)}.{m.group(2)}"] = ver
-    else:
-        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
-            problems.append(f"{name}: version '{ver}' is not an exact X.Y.Z pin")
-        pinned[name] = ver
+    m = re.fullmatch(r"https://github\.com/[\w.-]+/([\w.-]+)\.git(?:#/ansible_collections/([^/]+)/([^/,]+))?", str(name))
+    if entry.get("type") != "git" or not m:
+        problems.append(f"{name}: does not come from GitHub (name: https://github.com/<owner>/<repository>.git, type: git)")
+        continue
+    # the version must be a reproducible ref — a vX.Y.Z tag or a full 40-hex sha, never a bare branch
+    if not (re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", ver) or re.fullmatch(r"[0-9a-f]{40}", ver)):
+        problems.append(f"{name}: git version '{ver}' is not a tag (vX.Y.Z) or full-sha pin")
+    # the FQCN it supplies is the #/ansible_collections/<ns>/<name> fragment, or the repository's name
+    pinned[f"{m.group(2)}.{m.group(3)}" if m.group(2) else m.group(1)] = ver
 # a dep may instead be SUPPLIED BY A SUBMODULE: a declared submodule whose galaxy.yml carries the FQCN covers it
 import os
 gitlinked = {}
@@ -138,10 +133,11 @@ PY
     else
       pass "requirements.yml pins are exact and cover every galaxy.yml dependency"
     fi
-    if grep -q "requirements.yml" scripts/setup-environment.sh; then
-      pass "setup-environment.sh installs requirements.yml"
+    if grep -q "requirements.yml" scripts/setup-environment.sh \
+      && grep -q 'ansible-galaxy" collection install --offline' scripts/setup-environment.sh; then
+      pass "setup-environment.sh installs requirements.yml, and asks no Galaxy server"
     else
-      fail "setup-environment.sh does not install requirements.yml"
+      fail "setup-environment.sh does not install requirements.yml with --offline"
     fi
     # -i: the repo is canonically GoDFIR-toolz (capital), used throughout the
     # tree; the URL in requirements.yml keeps that case, so match insensitively.

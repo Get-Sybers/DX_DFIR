@@ -7,6 +7,16 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+### Changed
+
+- **Every Ansible collection comes from GitHub.** `requirements.yml` names the repositories
+  of `community.docker`, `ansible.posix` and `community.crypto`, in the versions they had,
+  and `community.library_inventory_filtering_v1` 1.1.5, which `community.docker` needs.
+  `setup-environment.sh` installs them with `--offline` and asks no Ansible Galaxy server.
+  The checks refuse a collection that comes from elsewhere, and
+  [`ansible-standards.md`](docs/reference/ansible-standards.md) says so. The standard also no
+  longer asks for the deprecated `ansible_managed` option of `ansible.cfg`.
+
 ## [0.8.0] - 2026-12-26
 
 Every tool image is built on the latest release of its tool. The detection lane
