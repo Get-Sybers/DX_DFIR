@@ -326,9 +326,8 @@ both pre-commit and CI so detection never rests on a single hook.
 host's process table, so a password passed that way is a disclosure even with `no_log`. Pass
 secrets as module parameters from a vaulted variable, and keep the secret-bearing task `no_log`.
 
-**Credentials for a Galaxy/hub source** never sit in `ansible.cfg`, because that file is committed.
-Put the token in an environment variable (`ANSIBLE_GALAXY_SERVER_<ID>_TOKEN`) and leave only the
-URL in the file.
+**Credentials for a private GitHub source** never sit in `requirements.yml` or `ansible.cfg`, because
+those files are committed. Git's credential helper supplies them, and the file holds only the URL.
 
 **Storage.** A gitignored per-host store, every secret-bearing task `no_log`, and the store excluded
 from inventory parsing.
@@ -409,27 +408,38 @@ hosts in groups and target the groups.
 
 ### a. Pinning (Version Control and Dependency Tracking)
 
-Every dependency is pinned in `requirements.yml` to an exact version, tag, or commit. A `galaxy.yml`
-dependency is bounded `>=x.y.z,<next-major`; the exact pin lives in `requirements.yml` and nowhere
-else.
+Every dependency is pinned in `requirements.yml` to the tag of a release or a full commit. A
+`galaxy.yml` dependency is bounded `>=x.y.z,<next-major`; the exact pin lives in `requirements.yml`
+and nowhere else.
 
 **Immutable tags, promoted unchanged.** Releases are semantic-versioned (`0.y.z` until the
-interface is stable, strict `X.Y.Z` for Galaxy), cut as immutable Git tags. Promote the *same* tag
+interface is stable, strict `X.Y.Z` in `galaxy.yml`), cut as immutable Git tags. Promote the *same* tag
 through dev, test, and prod; never rebuild per environment, and never point a production reference
 at `latest` or a branch. Synchronise versions across components that ship together, and document
 every breaking change prominently where a consumer sees it before upgrading.
 
-**Supply chain.** Install only from sources the project declares: Ansible Galaxy, a named git ref,
-or a local/remote tarball. A `galaxy.yml` or `MANIFEST.json` in the source is what makes a git repo
-installable as a collection.
+**Supply chain.** Every collection and role comes from its own GitHub repository, and none from Ansible
+Galaxy. `requirements.yml` names the repository:
 
-**Verify what you installed.** `ansible-galaxy collection verify` checks installed files against
-the collection's manifest; where a collection is GPG-signed on Galaxy, verify the signature on
-install. A pin fixes the version; verification fixes the bytes.
+```yaml
+collections:
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "2.2.2"
+```
+
+It lists what the collections depend on as well. `ansible-galaxy collection install --offline -r
+requirements.yml` asks no Galaxy server, and fails with the name of what is missing. BalrogsGate's
+lint holds every repository to both, the list and the flag. A `galaxy.yml` or `MANIFEST.json` in the
+source is what makes a git repo installable as a collection.
+
+**Verify what you installed.** `ansible-galaxy collection verify --offline` checks the installed files
+against the checksums recorded at the install. A full commit fixes the bytes; a tag is as fixed as
+its repository keeps it.
 
 **Prefer the free upstream** of any "certified" content. The identical upstream of
-`redhat.rhel_system_roles` is `fedora.linux_system_roles` on Galaxy, free and pinnable like any
-other dependency.
+`redhat.rhel_system_roles` is the `linux-system-roles` organisation on GitHub, free and pinnable like
+any other dependency.
 
 ### b. Importing
 
@@ -456,8 +466,8 @@ Gather roles into a collection at the type or landscape level, not one collectio
 collection distributes as a unit, shares plugins across its roles, and gives every role a namespace
 that removes collisions.
 
-The `server_list` in `ansible.cfg` sets source order when more than one Galaxy/hub is configured.
-Credentials for a Galaxy/hub source go in an environment variable, never in `ansible.cfg`.
+A release is a Git tag on GitHub. Whoever uses the collection names its repository and that tag.
+`ansible.cfg` carries no `server_list`, because no Galaxy server is asked.
 
 ---
 
@@ -584,8 +594,9 @@ reject bad input is checked before it lands.
   templates in `templates/` with a `.j2` suffix.
 - Template logic (`{% ... %}`, filters, `loop.index`) belongs in the template, never in the
   playbook. Open every generated config with a managed-file banner: `# {{ ansible_managed }}` plus a
-  "do not edit by hand" line, and set `ansible_managed` in `ansible.cfg` so the banner is
-  meaningful.
+  "do not edit by hand" line, and set the variable `ansible_managed` in
+  `playbooks/group_vars/all/ansible_managed.yml` so the banner is meaningful. The `ansible.cfg`
+  option of that name is deprecated, and ansible-core 2.23 no longer reads it.
 - For a config whose own tool can validate syntax, use the module's `validate:` option so a broken
   file is rejected before it replaces the live one: `visudo -cf %s` for sudoers, `sshd -t -f %s` for
   sshd_config, `nginx -t` style checks for nginx. `%s` is the temp file Ansible checks; the file
@@ -632,7 +643,7 @@ The order below is cheapest-first, which is also roughly most-failures-first. Wi
 | Secrets | `gitleaks detect --no-banner` or `detect-secrets scan` | anything secret-bearing committed in the clear |
 | Collection sanity | `ansible-test sanity --docker` (or `--venv`) | import, doc, and metadata defects in a collection |
 | Role tests | `molecule test` per scenario | converge, idempotence, verify, negative |
-| Supply chain | `ansible-galaxy collection verify <ns.coll>` | installed bytes vs manifest / signature |
+| Supply chain | `ansible-galaxy collection verify --offline <ns.coll>` | installed bytes vs the checksums of the install |
 | Dry run | `ansible-playbook --check --diff site.yml` | what a real run would change, before it does |
 
 **Toolchain (all free):**
@@ -680,24 +691,17 @@ Pin each `rev:` like any other dependency, and let `upgrade` raise it.
 
 ## Appendix B: Allowed Mechanisms for Importing
 
-**Source types.** Install only from sources the project declares:
-
-- Ansible Galaxy
-- A named git ref
-- A local/remote tarball
-
-Each pinned in `requirements.yml` to an exact version, tag, or commit. A `galaxy.yml` or
-`MANIFEST.json` in the source is what makes a git repo installable as a collection.
+**Source types.** One: the GitHub repository of the collection or role, named in `requirements.yml` and
+pinned to the tag of a release or a full commit. Not Ansible Galaxy, a hub, a tarball, a branch or a
+range of versions. A `galaxy.yml` or `MANIFEST.json` in the source is what makes a git repo
+installable as a collection.
 
 **Import vs include.** `import_*` is static (parsed before the run); `include_*` is dynamic
 (evaluated when reached). Default to static. Reach for dynamic only when the thing you are pulling
 in is chosen at run time. A task file is a flat list of tasks and nothing else.
 
-**Verification.** `ansible-galaxy collection verify` checks installed files against the
-collection's manifest. A pin fixes the version; verification fixes the bytes.
-
-**Source order.** The `server_list` in `ansible.cfg` sets source order when more than one
-Galaxy/hub is configured.
+**Verification.** `ansible-galaxy collection install --offline` proves that nothing is missing from the
+list, and `ansible-galaxy collection verify --offline` that no installed file has changed since.
 
 ---
 
@@ -708,7 +712,7 @@ Galaxy/hub is configured.
 - `ansible-lint` documentation and rule list, ansible.readthedocs.io/projects/lint
 - Molecule documentation, ansible.readthedocs.io/projects/molecule
 - `ansible-builder` documentation, ansible.readthedocs.io/projects/builder
-- `fedora.linux_system_roles` on Ansible Galaxy
+- `linux-system-roles` on GitHub
 - Pipeline security tools: `trivy`, `grype`, `syft`, `cosign`, `gitleaks`, `detect-secrets`
 - Semantic Versioning (semver.org) and Conventional Commits (conventionalcommits.org)
 - RH294, *Red Hat Enterprise Linux Automation with Ansible* (RHEL 9.0, Edition 5)
@@ -719,9 +723,9 @@ Galaxy/hub is configured.
 | --- | --- |
 | Ansible Automation Platform (AAP) | `ansible-core` plus the toolchain |
 | Automation Controller (web UI, RBAC, scheduling) | AWX (free upstream; needs Kubernetes) or CI-driven runs (GitLab CI / GitHub Actions) with cron / systemd timers for scheduling |
-| Automation Hub (certified collections) | Ansible Galaxy plus community collections, pinned and verified |
-| Private Automation Hub | `galaxy_ng` / `pulp_ansible` self-hosted, or a git + tarball source in `requirements.yml` |
-| `redhat.rhel_system_roles` / `rhel-system-roles` RPM | `fedora.linux_system_roles` on Galaxy (same roles, upstream and free) |
+| Automation Hub (certified collections) | the community collections from their GitHub repositories, pinned and verified |
+| Private Automation Hub | a private GitHub repository as a git source in `requirements.yml` |
+| `redhat.rhel_system_roles` / `rhel-system-roles` RPM | the `linux-system-roles` repositories on GitHub (same roles, upstream and free) |
 | Supported EE images from `registry.redhat.io` | build your own with `ansible-builder` on a free base (CentOS Stream, Fedora, a Quay community image), run under `ansible-navigator`/podman |
 | `ansible-navigator` default EE (entitled) | a self-built EE, or `ansible-playbook` with no EE at all |
 | Red Hat Insights / `insights_client` | no drop-in; use OpenSCAP (`openscap`/`scap-security-guide`, free) for compliance scanning |
