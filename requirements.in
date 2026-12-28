@@ -5,7 +5,7 @@
 # What gets installed is requirements.txt, compiled from this file with the command at its top: every package, those that
 # come along included, with its checksums. scripts/setup-environment.sh, the CI workflows and the molecule runner install
 # from it. It is compiled for the oldest Python that the pipeline supports.
-ansible-core==2.21.4
+ansible-core==2.21.7
 docker==7.2.0
 molecule==26.12.0
 PyYAML==6.0.5
