@@ -29,7 +29,7 @@
         source: build
         build:
           path: "{{ dxdfir_molecule_repo_root }}"
-          dockerfile: .github/tests/molecule-runner.Dockerfile
+          dockerfile: scripts/molecule-runner.Dockerfile
         state: present
 
     - name: "dxdfir-molecule | resolve each scenario's fixture requirement"

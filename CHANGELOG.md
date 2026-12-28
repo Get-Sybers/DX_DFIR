@@ -29,6 +29,9 @@ is `0`, anything may change without notice.
 - **The images of the Elastic stack are compared with their digests** (`dxdfir_elastic_digests`) before a
   deploy runs them and before `save-docker-images.sh` saves them.
 - `cryptography` stays below 51, which warns of DSA on every command of Ansible.
+  Dependabot leaves it out, and `ansible-core` from 2.22 on, which needs Python 3.13.
+- **Dependabot can raise the images of the Molecule runner.** Its Dockerfile is in `scripts/`: below `.github/`
+  GitHub lets Dependabot change workflow files alone.
 - Docker's apt source is written as a deb822 file, `docker.sources`: `apt_repository` is deprecated.
 
 ## [0.8.0] - 2026-12-26
