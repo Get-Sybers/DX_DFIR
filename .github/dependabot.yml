@@ -3,7 +3,7 @@
 # upstream release. Four pin sets live here: the BalrogsGate release tag in
 # .github/workflows/, raised in every `uses:` line together, the Go modules in
 # go/, the Python lock in requirements.txt, compiled from requirements.in, and
-# the images in .github/tests/. The Ansible collections are
+# the images in scripts/. The Ansible collections are
 # pinned in ansible/collections/get_sybers.dxdfir/requirements.yml and raised
 # by hand: Dependabot has no ecosystem for them.
 # BalrogsGate and the modules of Get-Sybers are taken without the cooldown,
@@ -44,7 +44,8 @@ updates:
           - patch
 
   - package-ecosystem: docker
-    directory: /.github/tests
+    # Not below .github/: GitHub lets Dependabot change workflow files there, and nothing else.
+    directory: /scripts
     schedule:
       interval: weekly
     cooldown:
@@ -60,6 +61,15 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # From 51 on it warns of DSA, which ansible-core imports.
+      - dependency-name: cryptography
+        versions:
+          - ">=51"
+      # From 2.22 on it needs Python 3.13, and the list is for 3.12.
+      - dependency-name: ansible-core
+        versions:
+          - ">=2.22"
     groups:
       python:
         patterns:
