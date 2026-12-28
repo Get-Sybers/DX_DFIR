@@ -54,6 +54,9 @@
       delay: 5
       until: dxdfir_images_save_pull is not failed
 
+    - name: "images-save | each is the image its digest names"
+      ansible.builtin.include_tasks: verify_elastic.yml
+
     - name: "images-save | export the elastic stack images"
       community.docker.docker_image_export:
         names: ["{{ item }}"]

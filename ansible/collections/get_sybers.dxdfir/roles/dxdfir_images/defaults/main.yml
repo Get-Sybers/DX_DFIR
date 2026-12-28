@@ -34,6 +34,7 @@ dxdfir_images_force: false
 # offline save/load: the tool refs + the inventory layer's stack images
 dxdfir_images_tar_dir: "{{ dxdfir_images_repo_root }}/data_store/docker_images"
 dxdfir_images_elastic_images: "{{ dxdfir_elastic_images | default({}) }}"
+dxdfir_images_elastic_digests: "{{ dxdfir_elastic_digests | default({}) }}"
 dxdfir_images_list_only: false
 
 # verify: refs about to RUN — delegated to godfir_images' membership + posture gate

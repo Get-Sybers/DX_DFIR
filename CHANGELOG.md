@@ -26,7 +26,10 @@ is `0`, anything may change without notice.
   collections in `requirements.yml` and UAC in `make-uac-collection.sh` are pinned by full commit, the
   images of the Molecule and UAC runners by digest, and the key of Docker's repository by checksum.
   `make-uac-collection.sh --uac-ref` takes a full commit.
+- **The images of the Elastic stack are compared with their digests** (`dxdfir_elastic_digests`) before a
+  deploy runs them and before `save-docker-images.sh` saves them.
 - `cryptography` stays below 51, which warns of DSA on every command of Ansible.
+- Docker's apt source is written as a deb822 file, `docker.sources`: `apt_repository` is deprecated.
 
 ## [0.8.0] - 2026-12-26
 
