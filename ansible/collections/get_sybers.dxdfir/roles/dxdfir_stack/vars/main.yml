@@ -11,6 +11,9 @@
 # mapping VALUES not keys, so the dynamic key needs a Jinja expression.
 dxdfir_stack_labels: "{{ {dxdfir_stack_label_key: dxdfir_stack_name} }}"
 
+# ---- the key that Docker signs its apt repositories with, the same file for every distribution
+__dxdfir_stack_docker_key_checksum: sha256:1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+
 # ---- TLS instances (was an inline anchor in tasks/certs.yml). SANs are DATA:
 # the per-instance DNS names, plus loopback, plus the deploy's bind address
 # when it is a routable IP (so exposing the stack issues certs valid for it).

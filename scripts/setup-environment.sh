@@ -306,9 +306,8 @@ section "Ansible (pinned)"
 DXDFIR_VENV="${DXDFIR_VENV:-$REPO_ROOT_DIR/.venv}"
 step "Installing the pinned ansible layer into $DXDFIR_VENV ..."
 python3 -m venv "$DXDFIR_VENV" || die "Failed to create the venv (need python3-venv)."
-"$DXDFIR_VENV/bin/pip" install --quiet --upgrade pip || die "pip upgrade in the venv failed."
-# requirements.txt pins the tested versions (the lock is the single source of truth)
-"$DXDFIR_VENV/bin/pip" install --quiet -r "$REPO_ROOT_DIR/requirements.txt" \
+# requirements.txt pins the tested versions with their checksums (the lock is the single source of truth)
+"$DXDFIR_VENV/bin/pip" install --quiet --require-hashes -r "$REPO_ROOT_DIR/requirements.txt" \
   || die "Failed to install the pinned ansible layer (requirements.txt)."
 
 # hold the venv to its contract: the front-end and the scripts call these by
@@ -354,19 +353,16 @@ if ((! _go_ok)); then
     *) die "unsupported architecture for the Go toolchain: $(uname -m)" ;;
   esac
   _gotar="go${GO_VERSION}.linux-${_garch}.tar.gz"
+  # Supply-chain: the checksum comes from the repository, not from the server that
+  # the tarball comes from. The weekly raise writes both, the version and its checksums.
+  _gosha="$(awk -v name="$_gotar" '$2 == name { print $1 }' "$REPO_ROOT_DIR/go/toolchain.sha256")"
+  [[ "$_gosha" =~ ^[0-9a-f]{64}$ ]] \
+    || die "go/toolchain.sha256 has no checksum of ${_gotar}, the version in go/go.mod."
   curl -fsSL "https://go.dev/dl/${_gotar}" -o "/tmp/${_gotar}" \
     || die "Failed to download the Go toolchain (${_gotar})."
-  # Supply-chain: verify the tarball against Go's published SHA-256 BEFORE
-  # extracting it into .go/. Refuse to install on a mismatch.
-  _gosha="$(curl -fsSL "https://go.dev/dl/?mode=json&include=all" \
-    | python3 -c 'import sys, json; d = json.load(sys.stdin); print(next((f["sha256"] for v in d for f in v["files"] if f.get("filename") == sys.argv[1]), ""))' \
-      "${_gotar}")" \
-    || die "Failed to fetch the Go toolchain checksum from the go.dev release index."
-  [[ "$_gosha" =~ ^[0-9a-f]{64}$ ]] \
-    || die "No SHA-256 for ${_gotar} in the go.dev release index (looked up go${GO_VERSION}) — check the pinned GO_VERSION names a real release."
   printf '%s  %s\n' "$_gosha" "/tmp/${_gotar}" | sha256sum -c --status - \
     || die "Go toolchain checksum mismatch for ${_gotar} — refusing to install."
-  detail "Verified go${GO_VERSION} (${_garch}) against the go.dev published SHA-256."
+  detail "Verified go${GO_VERSION} (${_garch}) against go/toolchain.sha256."
   rm -rf "$DXDFIR_GO_ROOT"
   mkdir -p "$DXDFIR_GO_ROOT"
   tar -C "$DXDFIR_GO_ROOT" --strip-components=1 -xzf "/tmp/${_gotar}" \

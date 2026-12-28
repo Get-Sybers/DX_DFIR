@@ -408,9 +408,11 @@ hosts in groups and target the groups.
 
 ### a. Pinning (Version Control and Dependency Tracking)
 
-Every dependency is pinned in `requirements.yml` to the tag of a release or a full commit. A
-`galaxy.yml` dependency is bounded `>=x.y.z,<next-major`; the exact pin lives in `requirements.yml`
-and nowhere else.
+Every dependency is pinned in `requirements.yml` to the full commit of a release, which stands behind
+it as a comment: a tag can be moved, a commit cannot. A `galaxy.yml` dependency is bounded
+`>=x.y.z,<next-major`; the exact pin lives in `requirements.yml` and nowhere else. Python packages are
+installed with `pip install --require-hashes`, from a list that names every one of them with its
+checksums and is compiled from a short one.
 
 **Immutable tags, promoted unchanged.** Releases are semantic-versioned (`0.y.z` until the
 interface is stable, strict `X.Y.Z` in `galaxy.yml`), cut as immutable Git tags. Promote the *same* tag
@@ -425,7 +427,7 @@ Galaxy. `requirements.yml` names the repository:
 collections:
   - name: https://github.com/ansible-collections/ansible.posix.git
     type: git
-    version: "2.2.2"
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
 ```
 
 It lists what the collections depend on as well. `ansible-galaxy collection install --offline -r
@@ -692,7 +694,7 @@ Pin each `rev:` like any other dependency, and let `upgrade` raise it.
 ## Appendix B: Allowed Mechanisms for Importing
 
 **Source types.** One: the GitHub repository of the collection or role, named in `requirements.yml` and
-pinned to the tag of a release or a full commit. Not Ansible Galaxy, a hub, a tarball, a branch or a
+pinned to the full commit of a release. Not Ansible Galaxy, a hub, a tarball, a tag, a branch or a
 range of versions. A `galaxy.yml` or `MANIFEST.json` in the source is what makes a git repo
 installable as a collection.
 

@@ -33,7 +33,7 @@ bash scripts/dev/make-uac-collection.sh --gomount ~/go/bin/gomount --lv ubuntu-v
 
 `--formats tar,zip` picks the containers (default `tar`; prefer tar — UAC's zip
 dereferences symlinks), `--profile` the UAC profile (default
-`offline_ir_triage`), `--uac-ref` the UAC release (default `v3.4.0`, cloned
+`offline_ir_triage`), `--uac-ref` the UAC release as its full commit (default: that of `v3.4.0`, fetched
 once into `data_store/dependencies/uac/`), `--volume N` addresses a plain
 partition instead of `--lv`. The gomount binary must carry `stream --all`
 (gomount ≥ 0.3.0); a collection takes a few minutes per image (the bodyfile

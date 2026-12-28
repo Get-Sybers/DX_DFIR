@@ -87,7 +87,7 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | `.pinact.yaml` | pinact hook and CI | every `uses:` is a full SHA with a version comment; the two documented `@main` exceptions |
 | `.github/zizmor.yml` | zizmor hook | workflow security policy; hash-pin everything except the same two exceptions |
 | `.github/CODEOWNERS` | GitHub | who must approve what |
-| `.github/dependabot.yml` | Dependabot | weekly updates for actions, Go modules, pip, Docker base images, 7-day cooldown, grouped PRs |
+| `.github/dependabot.yml` | Dependabot | weekly updates for actions, Go modules, Python packages, Docker base images, 7-day cooldown, grouped PRs |
 | `.github/rulesets/main.json`, `tags.json` | `scripts/apply-rulesets.sh` → GitHub API | the merge rule and immutable `v*` tags (importable in the UI too) |
 | `.github/pull_request_template.md` | GitHub | the checklist a PR author ticks |
 | `.github/workflows/ci.yml`, `links.yml`, `update.yml`, `scorecard.yml` | GitHub Actions | thin callers of the reusable workflows |
@@ -117,7 +117,7 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | File | Read by | Drives |
 | --- | --- | --- |
 | `galaxy.yml` | ansible-galaxy, galaxy-importer, `check_pins.py` | identity, `dependencies` bounded `>=x.y.z,<next-major` (§2), `build_ignore` so CI scaffolding never ships |
-| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: exact `X.Y.Z` per collection; git sources at a tag or commit |
+| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: the full commit of a release per collection, with the release as a comment |
 | `meta/runtime.yml` | ansible-core, `check_pins.py` | `requires_ansible` floor; every role's `min_ansible_version` must equal it |
 | `.ansible-lint` | ansible-lint (hook, action, `make lint`) | `profile: production`, `strict: true`, var-naming pattern (§18/§28), `name[prefix]` enabled, no skip list |
 | `tox.ini` | `tox -e lint` (standard 02) | lint env = `prek run --all-files` |
@@ -271,7 +271,7 @@ repository that drifts from this.
 | GitHub Actions (SHA + `# vX.Y.Z`) | the reusable workflows in `get-sybers/.github` (once for every repo) and each repo's thin callers | Dependabot `github-actions`, 7-day cooldown, grouped | weekly | PR + `all_green`; pinact refuses an unpinned ref |
 | Linters and hooks | `.pre-commit-config.yaml` `rev:` | `prek update --cooldown-days 7` in the `Update pins` workflow | weekly | the same PR runs the hooks it just bumped |
 | Go directive and modules | `go.mod` / `go.sum` | Dependabot `gomod` (minor/patch grouped) and `make upgrade` (`go get go@latest`, `go get -u -t ./...`) | weekly | `make conform` |
-| Python test tooling | `test-requirements.txt`, `requirements.txt` | Dependabot `pip` | weekly | sanity/unit/molecule |
+| Python test tooling | `test-requirements.txt`, `requirements.txt`, with checksums, each compiled from the `.in` beside it | Dependabot `uv` | weekly | sanity/unit/molecule |
 | Collections | `requirements.yml` | `scripts/upgrade_pins.py` (highest release inside the `galaxy.yml` bound; newest tag for git sources) | weekly | `check_pins.py`, sanity, molecule |
 | Base images | `Dockerfile`, `execution-environment.yml` | Dependabot `docker` (tag and digest) | weekly | hadolint, build, trivy |
 | Published image contents | the registry | the `CI` workflow's weekly schedule rebuilds `main` so base-image patches land without a code change | weekly | trivy gate |
@@ -293,9 +293,9 @@ normal gate judges; every raise waits seven days after the upstream release
 - Links to anything external — upstream repos, tags, Galaxy pages, docs — are
   checked nightly with a GitHub token (no anonymous rate limit), cached for a
   day, and reported in one issue.
-- Git references in `requirements.yml` must be a tag or a 40-character commit
-  SHA, and `check_pins.py --resolve-git` proves the tag exists (`git ls-remote`)
-  or the commit is fetchable.
+- Git references in `requirements.yml` must be a 40-character commit SHA, with
+  its release as a comment, and `check_pins.py --resolve-git` asks the repository
+  whether that release is that commit (`git ls-remote`).
 - References to our own reusable workflows and to `ansible-content-actions` are
   `@main` by policy (recorded in `.pinact.yaml` and `.github/zizmor.yml`); every
   other `uses:` is a SHA, so a deleted or moved tag upstream cannot break a

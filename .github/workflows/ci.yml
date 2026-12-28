@@ -83,7 +83,9 @@ jobs:
       contents: read
     with:
       collection: ansible/collections/get_sybers.dxdfir
-      requirements: requirements.txt
+      # The short list: this release of the gate names ansible-lint beside it, and
+      # pip takes nothing without a checksum next to a list that has them.
+      requirements: requirements.in
       ansible-core: ""
       python: "3.13"
       pins: false
