@@ -26,6 +26,13 @@ dxdfir_elastic_images:
   kibana: "docker.elastic.co/kibana/kibana:{{ dxdfir_elastic_version }}"
   fleet-server: "docker.elastic.co/elastic-agent/elastic-agent:{{ dxdfir_elastic_version }}"
   filebeat: "docker.elastic.co/beats/filebeat:{{ dxdfir_elastic_version }}"
+# What each of them is at that version, raised together with it. A tag can be given to
+# another image, so none runs or is saved before it is compared with its digest.
+dxdfir_elastic_digests:
+  elasticsearch: sha256:82ac14f43fe701992e601f4cc81e1c0d7dbc5a2576d8cd736006452925df4026
+  kibana: sha256:b1b4cea273350ffcb67292d7b90dd034598c1627bfa3cd0783315e9237dbe737
+  fleet-server: sha256:faf12795c91f90334985c83a77756bed9e9d7325f622f410a2ae10890a18f4cc
+  filebeat: sha256:2dd1d5252f3d5d3f3104f8e908b88cb9dfb53faeab5beb8a01ce1593a8fc149d
 dxdfir_elastic_network: byakugan_default
 dxdfir_elastic_volumes:
   certs: byakugan_certs

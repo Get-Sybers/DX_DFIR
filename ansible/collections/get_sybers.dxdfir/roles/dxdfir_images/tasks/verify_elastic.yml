@@ -1,0 +1,40 @@
+---
+# The Elastic images are the ones their digests name. Run after the pull, before anything
+# runs or is saved. An image loaded from a tarball may carry no digest: it was compared
+# before it was saved.
+- name: "images-elastic | every image has a digest"
+  ansible.builtin.assert:
+    that:
+      - dxdfir_images_elastic_images.keys() | difference(dxdfir_images_elastic_digests.keys()) | length == 0
+    fail_msg: >-
+      dxdfir_elastic_digests has no digest of
+      {{ dxdfir_images_elastic_images.keys() | difference(dxdfir_images_elastic_digests.keys()) | sort | join(', ') }}.
+    quiet: true
+
+- name: "images-elastic | read the local images"
+  community.docker.docker_image_info:
+    name: "{{ item['value'] }}"
+  loop: "{{ dxdfir_images_elastic_images | dict2items }}"
+  loop_control:
+    label: "{{ item['key'] }}"
+  register: __dxdfir_images_elastic
+
+- name: "images-elastic | each is the image its digest names"
+  ansible.builtin.assert:
+    that:
+      - item['images'] | length == 1
+      - _digests | length == 0 or _pinned in _digests
+    fail_msg: >-
+      {{ item['item']['value'] }} is not the image pinned as {{ _pinned }}, but
+      {{ _digests | join(', ') | default('not there', true) }}. Remove it
+      (docker image rm {{ item['item']['value'] }}) and run again. If it comes back, its tag was given to
+      another image: look into that before raising dxdfir_elastic_digests.
+    quiet: true
+  vars:
+    _pinned: "{{ dxdfir_images_elastic_digests[item['item']['key']] }}"
+    _digests: >-
+      {{ item['images'] | map(attribute='RepoDigests') | select | flatten
+         | map('regex_replace', '^.*@', '') | unique | list }}
+  loop: "{{ __dxdfir_images_elastic['results'] }}"
+  loop_control:
+    label: "{{ item['item']['key'] }}"

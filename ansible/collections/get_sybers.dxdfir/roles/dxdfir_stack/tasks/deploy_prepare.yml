@@ -59,3 +59,10 @@
   retries: 3
   delay: 5
   until: __dxdfir_stack_pull is not failed
+
+- name: "stack-deploy | each is the image its digest names"
+  ansible.builtin.include_role:
+    name: dxdfir_images
+    tasks_from: verify_elastic
+  vars:
+    dxdfir_images_elastic_images: "{{ dxdfir_stack_images }}"

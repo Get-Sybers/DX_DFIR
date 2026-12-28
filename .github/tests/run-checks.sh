@@ -100,9 +100,9 @@ for entry in (reqs or {}).get("collections", []):
     if entry.get("type") != "git" or not m:
         problems.append(f"{name}: does not come from GitHub (name: https://github.com/<owner>/<repository>.git, type: git)")
         continue
-    # the version must be a reproducible ref — a vX.Y.Z tag or a full 40-hex sha, never a bare branch
-    if not (re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", ver) or re.fullmatch(r"[0-9a-f]{40}", ver)):
-        problems.append(f"{name}: git version '{ver}' is not a tag (vX.Y.Z) or full-sha pin")
+    # the version must be a full commit: a branch moves, and a tag can be moved
+    if not re.fullmatch(r"[0-9a-f]{40}", ver):
+        problems.append(f"{name}: git version '{ver}' is not a full commit (write its release behind it, as a comment)")
     # the FQCN it supplies is the #/ansible_collections/<ns>/<name> fragment, or the repository's name
     pinned[f"{m.group(2)}.{m.group(3)}" if m.group(2) else m.group(1)] = ver
 # a dep may instead be SUPPLIED BY A SUBMODULE: a declared submodule whose galaxy.yml carries the FQCN covers it
@@ -154,6 +154,19 @@ PY
   else
     fail "missing $REQS"
   fi
+}
+
+check_toolchain() {
+  group "Go toolchain"
+  local want arch
+  want="$(awk '$1 == "go" { print $2 }' go/go.mod)"
+  for arch in amd64 arm64; do
+    if grep -qE "^[0-9a-f]{64}  go${want//./\\.}\.linux-${arch}\.tar\.gz\$" go/toolchain.sha256; then
+      pass "go/toolchain.sha256 has the checksum of go${want} for ${arch}"
+    else
+      fail "go/toolchain.sha256 has no checksum of go${want} for ${arch}, the version in go/go.mod"
+    fi
+  done
 }
 
 check_ansible_lint() {
@@ -534,6 +547,7 @@ generic() {
 generic check_shell_syntax
 generic check_shellcheck
 check_requirements
+check_toolchain
 generic check_ansible_lint
 check_elastic_tree
 check_root_paths

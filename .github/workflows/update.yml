@@ -30,12 +30,22 @@ jobs:
     permissions:
       contents: read
     with:
-      # The newest Go release, written into go.mod without a toolchain line.
-      # setup-environment.sh installs the version it names.
-      command: cd go && go get go@latest toolchain@none && go mod tidy
+      # The newest Go release, written into go.mod without a toolchain line, and
+      # the checksums of its archives. setup-environment.sh installs that version
+      # and holds it to them.
+      command: |
+        set -euo pipefail
+        cd go
+        go get go@latest toolchain@none
+        go mod tidy
+        curl -fsSL -o "$RUNNER_TEMP/releases.json" 'https://go.dev/dl/?mode=json&include=all'
+        jq -er --arg version "go$(sed -n 's/^go //p' go.mod)" '.[] | select(.version == $version) | .files[]
+          | select(.os == "linux" and .kind == "archive" and (.arch == "amd64" or .arch == "arm64"))
+          | "\(.sha256)  \(.filename)"' "$RUNNER_TEMP/releases.json" > toolchain.sha256
       files: |
         go/go.mod
         go/go.sum
+        go/toolchain.sha256
     secrets:
       # Passed by name: the value is the environment's, and only the job that
       # opens the pull request receives it.

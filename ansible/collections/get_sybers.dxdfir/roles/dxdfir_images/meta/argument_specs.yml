@@ -64,6 +64,21 @@ argument_specs:
         required: false
         default: false
         description: "Only print the image sets and the tar dir, then stop."
+  verify_elastic:
+    short_description: "The Elastic images are the ones their digests name."
+    description:
+      - >-
+        Compares every local image of dxdfir_images_elastic_images with its digest. The
+        stack's deploy and the save half run it after they have pulled.
+    options:
+      dxdfir_images_elastic_images:
+        type: dict
+        required: false
+        description: "Service -> image (inventory: dxdfir_elastic_images)."
+      dxdfir_images_elastic_digests:
+        type: dict
+        required: false
+        description: "Service -> digest of that image (inventory: dxdfir_elastic_digests)."
   load:
     short_description: "Load every image tarball from the offline dir."
     description:

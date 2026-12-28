@@ -80,17 +80,22 @@
       ansible.builtin.get_url:
         url: "https://download.docker.com/linux/{{ __dxdfir_stack_docker_distro }}/gpg"
         dest: /etc/apt/keyrings/docker.asc
+        checksum: "{{ __dxdfir_stack_docker_key_checksum }}"
         mode: "0644"
 
-    - name: "stack-docker | docker's apt repository"
-      ansible.builtin.apt_repository:
-        repo: >-
-          deb [arch={{ __dxdfir_stack_dpkg_arch['stdout'] | trim }}
-          signed-by=/etc/apt/keyrings/docker.asc]
-          https://download.docker.com/linux/{{ __dxdfir_stack_docker_distro }}
-          {{ __dxdfir_stack_docker_codename }} stable
-        filename: docker
-        state: present
+    - name: "stack-docker | docker's apt repository (deb822, signed-by)"
+      ansible.builtin.copy:
+        content: |
+          Types: deb
+          URIs: https://download.docker.com/linux/{{ __dxdfir_stack_docker_distro }}
+          Suites: {{ __dxdfir_stack_docker_codename }}
+          Components: stable
+          Architectures: {{ __dxdfir_stack_dpkg_arch['stdout'] | trim }}
+          Signed-By: /etc/apt/keyrings/docker.asc
+        dest: /etc/apt/sources.list.d/docker.sources
+        owner: root
+        group: root
+        mode: "0644"
 
     - name: "stack-docker | the engine, cli, containerd and the plugins"
       ansible.builtin.apt:

@@ -21,8 +21,8 @@
 #   --profile NAME     the UAC profile (default: offline_ir_triage)
 #   --case ID          --case-number for UAC's acquisition log (default: the
 #                      collection the image sits in, else "")
-#   --uac-ref TAG      the UAC release to run (default: v3.4.0), cloned once into
-#                      data_store/dependencies/uac/
+#   --uac-ref COMMIT   the UAC release to run, as its full commit (default: that
+#                      of v3.4.0), fetched once into data_store/dependencies/uac/
 #   --keep-runner      keep the runner image (dxdfir-uac-runner:<tag>) afterwards
 #
 # HOW IT WORKS. gomount reads the image in userspace (no mount, no loop device,
@@ -50,7 +50,7 @@ OUT=""
 FORMATS="tar"
 PROFILE="offline_ir_triage"
 CASE=""
-UAC_REF="v3.4.0"
+UAC_REF="db563110cb9d2d3a5ad8aa985c267205d45ce4da" # v3.4.0
 KEEP_RUNNER=false
 IMAGE=""
 
@@ -146,13 +146,15 @@ fi
 mkdir -p "$OUT"
 OUT="$(readlink -f "$OUT")"
 
-# the UAC release, cloned once beside the other operator-supplied tools
+# the UAC release, fetched once beside the other operator-supplied tools
 UAC_DIR="data_store/dependencies/uac"
 if [[ ! -x "$UAC_DIR/uac" ]]; then
   echo "fetching UAC $UAC_REF into $UAC_DIR"
-  git clone --quiet --depth 1 --branch "$UAC_REF" https://github.com/tclahr/uac.git "$UAC_DIR"
+  git init --quiet "$UAC_DIR"
+  git -C "$UAC_DIR" fetch --quiet --depth 1 https://github.com/tclahr/uac.git "$UAC_REF"
+  git -C "$UAC_DIR" checkout --quiet --detach FETCH_HEAD
 fi
-UAC_HAVE="$(git -C "$UAC_DIR" describe --tags --always 2>/dev/null || echo unknown)"
+UAC_HAVE="$(git -C "$UAC_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
 [[ "$UAC_HAVE" == "$UAC_REF" ]] || echo "note: $UAC_DIR is at $UAC_HAVE, not $UAC_REF (remove it to re-fetch)"
 UAC_DIR="$(readlink -f "$UAC_DIR")"
 
@@ -166,7 +168,7 @@ trap cleanup_runner EXIT
 if ! docker image inspect "$RUNNER" >/dev/null 2>&1; then
   echo "building the runner image $RUNNER"
   docker build -q -t "$RUNNER" - <<'DOCKERFILE' >/dev/null
-FROM alpine:3.22
+FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 RUN apk add --no-cache tar gzip zip coreutils findutils
 DOCKERFILE
 fi

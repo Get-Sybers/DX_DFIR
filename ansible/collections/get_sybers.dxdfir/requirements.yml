@@ -1,7 +1,8 @@
 ---
 # pinned — never :latest, never a bare branch (ansible-standards infra galaxy §2).
-# Every collection comes from its own GitHub repository, and none from Ansible
-# Galaxy. What a collection needs is listed as well: the install runs with
+# Every collection comes from its own GitHub repository, at the full commit of a
+# release, and none from Ansible Galaxy: a tag can be moved, a commit cannot.
+# What a collection needs is listed as well: the install runs with
 # --offline, asks no Galaxy server, and names what is missing.
 # Installed into $DX_DFIR/.ansible/collections (ansible.cfg home=.ansible,
 # collections_path leads with .ansible/collections) by scripts/setup-environment.sh.
@@ -22,16 +23,16 @@ collections:
     version: 0d9e2e4b2f2eb3014f84fffffb92a9641f2a9767
   - name: https://github.com/ansible-collections/community.docker.git
     type: git
-    version: "3.13.10"
+    version: a2470bc23257ab2004b6a49ae82b84322e2ec355 # 3.13.10
   # a dependency of community.docker; the collection's own name ends in `_v1`
   - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
     type: git
-    version: "1.1.5"
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # 1.1.5
   # ansible.cfg enables its profile_tasks callback — a runtime dependency
   - name: https://github.com/ansible-collections/ansible.posix.git
     type: git
-    version: "2.2.2"
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
   # dxdfir_stack's host-side TLS generation
   - name: https://github.com/ansible-collections/community.crypto.git
     type: git
-    version: "2.26.9"
+    version: 173ea95bcb245d68367c3c2aa26a941812ffebbb # 2.26.9

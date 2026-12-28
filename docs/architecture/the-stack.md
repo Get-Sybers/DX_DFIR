@@ -16,7 +16,8 @@ Deploy a security-on, localhost-only Elastic stack with `dx deploy stack` (the
 | **Fleet Server** | Manages the agent (an elastic-agent) | `8220` |
 | **Filebeat** | Ships the processed evidence into data streams | n/a |
 
-Official Elastic images, all pinned to one version (`dxdfir_elastic_version`),
+Official Elastic images, all pinned to one version (`dxdfir_elastic_version`)
+and each to its digest (`dxdfir_elastic_digests`), which a deploy compares before anything runs;
 each service one docker container on the `byakugan_default` network with named
 `byakugan_*` data volumes.
 
