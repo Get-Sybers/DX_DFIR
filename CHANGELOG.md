@@ -17,7 +17,8 @@ is `0`, anything may change without notice.
   `dx process <case>` runs it before the detection lane, `dx process <case> slopmop` alone;
   `slop` and `slopMop` name it too.
   - `processed/slopmop/[<case>/]<image>/` holds slopMop's report (`report.html`), its tables and
-    `slopmop.jsonl`, their rows as one record per line.
+    `slopmop.jsonl`, their rows as one record per line. The folder is called like the image or the
+    collection without its extension, and two of one name never share one.
   - **In Elastic** each record lands in `logs-dxdfir.slopmop-*` at the time the evidence gives it,
     under `slopmop.*`, with the tactics, techniques, addresses, accounts and hashes as ECS fields
     beside it. slopMop raises no alert, so its records are events and not in the detections stream.

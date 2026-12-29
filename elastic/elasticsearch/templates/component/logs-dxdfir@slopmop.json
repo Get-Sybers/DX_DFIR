@@ -15,6 +15,19 @@
                 "version": {
                   "type": "keyword"
                 },
+                "source": {
+                  "type": "keyword"
+                },
+                "item": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "size": {
+                  "type": "long"
+                },
+                "modified": {
+                  "type": "date"
+                },
                 "folder": {
                   "type": "keyword"
                 },

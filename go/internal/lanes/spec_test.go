@@ -112,9 +112,9 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.tar.gz.plaso"), 9)
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "log2timeline.jsonl"), 3)
 
-	touch(t, p("slopmop", "case-a", "img.E01", "findings.json"), 3)
-	touch(t, p("slopmop", "case-a", "img.E01", "slopmop.jsonl"), 3)
-	touch(t, p("slopmop", "case-a", "img2.E01", "knowledge.db"), 3) // still running: no records yet
+	touch(t, p("slopmop", "case-a", "img", "findings.json"), 3)
+	touch(t, p("slopmop", "case-a", "img", "slopmop.jsonl"), 3)
+	touch(t, p("slopmop", "case-a", "img2", "knowledge.db"), 3) // still running: no records yet
 
 	// detections/<collection>/<sub-tool>/<item>/ — the layout group_vars writes
 	touch(t, p("detections", "case-a", "suricata", "cap1", "suricata.jsonl"), 3)
