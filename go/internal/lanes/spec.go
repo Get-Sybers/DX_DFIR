@@ -69,6 +69,7 @@ var Specs = []Spec{
 		Exts:         append(imageExts(), archiveExts()...),
 		Summary:      "disk images/VMs and UAC collections -> super timeline"},
 	{Name: "slopmop", Title: "slopmop", Kind: model.KindGauge, OutLeaf: "slopmop",
+		Aliases: []string{"slop", "slopMop"}, // slopMop: as the tool writes its own name
 		// an item is a disk image or a UAC collection, as for plaso
 		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
 		Exts:         append(imageExts(), archiveExts()...),

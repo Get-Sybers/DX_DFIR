@@ -31,6 +31,8 @@ func TestResolveNamesAliasesAndGroups(t *testing.T) {
 		"plaso":          {"plaso"},
 		"log2timeline":   {"plaso"},
 		"slopmop":        {"slopmop"},
+		"slop":           {"slopmop"},
+		"slopMop":        {"slopmop"}, // the tool's own spelling
 		"signatures":     {"signatures"},
 		"godfir-toolz":   {"gowindowlicker", "godaemonhunter"},
 		"all":            {"zeek", "gowindowlicker", "godaemonhunter", "anamnesis", "plaso", "slopmop", "signatures"},

@@ -14,7 +14,8 @@ is `0`, anything may change without notice.
   export and UAC collection, from the new image `get-sybers/slopmop` of GoDFIR-toolz
   (`get_sybers.godfir_run` 0.2.15, #162 and #163 there; `slopmop:v0.8.1` →
   `sha256:1cbef5a9e48b027a88d99f3e5949b73d21732e4717c3632563b1aee813fdcc9d`).
-  `dx process <case>` runs it before the detection lane, `dx process <case> slopmop` alone.
+  `dx process <case>` runs it before the detection lane, `dx process <case> slopmop` alone;
+  `slop` and `slopMop` name it too.
   - `processed/slopmop/[<case>/]<image>/` holds slopMop's report (`report.html`), its tables and
     `slopmop.jsonl`, their rows as one record per line.
   - **In Elastic** each record lands in `logs-dxdfir.slopmop-*` at the time the evidence gives it,
