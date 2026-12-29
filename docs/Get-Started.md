@@ -73,6 +73,17 @@ dx process plaso
   file and the rendered `timeline.jsonl` (Plaso `json_line`) side by side, each with
   its tool log; a collection-scoped run one level down (`log2timeline/<collection>/<host>/`).
 
+Trace what an AI agent framework left on the same images and collections:
+
+```bash
+dx process slopmop
+```
+
+- Runs [slopMop](https://github.com/Get-Sybers/slopMop) on each image and each collection's
+  host files. Open `data_store/processed/slopmop/[<collection>/]<image>/report.html`.
+- It reads every script as one an agent wrote. Where the place or the time of the
+  intrusion is known, [narrow the run](architecture/processing-lanes.md#the-scope-of-the-slopmop-lane).
+
 ### Step 4: Process PCAPs with Zeek
 
 ```bash

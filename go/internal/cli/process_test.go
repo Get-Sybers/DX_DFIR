@@ -8,7 +8,7 @@ import (
 )
 
 // `dx process UAC` runs every tool that reads a UAC collection: godaemonhunter
-// hunts the archive, plaso timelines it, signatures scans it.
+// hunts the archive, plaso timelines it, slopmop traces it, signatures scans it.
 func TestUACScopeSelectsItsReaders(t *testing.T) {
 	var got []string
 	for _, name := range lanes.AllNames() {
@@ -16,7 +16,7 @@ func TestUACScopeSelectsItsReaders(t *testing.T) {
 			got = append(got, name)
 		}
 	}
-	want := []string{"godaemonhunter", "plaso", "signatures"}
+	want := []string{"godaemonhunter", "plaso", "slopmop", "signatures"}
 	if len(got) != len(want) {
 		t.Fatalf("UAC scope selects %v, want %v", got, want)
 	}

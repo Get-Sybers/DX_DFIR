@@ -44,7 +44,7 @@ elastic/
    `/ingest/*/**/*.json[l]` (the mounted `data_store/processed/` tree),
    parses each line as NDJSON, and dissects the first path segment into
    `labels.type` — `zeek`, `windowlicker`, `daemonhunter`, `anamnesis`,
-   `log2timeline`, `detections`, … Every JSON/JSONL file under `processed/`
+   `log2timeline`, `slopmop`, `detections`, … Every JSON/JSONL file under `processed/`
    ships, except the CAR store (`byakugan/` — it lands ECS-projected in
    `logs-car.*` via `dx byakugan load`; that load's own bundles ride a named
    docker volume, not `processed/`), the `_`-prefixed
@@ -54,7 +54,10 @@ elastic/
    go through their own inputs that nest the record under `zeek_http` /
    `zeek_websocket`: Filebeat writes its own `host.name` over any top-level
    `host`, and that column is the Host header — the zeek pipeline hoists the
-   record back and moves it to `url.domain`.
+   record back and moves it to `url.domain`. slopMop's `slopmop.jsonl` goes
+   through an input of its own too: its columns are called `host`, `file`,
+   `log` and `process`, so each record is nested under `slopmop`, where it
+   stays. slopMop's other `*.json` are arrays over many lines and do not ship.
 2. The record lands in the **`logs-dxdfir.<type>-<namespace>`** data stream.
    Each lane has its **own index template** (`elasticsearch/templates/index/logs-dxdfir-<lane>.json`,
    `priority: 500`, matching `logs-dxdfir.<lane>-*`) that mirrors the built-in
@@ -94,7 +97,9 @@ elastic/
    to the tool's own fields, which stay in place — except a native name
    that collides with an ECS object (Zeek's string `source`, `id`, `host`;
    YARA's `rule`), which moves under the tool's own prefix (`zeek.*`,
-   `yara.*`). A parse failure never drops evidence: the pipeline's
+   `yara.*`). slopMop's rows stay whole under `slopmop.<class>.*`, one
+   `event.dataset` for each class (`slopmop.finding`, `slopmop.exposure`, …),
+   with secrets as the evidence holds them. A parse failure never drops evidence: the pipeline's
    `on_failure` indexes the record as-is with the error in
    `labels.pipeline_error`. A record Elasticsearch rejects (a mapping
    conflict) lands in the stream's **failure store**

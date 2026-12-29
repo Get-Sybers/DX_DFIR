@@ -1,0 +1,480 @@
+{
+  "template": {
+    "mappings": {
+      "properties": {
+        "slopmop": {
+          "properties": {
+            "class": {
+              "type": "keyword"
+            },
+            "cut": {
+              "type": "keyword"
+            },
+            "run": {
+              "properties": {
+                "version": {
+                  "type": "keyword"
+                },
+                "source": {
+                  "type": "keyword"
+                },
+                "item": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "size": {
+                  "type": "long"
+                },
+                "modified": {
+                  "type": "date"
+                },
+                "folder": {
+                  "type": "keyword"
+                },
+                "start": {
+                  "type": "keyword"
+                },
+                "stop": {
+                  "type": "keyword"
+                },
+                "incomplete": {
+                  "type": "match_only_text"
+                }
+              }
+            },
+            "report": {
+              "properties": {
+                "item": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "section": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword"
+                },
+                "detail": {
+                  "type": "match_only_text"
+                },
+                "basis": {
+                  "type": "match_only_text"
+                },
+                "files": {
+                  "type": "match_only_text"
+                },
+                "attack": {
+                  "type": "keyword"
+                },
+                "atlas": {
+                  "type": "keyword"
+                },
+                "targets": {
+                  "type": "match_only_text"
+                },
+                "evidence": {
+                  "type": "match_only_text"
+                },
+                "exposed": {
+                  "type": "match_only_text"
+                }
+              }
+            },
+            "intent": {
+              "properties": {
+                "from": {
+                  "type": "date"
+                },
+                "until": {
+                  "type": "date"
+                },
+                "intent": {
+                  "type": "keyword"
+                },
+                "form": {
+                  "type": "keyword"
+                },
+                "attack": {
+                  "type": "keyword"
+                },
+                "atlas": {
+                  "type": "keyword"
+                },
+                "files": {
+                  "type": "match_only_text"
+                },
+                "task": {
+                  "type": "keyword"
+                },
+                "seconds": {
+                  "type": "long"
+                },
+                "timed_by": {
+                  "type": "keyword"
+                },
+                "severity": {
+                  "type": "keyword"
+                },
+                "tactics": {
+                  "type": "keyword"
+                },
+                "activities": {
+                  "type": "keyword"
+                },
+                "asked": {
+                  "type": "long"
+                },
+                "asked_from": {
+                  "type": "date"
+                },
+                "asked_to": {
+                  "type": "date"
+                }
+              }
+            },
+            "finding": {
+              "properties": {
+                "finding": {
+                  "type": "keyword"
+                },
+                "severity": {
+                  "type": "keyword"
+                },
+                "tactic": {
+                  "type": "keyword"
+                },
+                "tool": {
+                  "type": "keyword"
+                },
+                "attribution": {
+                  "type": "keyword"
+                },
+                "attack": {
+                  "type": "keyword"
+                },
+                "atlas": {
+                  "type": "keyword"
+                },
+                "ip": {
+                  "type": "keyword"
+                },
+                "host": {
+                  "type": "keyword"
+                },
+                "port": {
+                  "type": "keyword"
+                },
+                "share": {
+                  "type": "keyword"
+                },
+                "account": {
+                  "type": "keyword"
+                },
+                "tenant": {
+                  "type": "keyword"
+                },
+                "application": {
+                  "type": "keyword"
+                },
+                "role": {
+                  "type": "keyword"
+                },
+                "resource": {
+                  "type": "keyword"
+                },
+                "vault": {
+                  "type": "keyword"
+                },
+                "secret": {
+                  "type": "keyword"
+                },
+                "key": {
+                  "type": "keyword"
+                },
+                "task": {
+                  "type": "keyword"
+                },
+                "service": {
+                  "type": "keyword"
+                },
+                "process": {
+                  "type": "keyword"
+                },
+                "archive": {
+                  "type": "keyword"
+                },
+                "log": {
+                  "type": "keyword"
+                },
+                "registry": {
+                  "type": "keyword"
+                },
+                "indicator": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "url": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "file": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "command": {
+                  "type": "match_only_text"
+                },
+                "code": {
+                  "type": "match_only_text"
+                },
+                "files": {
+                  "type": "match_only_text"
+                },
+                "what": {
+                  "type": "match_only_text"
+                },
+                "targets": {
+                  "type": "match_only_text"
+                },
+                "requests": {
+                  "type": "long"
+                },
+                "refused": {
+                  "type": "long"
+                },
+                "first": {
+                  "type": "date"
+                },
+                "last": {
+                  "type": "date"
+                },
+                "evidence": {
+                  "properties": {
+                    "time": {
+                      "type": "date"
+                    },
+                    "file": {
+                      "type": "keyword",
+                      "ignore_above": 8191
+                    },
+                    "line": {
+                      "type": "long"
+                    },
+                    "text": {
+                      "type": "match_only_text"
+                    }
+                  }
+                }
+              }
+            },
+            "targeted": {
+              "properties": {
+                "kind": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "origin": {
+                  "type": "keyword"
+                },
+                "from": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "scope": {
+                  "type": "keyword"
+                },
+                "count": {
+                  "type": "long"
+                },
+                "scripts": {
+                  "type": "match_only_text"
+                },
+                "evidence": {
+                  "type": "match_only_text"
+                }
+              }
+            },
+            "exposure": {
+              "properties": {
+                "kind": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "decoded": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "account": {
+                  "type": "keyword"
+                },
+                "form": {
+                  "type": "keyword"
+                },
+                "service": {
+                  "type": "keyword"
+                },
+                "seen": {
+                  "type": "keyword"
+                },
+                "severity": {
+                  "type": "keyword"
+                },
+                "count": {
+                  "type": "long"
+                },
+                "files": {
+                  "type": "match_only_text"
+                }
+              }
+            },
+            "trace": {
+              "properties": {
+                "step": {
+                  "type": "long"
+                },
+                "name": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "role": {
+                  "type": "keyword"
+                },
+                "time": {
+                  "type": "date"
+                },
+                "intent": {
+                  "type": "keyword"
+                },
+                "tools": {
+                  "type": "keyword"
+                },
+                "tactics": {
+                  "type": "keyword"
+                },
+                "transforms": {
+                  "type": "keyword"
+                },
+                "activities": {
+                  "type": "keyword"
+                },
+                "outputs": {
+                  "type": "match_only_text"
+                },
+                "asks": {
+                  "type": "match_only_text"
+                },
+                "asked": {
+                  "type": "long"
+                },
+                "asked_from": {
+                  "type": "date"
+                },
+                "asked_to": {
+                  "type": "date"
+                },
+                "indicators": {
+                  "type": "long"
+                },
+                "intel": {
+                  "type": "match_only_text"
+                },
+                "note": {
+                  "type": "keyword"
+                },
+                "requests": {
+                  "properties": {
+                    "time": {
+                      "type": "date"
+                    },
+                    "log": {
+                      "type": "keyword",
+                      "ignore_above": 8191
+                    },
+                    "line": {
+                      "type": "long"
+                    },
+                    "client": {
+                      "type": "keyword"
+                    },
+                    "variables": {
+                      "type": "keyword"
+                    },
+                    "text": {
+                      "type": "match_only_text"
+                    }
+                  }
+                }
+              }
+            },
+            "file": {
+              "properties": {
+                "name": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "path": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "role": {
+                  "type": "keyword"
+                },
+                "size": {
+                  "type": "long"
+                },
+                "lines": {
+                  "type": "long"
+                },
+                "modified": {
+                  "type": "date"
+                },
+                "created": {
+                  "type": "date"
+                },
+                "changed": {
+                  "type": "date"
+                },
+                "accessed": {
+                  "type": "date"
+                },
+                "sha256": {
+                  "type": "keyword"
+                },
+                "name_time": {
+                  "type": "keyword"
+                },
+                "note": {
+                  "type": "keyword"
+                },
+                "known": {
+                  "type": "keyword"
+                },
+                "image": {
+                  "type": "keyword",
+                  "ignore_above": 8191
+                },
+                "volume": {
+                  "type": "keyword"
+                },
+                "record": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "managed_by": "dxdfir_stack",
+    "source": "elastic/elasticsearch/templates/component/logs-dxdfir@slopmop.json",
+    "description": "The slopmop lane model: slopMop's rows under slopmop.<class>.*, a class of its own each, because one name has another type in another class (evidence is a list of lines in a finding and one text in a targeted row; from is a place in a targeted row and a time in an intent). Names, identifiers and values are keyword; the lists of files and the lines of evidence, which hold commas and run long, are match_only_text. slopmop.cut names the values of a record that hold only the beginning (the saved files hold them whole)."
+  }
+}

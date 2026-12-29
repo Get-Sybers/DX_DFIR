@@ -58,7 +58,7 @@ func TestLanesScopeEveryRawInput(t *testing.T) {
 // by dxdfir_uac_dir, or a collection-scoped run would read the loose raw/UAC
 // instead.
 func TestUACScopesEveryLaneThatReadsIt(t *testing.T) {
-	want := map[string]bool{"godaemonhunter": false, "plaso": false, "signatures": false}
+	want := map[string]bool{"godaemonhunter": false, "plaso": false, "slopmop": false, "signatures": false}
 	for _, lane := range LANES {
 		for i, sub := range lane.Subdirs {
 			if sub != "UAC" {

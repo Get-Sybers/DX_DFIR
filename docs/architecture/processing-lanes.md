@@ -1,7 +1,7 @@
 # Processing lanes
 
 A **lane** processes one family of evidence with one specialist tool, and is named
-after it. There are six.
+after it. There are seven.
 Each is an Ansible role that declares one or more runs of a
 [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) tool image and delegates
 them to a shared skeleton, which builds each confined `docker run` purely from the
@@ -13,7 +13,7 @@ and writes deterministic output; no host-side processor exists.
 `dx process [SCOPE] [TOOL]` picks the tool; `all` runs every lane that has
 evidence. See the [command reference](../dx-cli.md#evidence).
 
-## The six lanes
+## The seven lanes
 
 Every lane writes `data_store/processed/<tool>/[<collection>/]<host>/…`: one leaf
 per tool, a collection-scoped run one level below it, one folder per **host** (the
@@ -27,6 +27,7 @@ staged as `logs/<os>/<host>/`), and the tool's own items under that.
 | **godaemonhunter** (`daemonhunter`, `hunt`) | Linux and macOS hosts: loose logs / root trees (`raw/logs/linux/<host>/`), every disk image, run ON the image, and every **UAC collection** (`raw/UAC/`: the `uac-<host>-<os>-<ts>.tar.gz\|.tar\|.zip` the Unix-like Artifacts Collector writes), hunted ON like an image | The GoDFIR-toolz daemon matrix: Layer 1 (gohost, gousers, gonetwork; gomachost, gomacusers for a Mac) into a per-host knowledge store, then the daemon parsers (gojournal, goauditd, gowtmp, gosyslog, gounit, gocron, goshell, gotrash, goctl, golaunchd) enriched by it, one run per (parser, host); a Mac's System volume pulled in a second pass | `get-sybers/godaemonhunter` | `daemonhunter/[<collection>/]<subtool>/<host>/<item>/<subtool>.jsonl` + `knowledge/<host>/` |
 | **anamnesis** (`memory`) | Memory images (`raw/memory`) | [anamnesis](https://github.com/Get-Sybers/Anamnesis) (MemProcFS) | `get-sybers/anamnesis` | `anamnesis/[<collection>/]<image>/plugins/*.jsonl` + `car.db` |
 | **plaso** (`log2timeline`, `psort`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`), read by the image's baked gomount | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
+| **slopmop** (`slop`, `slopMop`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`) | [slopMop](https://github.com/Get-Sybers/slopMop): what an AI agent framework left on the host | `get-sybers/slopmop` | `slopmop/[<collection>/]<image>/slopmop.jsonl` + `report.html` and slopMop's other files; `<image>` without its extension |
 | **signatures** | loose files · memory · PCAPs · event-log hosts · Linux hosts · disk images (+ their export) · UAC collections | YARA · Suricata replay · Hayabusa Sigma · Zircolite Sigma (Windows, Linux auditd, Sysmon for Linux) · gomount→goyara disk scan (five sub-tools of one image) | `get-sybers/signatures` | `detections/[<collection>/]{yara,suricata,hayabusa,zircolite,zircolite-daemonhunter}/<host>/` |
 
 `godfir-toolz` is a group alias: it runs `gowindowlicker` + `godaemonhunter`.
@@ -48,7 +49,7 @@ under `[root]/` with their paths intact, plus the collector's own output
 the archive, a `uac-<…>.log` acquisition log. Both land in the `UAC` lane
 (`raw/UAC/`, or `collections/<name>/UAC/`): `dx sort` claims them by
 **content** — the archive by UAC's own layout inside the zip/gzip/tar, the log
-by its banner — never by name. Three lanes read the archive itself, each
+by its banner — never by name. Four lanes read the archive itself, each
 through the gomount baked into its image, which reads it as an image whose
 root volume is the `[root]/` tree. Each confirms a collection by content
 (`gomount identify`) and skips a zip or tar of anything else:
@@ -67,6 +68,9 @@ root volume is the `[root]/` tree. Each confirms a collection by content
   Because the stage root is the host root, plaso's preprocessing finds the
   OS, hostname and timezone, and the Elastic pipeline maps each event's path
   back to the host path. `godfir_plaso_uac_parsers` overrides the expression.
+- **slopmop** traces what an AI agent framework left in it, as on a disk image:
+  `slopmop/[<collection>/]<archive>/`. It reads the `[root]/` tree and not what
+  the collector wrote beside it, whose hash lists would count as indicators.
 - **signatures**' scan streams its `[root]/` files through goyara like an
   image's volume: hits in `detections/[<collection>/]yara/<archive>/scan.jsonl`.
   Its `zircolite` sub-tool pulls the collection's auditd and syslog files and
@@ -93,6 +97,55 @@ Each tool discovers its items by **content first** (magic bytes / signatures),
 extension as a fallback, so a mislabelled `.pcap` is still recognised. Every tool
 runs in a [hardened container](../Containers.md): fixed non-root user, no network,
 read-only rootfs.
+
+## The scope of the slopmop lane
+
+[slopMop](https://github.com/Get-Sybers/slopMop) traces and raises no alert. It
+reads every script as one an agent wrote, so over a whole host it names what the
+system's own scripts do as well: a clean Debian host shows account creation, in
+the scripts of its packages. By default the lane reads the whole of each image.
+Where the place or the time of the intrusion is known, narrow the run to it:
+
+```bash
+dx process <case> slopmop -e godfir_slopmop_start=2026-10-22 -e 'godfir_slopmop_folder=/Users/*/Downloads'
+```
+
+| Variable | Reads only |
+| --- | --- |
+| `godfir_slopmop_folder` | this folder of each image and all below it, from the root of a volume; `*`, `?` and `**` are wildcards, and `p2:/inetpub` names the volume too |
+| `godfir_slopmop_start`, `godfir_slopmop_stop` | the files, and the requests of a web-server log, of this time or later, or earlier: a day or `2026-10-22T09:30:00Z` |
+| `godfir_slopmop_intel_file` | everything, and attributes the indicators to a watchlist (JSON or STIX 2.1) |
+
+An item that has output is skipped unless its file has changed, so a changed scope
+needs `--force`. The first
+record of `slopmop.jsonl` says what scope a run had.
+
+slopMop hides no secret: a password or a token stands in its output, and in the
+`logs-dxdfir.slopmop-*` stream, as it stands in the evidence.
+
+### Its folders
+
+Each image and each collection has a folder of its own, called like the file without
+the extension: `disk_images/dc01.E01` goes to `dc01/`, `VM_files/web-vm/web.vmdk` to
+`web-vm_web/` and `UAC/uac-web01-linux-20261022093000.tar.gz` to
+`uac-web01-linux-20261022093000/`. A second image of the same name, in the same or in
+another of these directories, gets a hash behind it (`dc01-1f3a9c2e/`) and never the folder
+of the first. The first record of `slopmop.jsonl` says which file a folder was read from.
+
+An image put in the place of another under the same name is read again: a changed size or
+modified time is enough, without `--force`.
+
+Its folder then holds the new results alone. **Elasticsearch keeps the old ones beside them**,
+after every rerun of an item: Filebeat adds records and takes none away. Remove those of the
+item before the rerun, in Kibana's Dev Tools:
+
+```text
+POST logs-dxdfir.slopmop-*/_delete_by_query
+{"query": {"bool": {"filter": [
+  {"term": {"labels.case": "case42"}},
+  {"term": {"labels.item": "dc01"}}
+]}}}
+```
 
 ## The shared lane skeleton
 
