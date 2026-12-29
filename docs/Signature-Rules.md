@@ -13,7 +13,7 @@ variable. There is **no registration step** and nothing is copied into the image
 
 Outputs land in `data_store/processed/detections/[<collection>/]<sub-tool>/<item>/` as
 self-describing JSONL. Lane basics are in
-[Processing lanes](architecture/processing-lanes.md#the-six-lanes).
+[Processing lanes](architecture/processing-lanes.md#the-seven-lanes).
 
 ---
 
