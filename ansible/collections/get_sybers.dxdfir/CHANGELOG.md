@@ -11,8 +11,8 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   `get_sybers.godfir_run.godfir_slopmop`, and `group_vars` wires its inputs: the
   disk-image, VM and UAC trees, `processed/slopmop[/<collection>]` and the
   disk-backed `processed/_scratch/slopmop[/<collection>]`. `requirements.yml` pins
-  `get_sybers.godfir_run` 0.2.14 at GoDFIR-toolz `5d6ca30` (#162), which adds the
-  lane. `dxdfir_stack` deploys the pipeline, the model and the stream template of
+  `get_sybers.godfir_run` 0.2.15 at GoDFIR-toolz `2e7da82` (#162, #163), which adds
+  the lane and records the content digest of the published `slopmop v0.8.1`. `dxdfir_stack` deploys the pipeline, the model and the stream template of
   `logs-dxdfir.slopmop-*` with the rest of the config tree.
 
 - **Zircolite in the detection lane.** `group_vars` wires

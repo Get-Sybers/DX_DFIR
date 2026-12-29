@@ -12,8 +12,9 @@ is `0`, anything may change without notice.
 - **slopMop in the processing line: what an AI agent framework left on a host.** The new lane
   `slopmop` runs [slopMop](https://github.com/Get-Sybers/slopMop) 0.8.1 on every disk image, VM
   export and UAC collection, from the new image `get-sybers/slopmop` of GoDFIR-toolz
-  (`get_sybers.godfir_run` 0.2.14, #162 there). `dx process <case>` runs it before the detection
-  lane, `dx process <case> slopmop` alone.
+  (`get_sybers.godfir_run` 0.2.15, #162 and #163 there; `slopmop:v0.8.1` →
+  `sha256:1cbef5a9e48b027a88d99f3e5949b73d21732e4717c3632563b1aee813fdcc9d`).
+  `dx process <case>` runs it before the detection lane, `dx process <case> slopmop` alone.
   - `processed/slopmop/[<case>/]<image>/` holds slopMop's report (`report.html`), its tables and
     `slopmop.jsonl`, their rows as one record per line.
   - **In Elastic** each record lands in `logs-dxdfir.slopmop-*` at the time the evidence gives it,
