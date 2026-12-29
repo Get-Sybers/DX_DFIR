@@ -13,14 +13,15 @@ collections:
   # the per-image lanes; the pipeline + evidence roles delegate to it.
   - name: https://github.com/Get-Sybers/GoDFIR-toolz.git#/ansible_collections/get_sybers/godfir_run
     type: git
-    # GoDFIR-toolz main @ 0d9e2e4, galaxy 0.2.13: the eight images published on
-    # 26 December 2026, each on the latest release of its tool, and their content
-    # digests (#152, #153). images.yml there records every tool image's release and
-    # content digest: pull by the :<release> tag, then verify against the digest.
+    # GoDFIR-toolz @ 5d6ca30, galaxy 0.2.14: the lane godfir_slopmop beside the
+    # eight images published on 26 December 2026, each on the latest release of its
+    # tool, and their content digests (#152, #153, #162). images.yml there records
+    # every tool image's release and content digest: pull by the :<release> tag,
+    # then verify against the digest.
     # A commit SHA, not a release tag — the collection is not tagged; move to the
     # tag once it is cut. CHANGELOG.md says what this pin and the earlier ones
     # brought, with the digests.
-    version: 0d9e2e4b2f2eb3014f84fffffb92a9641f2a9767
+    version: 5d6ca30508315069848dcd1b6f7f112c030be45b
   - name: https://github.com/ansible-collections/community.docker.git
     type: git
     version: a2470bc23257ab2004b6a49ae82b84322e2ec355 # 3.13.10

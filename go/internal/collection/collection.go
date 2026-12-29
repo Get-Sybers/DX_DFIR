@@ -40,10 +40,12 @@ var LANES = []Lane{
 	{"godaemonhunter", []string{"logs/linux", "disk_images", "VM_files", "UAC"},
 		[]string{"dxdfir_linux_dir", "dxdfir_disk_dir", "dxdfir_vm_dir", "dxdfir_uac_dir"}},
 	{"anamnesis", []string{"memory"}, []string{"dxdfir_memory_dir"}},
-	// plaso and signatures read the UAC collections too (godfir_plaso_uac_dir,
-	// godfir_signatures_uac_dir), so the UAC subdir scopes them exactly as it
+	// plaso, slopmop and signatures read the UAC collections too
+	// (godfir_<lane>_uac_dir), so the UAC subdir scopes them exactly as it
 	// scopes godaemonhunter
 	{"plaso", []string{"disk_images", "VM_files", "UAC"},
+		[]string{"dxdfir_disk_dir", "dxdfir_vm_dir", "dxdfir_uac_dir"}},
+	{"slopmop", []string{"disk_images", "VM_files", "UAC"},
 		[]string{"dxdfir_disk_dir", "dxdfir_vm_dir", "dxdfir_uac_dir"}},
 	{"signatures", []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "logs/linux", "other_raw_data", "UAC"},
 		[]string{"dxdfir_pcap_dir", "dxdfir_disk_dir",

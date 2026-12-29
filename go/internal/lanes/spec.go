@@ -21,7 +21,7 @@ import (
 // dxdfir-process-<Name>.yml, and its output leaf data_store/processed/<OutLeaf>
 // (one level deeper, <OutLeaf>/<collection>/, for a collection-scoped run).
 type Spec struct {
-	Name    string     // zeek, gowindowlicker, godaemonhunter, anamnesis, plaso, signatures
+	Name    string     // zeek, gowindowlicker, godaemonhunter, anamnesis, plaso, slopmop, signatures
 	Title   string     // display title
 	Kind    model.Kind // gauge / heartbeat / spinner
 	OutLeaf string     // processed subdir leaf under data_store/processed/
@@ -68,6 +68,11 @@ var Specs = []Spec{
 		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
 		Exts:         append(imageExts(), archiveExts()...),
 		Summary:      "disk images/VMs and UAC collections -> super timeline"},
+	{Name: "slopmop", Title: "slopmop", Kind: model.KindGauge, OutLeaf: "slopmop",
+		// an item is a disk image or a UAC collection, as for plaso
+		InputSubdirs: []string{"disk_images", "VM_files", "UAC"},
+		Exts:         append(imageExts(), archiveExts()...),
+		Summary:      "disk images/VMs and UAC collections -> what an AI agent framework left on the host"},
 	{Name: "signatures", Title: "signatures", Kind: model.KindSpinner, OutLeaf: "detections",
 		// every raw subdir the lane reads (collection.LANES scopes the same set):
 		// suricata over pcaps, yara over memory and loose files (other_raw_data),
@@ -242,6 +247,9 @@ func (s Spec) countDone(outDir string) int {
 	case "plaso":
 		// completion marker per image: log2timeline.jsonl (the index, written last)
 		return countFilesNamed(outDir, "log2timeline.jsonl")
+	case "slopmop":
+		// one folder per image or collection; slopmop.jsonl is written last
+		return countFilesNamed(outDir, "slopmop.jsonl")
 	case "signatures":
 		// spinner: count the sub-tools whose output has landed — each writes a
 		// file of its own name (suricata's and hayabusa's index, yara's, the

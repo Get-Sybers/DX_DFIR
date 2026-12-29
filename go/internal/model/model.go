@@ -32,7 +32,7 @@ type Kind int
 
 const (
 	// KindGauge: a clear i/N is reconstructable from per-item output files
-	// landing on disk (zeek, gowindowlicker, godaemonhunter, anamnesis).
+	// landing on disk (zeek, gowindowlicker, godaemonhunter, anamnesis, slopmop).
 	KindGauge Kind = iota
 	// KindHeartbeat: coarse, no per-item sub-signal; show elapsed + the growing
 	// on-disk artefact size as the "still alive" proof (plaso — status_view none).

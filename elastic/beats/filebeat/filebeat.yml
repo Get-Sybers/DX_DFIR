@@ -38,6 +38,9 @@ filebeat.inputs:
       # Zeek's http.log and websocket.log ship through the nested inputs below
       - '^/ingest/zeek/.*/http\.json$'
       - '^/ingest/zeek/.*/websocket\.json$'
+      # slopMop's own *.json are arrays over many lines, no NDJSON: their rows are
+      # in slopmop.jsonl, which ships through the nested input below
+      - '^/ingest/slopmop/.*'
     # File identity by inode+device, not by content fingerprint. Filebeat 9's
     # default fingerprint hashes the first 1024 bytes and treats two files that
     # start alike as ONE file, skipping the second ("points to an already known
@@ -104,6 +107,29 @@ filebeat.inputs:
     parsers:
       - ndjson:
           target: "zeek_websocket"
+          add_error_key: true
+          overwrite_keys: true
+          expand_keys: true
+    processors:
+      - dissect:
+          tokenizer: "/ingest/%{labels.type}/%{?rest}"
+          field: log.file.path
+          target_prefix: ""
+
+  # slopMop's records, one file per disk image or UAC collection. Its columns are
+  # called `host`, `file`, `log`, `process`, ...: at the root they would clobber
+  # Filebeat's own objects and log.file.path, which routes the record. So each is
+  # decoded under `slopmop`, where it stays (elastic/elasticsearch/pipelines/logs-dxdfir-slopmop.json).
+  - type: filestream
+    id: dxdfir-slopmop
+    enabled: true
+    paths:
+      - /ingest/slopmop/**/slopmop.jsonl
+    file_identity.native: ~
+    prospector.scanner.fingerprint.enabled: false
+    parsers:
+      - ndjson:
+          target: "slopmop"
           add_error_key: true
           overwrite_keys: true
           expand_keys: true

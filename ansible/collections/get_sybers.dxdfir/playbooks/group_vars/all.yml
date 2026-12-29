@@ -144,6 +144,17 @@ godfir_plaso_uac_dir: "{{ dxdfir_uac_dir }}"
 godfir_plaso_out_dir: "{{ dxdfir_processed_dir }}/log2timeline{{ dxdfir_scope }}"
 godfir_plaso_work_dir: "{{ dxdfir_scratch_dir }}/plaso{{ dxdfir_scope }}"
 
+# slopmop — what an AI agent framework left on a host, over the disk images, VM
+# exports and UAC collections. It reads every script as one an agent wrote: where
+# the place or the time of the intrusion is known, narrow a run to it with
+# godfir_slopmop_folder / godfir_slopmop_start / godfir_slopmop_stop. A gzip'd
+# collection is unpacked on the disk-backed /work, never the 1 GiB tmpfs
+godfir_slopmop_disk_dir: "{{ dxdfir_disk_dir }}"
+godfir_slopmop_vm_dir: "{{ dxdfir_vm_dir }}"
+godfir_slopmop_uac_dir: "{{ dxdfir_uac_dir }}"
+godfir_slopmop_out_dir: "{{ dxdfir_processed_dir }}/slopmop{{ dxdfir_scope }}"
+godfir_slopmop_work_dir: "{{ dxdfir_scratch_dir }}/slopmop{{ dxdfir_scope }}"
+
 # signatures — the detection lane over every present evidence tree
 godfir_signatures_files_dir: "{{ dxdfir_files_dir }}"
 godfir_signatures_memory_dir: "{{ dxdfir_memory_dir }}"
@@ -171,8 +182,8 @@ dxdfir_evidence_trees:
 # the UAC collections (uac-<host>-<os>-<ts>.tar.gz|.tar|.zip, the Unix-like
 # Artifacts Collector's archive of a host's files) under the UAC lane are
 # hosts too: godaemonhunter hunts ON one like a disk image (gomount reads the
-# archive's [root]/ tree as the root volume); plaso and signatures read the
-# UAC lane themselves (godfir_plaso_uac_dir / godfir_signatures_uac_dir, above);
+# archive's [root]/ tree as the root volume); plaso, slopmop and signatures read
+# the UAC lane themselves (godfir_<lane>_uac_dir, above);
 # the Windows lane never reads them
 dxdfir_evidence_archive_trees:
   - "{{ dxdfir_uac_dir }}"

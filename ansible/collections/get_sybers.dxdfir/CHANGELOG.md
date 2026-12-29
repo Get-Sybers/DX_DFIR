@@ -7,6 +7,14 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Added
 
+- **The slopmop lane.** The playbook `dxdfir-process-slopmop` runs
+  `get_sybers.godfir_run.godfir_slopmop`, and `group_vars` wires its inputs: the
+  disk-image, VM and UAC trees, `processed/slopmop[/<collection>]` and the
+  disk-backed `processed/_scratch/slopmop[/<collection>]`. `requirements.yml` pins
+  `get_sybers.godfir_run` 0.2.14 at GoDFIR-toolz `5d6ca30` (#162), which adds the
+  lane. `dxdfir_stack` deploys the pipeline, the model and the stream template of
+  `logs-dxdfir.slopmop-*` with the rest of the config tree.
+
 - **Zircolite in the detection lane.** `group_vars` wires
   `godfir_signatures_linux_dir` to the Linux hosts lane (`dxdfir_linux_dir`),
   so the new `zircolite` sub-tool reads each Linux host's auditd and Sysmon

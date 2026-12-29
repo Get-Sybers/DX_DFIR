@@ -27,6 +27,7 @@ summary line.
 | `godfir_godaemonhunter` | Linux and macOS hosts — logs / root trees (`logs/linux/<host>/`) and disk images / VMs → the daemon parsers, knowledge-enriched, one run per parser and host | `get-sybers/godaemonhunter` (gohost, gousers, gonetwork, gomachost, gomacusers; gojournal, goauditd, golaunchd, … as sub-tools) |
 | `godfir_anamnesis` | Memory images → per-plugin JSONL (anamnesis / MemProcFS) | `get-sybers/anamnesis` |
 | `godfir_plaso` | Disk images / VM exports → `<host>.plaso` + Plaso JSON Lines, side by side | `get-sybers/plaso` (`log2timeline`, `psort`) |
+| `godfir_slopmop` | Disk images / VM exports / UAC collections → what an AI agent framework left on the host (slopMop's report + JSON Lines) | `get-sybers/slopmop` |
 | `dxdfir_export` | The disk-image artefact export, a utility no lane includes (`processed/_extracted/`); every lane runs on the image instead | `get-sybers/gomount` (`materialise`) |
 | `godfir_signatures` | YARA / Suricata / Hayabusa / Zircolite / disk-scan detections | `get-sybers/signatures` (`yara`, `suricata`, `hayabusa`, `scan`, `zircolite`) |
 | `godfir_byakugan` | Processed tree → materialised MITRE CAR (build / verify / timeline) | `get-sybers/byakugan` (`build`, `timeline`) |

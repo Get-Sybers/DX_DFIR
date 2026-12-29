@@ -61,7 +61,7 @@ raw ──process──▶ processed ──byakugan build──▶ car ──bya
 ## Read next
 
 - **[Setup flow](setup-flow.md)**: how a host is provisioned.
-- **[Processing lanes](processing-lanes.md)**: the six lanes in detail.
+- **[Processing lanes](processing-lanes.md)**: the seven lanes in detail.
 - **[CAR pipeline](car-pipeline.md)**: normalisation, verification, timeline.
 - **[The stack](the-stack.md)**: Elasticsearch, Kibana, detections, STIX.
 - **[Repository map](dfir-suite-logical-architecture.md)**: the Get-Sybers repos this is built on.

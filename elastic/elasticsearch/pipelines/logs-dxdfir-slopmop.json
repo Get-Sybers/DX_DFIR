@@ -1,0 +1,174 @@
+{
+  "description": "The slopmop lane (slopmop/[<case>/]<image or UAC collection>/slopmop.jsonl): what slopMop traced of an AI agent framework on a host. Filebeat decodes each record under slopmop.*: slopmop.class names it (run, report, intent, finding, targeted, exposure, trace, file) and slopmop.<class>.* holds slopMop's own row, which stays in place. event.dataset is slopmop.<class>; the evidence time is slopMop's (a finding's first, a file's own), and a record without one keeps the ingest time; host.name is the image or collection; next to the row an ECS projection: event.severity, threat.*, related.*, file.*, message. slopMop raises no alert, so event.kind is event. Secrets stand in slopmop.* as they stand in the evidence.",
+  "_meta": {
+    "managed_by": "dxdfir_stack",
+    "source": "elastic/elasticsearch/pipelines/logs-dxdfir-slopmop.json"
+  },
+  "processors": [
+    {
+      "set": {
+        "field": "event.module",
+        "value": "slopmop",
+        "override": false
+      }
+    },
+    {
+      "grok": {
+        "description": "slopmop/[<case>/]<item>/slopmop.jsonl: the case and the disk image or UAC collection; a loose run has no case",
+        "field": "log.file.path",
+        "patterns": [
+          "^/ingest/slopmop/(?:(?<labels.case>[^/]+)/)?(?<labels.item>[^/]+)/[^/]+$"
+        ],
+        "ignore_missing": true,
+        "ignore_failure": true
+      }
+    },
+    {
+      "set": {
+        "description": "slopmop.finding, slopmop.trace, slopmop.exposure, ...: one dataset for each class of record",
+        "field": "event.dataset",
+        "value": "slopmop.{{{slopmop.class}}}",
+        "if": "ctx.slopmop?.class instanceof String",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "description": "slopMop traces and raises no alert",
+        "field": "event.kind",
+        "value": "event",
+        "override": false
+      }
+    },
+    {
+      "script": {
+        "description": "slopMop writes a list as one string: the lists whose items hold no comma become arrays (tactics, techniques, activities, addresses, hosts, accounts; never files, commands or URLs). A trace row's own keys stay as they are",
+        "lang": "painless",
+        "if": "ctx.slopmop?.class instanceof String && ctx.slopmop[ctx.slopmop.class] instanceof Map",
+        "source": "Map lists = ['finding': ['tactic', 'attack', 'atlas', 'ip', 'host', 'port', 'account', 'tenant'], 'trace': ['tools', 'tactics', 'transforms', 'activities'], 'intent': ['form', 'attack', 'atlas', 'tactics', 'activities'], 'report': ['attack', 'atlas'], 'exposure': ['service'], 'file': ['known']]; Map row = ctx.slopmop[ctx.slopmop.class]; for (String k : lists.getOrDefault(ctx.slopmop.class, [])) { if (row[k] instanceof String) { row[k] = new ArrayList(Arrays.asList(row[k].splitOnToken(', '))); } }"
+      }
+    },
+    {
+      "script": {
+        "description": "the evidence time: when a finding was first seen, the time of a traced file, the start of an intent, when a file was last modified. The other classes have no time and keep the ingest time",
+        "lang": "painless",
+        "if": "ctx.slopmop?.class instanceof String && ctx.slopmop[ctx.slopmop.class] instanceof Map",
+        "source": "Map at = ['finding': ['first', 'last'], 'trace': ['time'], 'intent': ['from', 'until'], 'file': ['modified']]; List keys = at[ctx.slopmop.class]; if (keys == null) { return; } Map row = ctx.slopmop[ctx.slopmop.class]; if (row[keys[0]] instanceof String) { ctx._tmp_time = row[keys[0]]; } if (keys.size() == 2) { if (!(ctx.event instanceof Map)) { ctx.event = [:]; } if (row[keys[0]] instanceof String) { ctx.event.start = row[keys[0]]; } if (row[keys[1]] instanceof String) { ctx.event.end = row[keys[1]]; } }"
+      }
+    },
+    {
+      "date": {
+        "field": "_tmp_time",
+        "target_field": "@timestamp",
+        "formats": [
+          "ISO8601"
+        ],
+        "if": "ctx._tmp_time instanceof String"
+      }
+    },
+    {
+      "set": {
+        "description": "the disk image or the UAC collection stands in for the host",
+        "field": "host.name",
+        "copy_from": "labels.item",
+        "if": "ctx.labels?.item instanceof String",
+        "override": true
+      }
+    },
+    {
+      "script": {
+        "description": "slopMop's severity (of a finding, an exposed value, an intent, and the value of an impact, an action or a mitigation) → event.severity, on the scale of the detections lane: high 4, medium 3, low 2",
+        "lang": "painless",
+        "if": "ctx.slopmop?.class instanceof String && ctx.slopmop[ctx.slopmop.class] instanceof Map",
+        "source": "Map row = ctx.slopmop[ctx.slopmop.class]; def said = ctx.slopmop.class == 'report' ? row.value : row.severity; Map levels = ['high': 4, 'medium': 3, 'low': 2]; if (said instanceof String && levels.containsKey(said)) { if (!(ctx.event instanceof Map)) { ctx.event = [:]; } ctx.event.severity = levels[said]; }"
+      }
+    },
+    {
+      "script": {
+        "description": "a finding that is no indicator → ECS threat.*: tactics by name, and slopMop's ATT&CK identifiers by their form (TA… a tactic, S… a known tool, T… a technique). An indicator carries the tactics of the files that hold it and shows none itself",
+        "lang": "painless",
+        "if": "ctx.slopmop?.class == 'finding' && ctx.slopmop.finding instanceof Map && ctx.slopmop.finding.indicator == null",
+        "source": "Map f = ctx.slopmop.finding; Map threat = [:]; List tactics = [], software = [], techniques = []; if (f.attack instanceof List) { for (def id : f.attack) { if (id.startsWith('TA')) { tactics.add(id); } else if (id.startsWith('S')) { software.add(id); } else if (id.startsWith('T')) { techniques.add(id); } } } Map tactic = [:]; if (f.tactic instanceof List) { tactic.name = f.tactic; } if (!tactics.isEmpty()) { tactic.id = tactics; } if (!tactic.isEmpty()) { threat.tactic = tactic; } if (!techniques.isEmpty()) { threat.technique = ['id': techniques]; } if (f.tool != null) { Map s = ['name': f.finding]; if (!software.isEmpty()) { s.id = software; } threat.software = s; } if (!threat.isEmpty()) { ctx.threat = threat; }"
+      }
+    },
+    {
+      "set": {
+        "description": "what was done: the activity, the known tool or the form of the injected code",
+        "field": "event.action",
+        "copy_from": "slopmop.finding.finding",
+        "if": "ctx.slopmop?.class == 'finding' && ctx.slopmop.finding?.indicator == null && ctx.slopmop.finding.finding != 'tactic'",
+        "override": false
+      }
+    },
+    {
+      "script": {
+        "description": "the addresses, hosts, accounts and hashes a record names → ECS related.*, to pivot to the other lanes; a range of addresses is no address and stays in slopmop.* alone",
+        "lang": "painless",
+        "if": "ctx.slopmop?.class instanceof String && ctx.slopmop[ctx.slopmop.class] instanceof Map",
+        "source": "Map row = ctx.slopmop[ctx.slopmop.class]; Map seen = ['ip': [], 'hosts': [], 'user': [], 'hash': []]; if (ctx.slopmop.class == 'finding') { if (row.ip instanceof List) { seen.ip.addAll(row.ip); } if (row.host instanceof List) { seen.hosts.addAll(row.host); } if (row.account instanceof List) { seen.user.addAll(row.account); } if (row.indicator instanceof String && ['MD5', 'SHA1', 'SHA256'].contains(row.finding)) { seen.hash.add(row.indicator); } } else if (ctx.slopmop.class == 'targeted' || ctx.slopmop.class == 'exposure') { Map kinds = ['ip': 'ip', 'device': 'hosts', 'username': 'user', 'email': 'user']; if (row.value instanceof String && kinds.containsKey(row.kind)) { seen[kinds[row.kind]].add(row.value); } if (row.account instanceof String) { seen.user.add(row.account); } } else if (ctx.slopmop.class == 'file' && row.sha256 instanceof String) { seen.hash.add(row.sha256); } seen.ip.removeIf(ip -> { for (int i = 0; i < ip.length(); i++) { char c = ip.charAt(i); if (c != (char)'.' && (c < (char)'0' || c > (char)'9')) { return true; } } return false; }); seen.values().removeIf(v -> v.isEmpty()); if (!seen.isEmpty()) { ctx.related = seen; }"
+      }
+    },
+    {
+      "set": {
+        "field": "file.path",
+        "copy_from": "slopmop.file.path",
+        "if": "ctx.slopmop?.class == 'file' && ctx.slopmop.file?.path != null",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "field": "file.hash.sha256",
+        "copy_from": "slopmop.file.sha256",
+        "if": "ctx.slopmop?.class == 'file' && ctx.slopmop.file?.sha256 != null",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "field": "file.size",
+        "copy_from": "slopmop.file.size",
+        "if": "ctx.slopmop?.class == 'file' && ctx.slopmop.file?.size != null",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "field": "file.mtime",
+        "copy_from": "slopmop.file.modified",
+        "if": "ctx.slopmop?.class == 'file' && ctx.slopmop.file?.modified != null",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "field": "file.created",
+        "copy_from": "slopmop.file.created",
+        "if": "ctx.slopmop?.class == 'file' && ctx.slopmop.file?.created != null",
+        "override": false
+      }
+    },
+    {
+      "script": {
+        "description": "message: what the record says, in one line. The value of an exposed secret is not repeated here",
+        "lang": "painless",
+        "if": "ctx.message == null && ctx.slopmop?.class instanceof String && ctx.slopmop[ctx.slopmop.class] instanceof Map",
+        "source": "String c = ctx.slopmop.class; Map r = ctx.slopmop[c]; String m = null; if (c == 'finding') { if (r.indicator != null) { m = r.finding + ' ' + r.indicator; } else { m = r.finding; if (r.finding == 'tactic' && r.tactic instanceof List) { m = 'tactic ' + r.tactic[0]; } if (r.evidence instanceof List && !r.evidence.isEmpty() && r.evidence[0] instanceof Map && r.evidence[0].text != null) { m += ': ' + r.evidence[0].text; } } } else if (c == 'trace') { m = r.name + (r.activities instanceof List ? ': ' + String.join(', ', r.activities) : ''); } else if (c == 'file') { m = r.path; } else if (c == 'intent') { m = 'intent ' + r.intent + (r.activities instanceof List ? ': ' + String.join(', ', r.activities) : ''); } else if (c == 'targeted') { m = 'targeted ' + r.kind + ' ' + r.value; } else if (c == 'exposure') { m = 'exposed ' + r.kind + (r.account != null ? ' of ' + r.account : '') + (r.seen != null ? ', ' + r.seen : ''); } else if (c == 'report') { m = r.section + ': ' + r.item; } else if (c == 'run') { m = 'slopmop ' + r.version + ' read ' + r.folder + (r.incomplete != null ? ', not whole: ' + r.incomplete : ''); } if (m != null) { ctx.message = m; }"
+      }
+    },
+    {
+      "remove": {
+        "field": "_tmp_time",
+        "ignore_missing": true
+      }
+    }
+  ],
+  "on_failure": [
+    {
+      "set": {
+        "field": "labels.pipeline_error",
+        "value": "{{{ _ingest.on_failure_message }}}"
+      }
+    }
+  ]
+}

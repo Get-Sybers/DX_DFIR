@@ -51,6 +51,12 @@
     },
     {
       "pipeline": {
+        "name": "logs-dxdfir-slopmop",
+        "if": "ctx.labels?.type == 'slopmop'"
+      }
+    },
+    {
+      "pipeline": {
         "name": "logs-dxdfir-detections",
         "if": "ctx.labels?.type == 'detections'"
       }

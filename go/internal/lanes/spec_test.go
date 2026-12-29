@@ -30,9 +30,10 @@ func TestResolveNamesAliasesAndGroups(t *testing.T) {
 		"memory":         {"anamnesis"},
 		"plaso":          {"plaso"},
 		"log2timeline":   {"plaso"},
+		"slopmop":        {"slopmop"},
 		"signatures":     {"signatures"},
 		"godfir-toolz":   {"gowindowlicker", "godaemonhunter"},
-		"all":            {"zeek", "gowindowlicker", "godaemonhunter", "anamnesis", "plaso", "signatures"},
+		"all":            {"zeek", "gowindowlicker", "godaemonhunter", "anamnesis", "plaso", "slopmop", "signatures"},
 	}
 	for word, want := range cases {
 		got, ok := Resolve(word)
@@ -109,6 +110,10 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "uac-web01-linux-20260101000000.tar.gz.plaso"), 9)
 	touch(t, p("log2timeline", "case-a", "uac-web01-linux-20260101000000.tar.gz", "log2timeline.jsonl"), 3)
 
+	touch(t, p("slopmop", "case-a", "img.E01", "findings.json"), 3)
+	touch(t, p("slopmop", "case-a", "img.E01", "slopmop.jsonl"), 3)
+	touch(t, p("slopmop", "case-a", "img2.E01", "knowledge.db"), 3) // still running: no records yet
+
 	// detections/<collection>/<sub-tool>/<item>/ — the layout group_vars writes
 	touch(t, p("detections", "case-a", "suricata", "cap1", "suricata.jsonl"), 3)
 	touch(t, p("detections", "case-a", "hayabusa", "HOST01", "hayabusa.jsonl"), 3)
@@ -127,7 +132,7 @@ func TestCountDoneReadsTheToolLeafLayout(t *testing.T) {
 	touch(t, p("windowlicker", "case-a", "_extracted", "x", "goevtx.jsonl"), 3)
 
 	want := map[string]int{
-		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "signatures": 5,
+		"zeek": 1, "gowindowlicker": 3, "godaemonhunter": 2, "anamnesis": 2, "plaso": 2, "slopmop": 1, "signatures": 5,
 	}
 	for name, n := range want {
 		s, _ := SpecByName(name)
@@ -169,11 +174,11 @@ func TestCountFilesMatchingCountsRegularFilesOnly(t *testing.T) {
 	}
 }
 
-// plaso and signatures read the UAC lane (the images read each collection), so a UAC scope
-// selects them and a UAC collection counts in plaso's denominator — once, the
-// archive and never its acquisition-log sidecar.
-func TestUACFeedsPlasoAndSignatures(t *testing.T) {
-	for _, name := range []string{"godaemonhunter", "plaso", "signatures"} {
+// plaso, slopmop and signatures read the UAC lane (the images read each collection),
+// so a UAC scope selects them and a UAC collection counts in plaso's and slopmop's
+// denominator — once, the archive and never its acquisition-log sidecar.
+func TestUACFeedsPlasoSlopmopAndSignatures(t *testing.T) {
+	for _, name := range []string{"godaemonhunter", "plaso", "slopmop", "signatures"} {
 		s, _ := SpecByName(name)
 		found := false
 		for _, sub := range s.InputSubdirs {
@@ -193,14 +198,19 @@ func TestUACFeedsPlasoAndSignatures(t *testing.T) {
 		touch(t, filepath.Join(uac, f), 1)
 	}
 	ps, _ := SpecByName("plaso")
-	if got := ps.countInputs([]string{uac}); got != 4 {
-		t.Errorf("plaso counts %d UAC inputs, want 4 (the archives, not the .log)", got)
+	ss, _ := SpecByName("slopmop")
+	for _, s := range []Spec{ps, ss} {
+		if got := s.countInputs([]string{uac}); got != 4 {
+			t.Errorf("%s counts %d UAC inputs, want 4 (the archives, not the .log)", s.Name, got)
+		}
 	}
 	// the images still count as before
 	disk := t.TempDir()
 	touch(t, filepath.Join(disk, "img.E01"), 1)
 	touch(t, filepath.Join(disk, "img.E02"), 1) // a segment of img.E01
-	if got := ps.countInputs([]string{disk}); got != 1 {
-		t.Errorf("plaso counts %d disk inputs, want 1", got)
+	for _, s := range []Spec{ps, ss} {
+		if got := s.countInputs([]string{disk}); got != 1 {
+			t.Errorf("%s counts %d disk inputs, want 1", s.Name, got)
+		}
 	}
 }

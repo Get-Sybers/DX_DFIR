@@ -33,7 +33,7 @@ tool's contract; no host python).
         │   └── logs/winevt/<host>/                   # Windows event logs (.evtx), one folder per host
         │   └── logs/linux/<host>/                    # Linux logs / staged root trees, one folder per host
         │   └── logs/macOS/<host>/                    # macOS logs (staged; no lane reads them yet)
-        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (godaemonhunter, plaso, the signatures scan)
+        │   └── UAC/                                  # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar (godaemonhunter, plaso, slopmop, the signatures scan)
         │   └── disk_images/                          # Forensic disk images (E01, QCOW, AFF, raw)
         │   └── VM_files/                             # VM disk exports (one folder per VM)
         │   └── memory/                               # Memory captures (raw dumps, crash/minidumps)
@@ -58,6 +58,8 @@ tool's contract; no host python).
             └── anamnesis/[<collection>/]<image>/     # anamnesis (MemProcFS) JSONL per plugin + car.db
             │
             └── log2timeline/[<collection>/]<host>/   # <host>.plaso (also re-usable by Timesketch) + timeline.jsonl, side by side
+            │
+            └── slopmop/[<collection>/]<image>/       # what an AI agent framework left (slopMop): slopmop.jsonl + report.html, tables and knowledge.db
             │
             └── detections/
             │   └── [<collection>/]yara/ suricata/ hayabusa/ zircolite/ zircolite-daemonhunter/  # <host>/: detection JSONL (YARA + the disk and UAC scan / Suricata EVE / Hayabusa Sigma / Zircolite Sigma over raw logs / over godaemonhunter's records)
