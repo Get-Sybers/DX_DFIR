@@ -1,8 +1,8 @@
 # Processing lanes
 
 A **lane** processes one family of evidence with one specialist tool, and is named
-after it. There are seven.
-Each is an Ansible role that declares one or more runs of a
+after it. There are eight. All but one, [velociraptor](#velociraptor-exports), which
+`dx` runs itself, is an Ansible role that declares one or more runs of a
 [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) tool image and delegates
 them to a shared skeleton, which builds each confined `docker run` purely from the
 tool's `contract.yml` (`-e` for its environment variables, `-v` for its mounts)
@@ -13,7 +13,7 @@ and writes deterministic output; no host-side processor exists.
 `dx process [SCOPE] [TOOL]` picks the tool; `all` runs every lane that has
 evidence. See the [command reference](../dx-cli.md#evidence).
 
-## The seven lanes
+## The eight lanes
 
 Every lane writes `data_store/processed/<tool>/[<collection>/]<host>/…`: one leaf
 per tool, a collection-scoped run one level below it, one folder per **host** (the
@@ -28,6 +28,7 @@ staged as `logs/<os>/<host>/`), and the tool's own items under that.
 | **anamnesis** (`memory`) | Memory images (`raw/memory`) | [anamnesis](https://github.com/Get-Sybers/Anamnesis) (MemProcFS) | `get-sybers/anamnesis` | `anamnesis/[<collection>/]<image>/plugins/*.jsonl` + `car.db` |
 | **plaso** (`log2timeline`, `psort`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`), read by the image's baked gomount | Plaso (`log2timeline` → `psort` sub-tools) | `get-sybers/plaso` | `log2timeline/[<collection>/]<host>/<host>.plaso` + `timeline.jsonl`, side by side |
 | **slopmop** (`slop`, `slopMop`) | Disk images + VM exports, and every **UAC collection** (`raw/UAC/`) | [slopMop](https://github.com/Get-Sybers/slopMop): what an AI agent framework left on the host | `get-sybers/slopmop` | `slopmop/[<collection>/]<image>/slopmop.jsonl` + `report.html` and slopMop's other files; `<image>` without its extension |
+| **velociraptor** | Exports of a Velociraptor server (`raw/velociraptor/`): hunts, summaries, single collections, offline collectors | none: `dx` itself | none | `velociraptor/[<collection>/]<hostname>-<clientID>/<flowID>/<artefact>.jsonl` |
 | **signatures** | loose files · memory · PCAPs · event-log hosts · Linux hosts · disk images (+ their export) · UAC collections | YARA · Suricata replay · Hayabusa Sigma · Zircolite Sigma (Windows, Linux auditd, Sysmon for Linux) · gomount→goyara disk scan (five sub-tools of one image) | `get-sybers/signatures` | `detections/[<collection>/]{yara,suricata,hayabusa,zircolite,zircolite-daemonhunter}/<host>/` |
 
 `godfir-toolz` is a group alias: it runs `gowindowlicker` + `godaemonhunter`.
@@ -97,6 +98,64 @@ Each tool discovers its items by **content first** (magic bytes / signatures),
 extension as a fallback, so a mislabelled `.pcap` is still recognised. Every tool
 runs in a [hardened container](../Containers.md): fixed non-root user, no network,
 read-only rootfs.
+
+## Velociraptor exports
+
+Put the zip a [Velociraptor](https://docs.velociraptor.app/) server makes of a hunt
+(*Hunt → Download Results*) into the dropzone or `raw/velociraptor/`. `dx sort` claims it by
+content, never by name, and leaves it there as it is.
+
+**Export a hunt of `Linux.Triage.UAC` with *Full Download*, never as a summary.** What it collects
+is files, and a summary holds none: its rows are imported and no UAC collection comes of it. For
+artefacts that return rows alone a summary is enough.
+
+Four kinds are read:
+
+| Export | Holds |
+| --- | --- |
+| a hunt, `H.<id>.zip` | `<hostname>-<clientID>/` for each client: `results/<artefact>.json`, `uploads/<accessor>/<path>` |
+| its summary, `H.<id>-summary.zip` | `results/All <artefact>.json`: the rows of all clients, no files |
+| one collection, `<hostname>-<clientID>-<flowID>.zip`, or an offline collector's zip | what a client's folder in a hunt does, at the root |
+
+Two things come out of it.
+
+**The rows of every artefact.** The `velociraptor` lane saves them as Velociraptor wrote them, one
+file for each artefact, client and flow:
+
+```bash
+dx process <case> velociraptor
+```
+
+A summary fills the same files as the whole hunt, and both together import nothing twice. A file that is there stays, except under `--force`: that is what to use for a hunt
+exported again after more rows came in. In Elastic each row is an event of `logs-dxdfir.velociraptor-*`,
+with `velociraptor.artifact`, `.source`, `.client_id` and `.flow_id` beside it. The row stays whole under
+`velociraptor.row`, one `flattened` field, since the columns of one name differ in type from artefact to
+artefact. Such a field finds whole values and beginnings, not `*wildcards*`: for those there are
+`message`, the row as text, and `process.command_line` and `file.path`. The CAR engine has no map for
+these rows, so they are not in the CAR.
+
+**The files of `Linux.Triage.UAC`.** That
+[artefact](https://triage.velocidex.com/docs/linux.triage.uac/) collects by UAC's rules, but its export
+is not UAC's archive: many hosts are in one zip, dotfiles are called `%2Ebash_history`, and every file has
+the time of the export. `dx sort`, and `dx process` before a lane that reads UAC collections, writes each
+host as one that all four of them read:
+
+```text
+velociraptor/H.DCQGRU33QQCKQ.zip
+  -> UAC/uac-web01-C.762ddadf36b1070e-F.DCQGRU33QQCKQ.H.zip
+```
+
+The files are under `[root]/` with their own names, times and modes. `bodyfile/bodyfile.txt` has the
+times of every file the artefact matched, also of those it did not upload. This takes the space of the
+uploads a second time. What the export does not have, the collection does not either:
+
+- the output of UAC's commands (`live_response/`): the artefact runs none;
+- the owner of a file: it stays empty in the timeline;
+- symbolic links: Velociraptor uploads what they point to. A backslash in a name stays `%5C` in
+  the archive, since gomount would take it for a folder.
+
+The uploads of other artefacts stay in the export; no lane reads them. An export with a password, and one
+with CSV alone, cannot be read: `dx` says so, and the lane fails until it is exported again.
 
 ## The scope of the slopmop lane
 

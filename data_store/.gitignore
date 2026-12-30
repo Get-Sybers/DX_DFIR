@@ -78,6 +78,8 @@
 !/processed/log2timeline/.gitkeep
 !/processed/slopmop/
 !/processed/slopmop/.gitkeep
+!/processed/velociraptor/
+!/processed/velociraptor/.gitkeep
 !/processed/windowlicker/
 !/processed/windowlicker/.gitkeep
 !/processed/zeek/
@@ -103,6 +105,8 @@
 !/raw/logs/macOS/.gitkeep
 !/raw/UAC/
 !/raw/UAC/.gitkeep
+!/raw/velociraptor/
+!/raw/velociraptor/.gitkeep
 !/raw/filesystem/
 !/raw/filesystem/.gitkeep
 !/raw/filesystem/documents/

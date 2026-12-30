@@ -1,0 +1,38 @@
+{
+  "index_patterns": [
+    "logs-dxdfir.velociraptor-*"
+  ],
+  "composed_of": [
+    "logs@mappings",
+    "logs@settings",
+    "logs@custom",
+    "ecs@mappings",
+    "logs-dxdfir@settings",
+    "logs-dxdfir@velociraptor"
+  ],
+  "priority": 500,
+  "template": {
+    "data_stream_options": {
+      "failure_store": {
+        "enabled": true,
+        "lifecycle": {
+          "enabled": true,
+          "data_retention": "365d"
+        }
+      }
+    }
+  },
+  "data_stream": {
+    "hidden": false,
+    "allow_custom_routing": false
+  },
+  "allow_auto_create": true,
+  "ignore_missing_component_templates": [
+    "logs@custom"
+  ],
+  "_meta": {
+    "managed_by": "dxdfir_stack",
+    "source": "elastic/elasticsearch/templates/index/logs-dxdfir-velociraptor.json",
+    "description": "The velociraptor stream (logs-dxdfir.velociraptor-*): the logs-*-* base + logs-dxdfir@settings + the rows of Velociraptor's artefacts (logs-dxdfir@velociraptor). Priority 500 — higher than the logs-dxdfir.*-* fallback (200) — so this stream composes only this lane's model, not every lane's."
+  }
+}

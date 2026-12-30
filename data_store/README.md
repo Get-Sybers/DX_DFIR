@@ -19,6 +19,7 @@ data_store/
    │   ├── logs/linux/<host>/      # Linux logs / staged root trees, one folder per host
    │   ├── logs/macOS/<host>/      # macOS logs (staged; no lane reads them yet)
    │   ├── UAC/                    # UAC (Unix-like Artifacts Collector) collections: uac-<host>-<os>-<ts>.tar.gz|.zip + the .log sidecar
+   │   ├── velociraptor/           # Velociraptor exports: hunts, summaries, single collections (.zip)
    │   ├── disk_images/            # Disk images (.E01, .raw/.dd, .vmdk, …)
    │   ├── VM_files/               # VMware VM exports (one folder per VM)
    │   ├── memory/                 # Memory captures
@@ -37,6 +38,7 @@ data_store/
        ├── anamnesis/[<collection>/]<image>/                     # anamnesis (MemProcFS) JSONL per plugin + car.db
        ├── log2timeline/[<collection>/]<host>/                   # <host>.plaso (reusable by Timesketch) + timeline.jsonl, side by side
        ├── slopmop/[<collection>/]<image>/                       # what an AI agent framework left: slopmop.jsonl + slopMop's report.html, tables and knowledge.db
+       ├── velociraptor/[<collection>/]<hostname>-<clientID>/<flowID>/  # the rows of each Velociraptor artefact: <artefact>.jsonl
        ├── detections/[<collection>/]{yara,suricata,hayabusa,zircolite,zircolite-daemonhunter}/<host>/  # detection JSONL (the disk and UAC scan land under yara/; zircolite-daemonhunter: Sigma over godaemonhunter's records)
        ├── detections/byakugan/                                  # reserved for the engine's own detections
        ├── _extracted/[<collection>/]<image>/export/             # the disk-image artefact export (a utility; staging, never shipped)
@@ -79,6 +81,7 @@ dx process godaemonhunter  # Linux hosts: logs, the disk-image artefacts, UAC co
 dx process anamnesis       # memory (alias: memory)
 dx process plaso           # disk images / VM exports, UAC collections (alias: log2timeline)
 dx process slopmop         # disk images / VM exports, UAC collections: what an AI agent framework left
+dx process velociraptor    # Velociraptor exports: the rows of every artefact, ready for Elastic
 dx process signatures      # yara / suricata / hayabusa / zircolite (Sigma over Windows and Linux hosts, images, UAC) and the yara scan
 ```
 

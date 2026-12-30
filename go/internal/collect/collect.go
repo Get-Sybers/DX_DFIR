@@ -72,7 +72,7 @@ func (r *Runner) Sort(ctx context.Context, name string, dryRun, doHash bool) <-c
 			return
 		}
 		var hashRes map[string]any
-		if doHash && !dryRun && sr.MovedCount() > 0 {
+		if doHash && !dryRun && sr.MovedCount()+len(sr.Exports.Written) > 0 {
 			st.phase = "hash"
 			hashRes, err = r.hashNative(ctx, updates, st, name)
 		}
@@ -110,14 +110,20 @@ func (r *Runner) Register(ctx context.Context, name, fromPath string, doHash boo
 // presenters render identically.
 func (r *Runner) classifyItem(ctx context.Context, updates chan<- model.Update, st *state) collection.ItemFn {
 	return func(item, subdir, how, action string) {
-		st.cDone++
-		if action == "moved" {
+		switch action {
+		case "written": // from an export of Velociraptor, which counts itself
+			st.decisions = appendCap(st.decisions, item+"  -> "+subdir+"/   [from "+how+"]")
+			st.send(ctx, updates)
+			return
+		case "moved":
+			st.cDone++
 			if _, seen := st.tally[subdir]; !seen {
 				st.tallyOrder = append(st.tallyOrder, subdir)
 			}
 			st.tally[subdir]++
 			st.decisions = appendCap(st.decisions, item+"  -> "+subdir+"/   ["+how+"]")
-		} else {
+		default:
+			st.cDone++
 			st.skips++
 			st.decisions = appendCap(st.decisions, item+"  -> SKIP   ("+how+")")
 		}
@@ -237,6 +243,16 @@ func (r *Runner) sortSummary(sr collection.SortResult, hashRes map[string]any, d
 		}
 	} else {
 		b = append(b, "  nothing to sort (dropzone empty or all skipped)")
+	}
+	if n := len(sr.Exports.Written); n > 0 {
+		wrote := "written"
+		if dryRun {
+			wrote = "to write"
+		}
+		b = append(b, fmt.Sprintf("  %s from Velociraptor exports: %d UAC collection(s)", wrote, n))
+	}
+	for _, sk := range sr.Exports.Skipped {
+		b = append(b, fmt.Sprintf("    not written: %s  (%s)", sk[0], sk[1]))
 	}
 	if len(sr.Skipped) > 0 {
 		b = append(b, fmt.Sprintf("  skipped in dropzone (%d):", len(sr.Skipped)))

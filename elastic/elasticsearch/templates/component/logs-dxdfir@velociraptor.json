@@ -1,0 +1,33 @@
+{
+  "template": {
+    "mappings": {
+      "properties": {
+        "velociraptor": {
+          "properties": {
+            "artifact": {
+              "type": "keyword"
+            },
+            "source": {
+              "type": "keyword"
+            },
+            "client_id": {
+              "type": "keyword"
+            },
+            "flow_id": {
+              "type": "keyword"
+            },
+            "row": {
+              "type": "flattened",
+              "ignore_above": 8191
+            }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "managed_by": "dxdfir_stack",
+    "source": "elastic/elasticsearch/templates/component/logs-dxdfir@velociraptor.json",
+    "description": "A row of a Velociraptor artefact (logs-dxdfir-velociraptor pipeline). velociraptor.row is flattened: there are hundreds of artefacts, anyone can write one, and columns of one name differ in type between them and within one (Pid is text in Linux.Sys.Pslist and a number in Linux.Network.NetstatEnriched). A field for each would pass the limit and send rows to the failure store. Every value is searched as a keyword, velociraptor.row.CommandLine, and by its words in message."
+  }
+}

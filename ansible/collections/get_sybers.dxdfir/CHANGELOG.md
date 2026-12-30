@@ -15,6 +15,10 @@ root [CHANGELOG.md](../../../CHANGELOG.md).
   adds the lane and records the content digest of the published `slopmop v0.9.0`. `dxdfir_stack` deploys the pipeline, the model and the stream template of
   `logs-dxdfir.slopmop-*` with the rest of the config tree.
 
+- **Velociraptor's rows in Elastic.** `dxdfir_stack` deploys the pipeline, the model and the
+  stream template of `logs-dxdfir.velociraptor-*` with the rest of the config tree. The lane
+  that writes the rows runs in `dx` and has no playbook.
+
 - **Zircolite in the detection lane.** `group_vars` wires
   `godfir_signatures_linux_dir` to the Linux hosts lane (`dxdfir_linux_dir`),
   so the new `zircolite` sub-tool reads each Linux host's auditd and Sysmon

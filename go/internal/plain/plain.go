@@ -150,24 +150,24 @@ func presentable(s model.Snapshot) model.Snapshot {
 	all := func(in []string) []string {
 		out := make([]string, len(in))
 		for i := range in {
-			out[i] = shown(in[i])
+			out[i] = Shown(in[i])
 		}
 		return out
 	}
-	s.Title, s.Overall.Detail = shown(s.Title), shown(s.Overall.Detail)
+	s.Title, s.Overall.Detail = Shown(s.Title), Shown(s.Overall.Detail)
 	s.Tail, s.Summary = all(s.Tail), all(s.Summary)
 	s.Lanes = slices.Clone(s.Lanes)
 	for i := range s.Lanes {
 		l := &s.Lanes[i]
-		l.Title, l.Detail, l.Item = shown(l.Title), shown(l.Detail), shown(l.Item)
+		l.Title, l.Detail, l.Item = Shown(l.Title), Shown(l.Detail), Shown(l.Item)
 		l.Fails, l.Notes = all(l.Fails), all(l.Notes)
 	}
 	return s
 }
 
-// shown writes a character that a terminal acts on, or that turns the text
+// Shown writes a character that a terminal acts on, or that turns the text
 // around, as its Go escape: a name stays recognisable, and does nothing.
-func shown(text string) string {
+func Shown(text string) string {
 	var b strings.Builder
 	for _, r := range text {
 		if unicode.IsGraphic(r) {
@@ -417,7 +417,7 @@ func (p *Presenter) trunc(s string) string {
 }
 
 func (p *Presenter) printLog(l *model.LogLine) {
-	line := shown(l.Text)
+	line := Shown(l.Text)
 	if l.LaneID != "" {
 		line = style.Grey("["+l.LaneID+"] ") + line
 	}

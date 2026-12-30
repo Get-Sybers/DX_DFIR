@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/Get-Sybers/DX_DFIR/go/internal/velociraptor"
 )
 
 // maxInput is the longest input worth a try: a longer one reaches nothing more,
@@ -100,6 +102,8 @@ func signedFor(tax *Taxonomy, data []byte, path string) string {
 				carried = carried && bytes.Contains(data, []byte(member))
 			case s.Kind == "special:uac-archive":
 				carried = carried && isUACArchive(path)
+			case s.Kind == "special:velociraptor-export":
+				carried = carried && velociraptor.IsExport(path)
 			case s.Kind == "special:uac-acquisition-log":
 				carried = carried && bytes.HasPrefix(data, []byte("Created by UAC (Unix-like Artifacts Collector)"))
 			}

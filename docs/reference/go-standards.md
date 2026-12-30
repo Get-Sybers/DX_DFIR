@@ -37,6 +37,7 @@ isolated in `internal/plain`, so the runner, watcher and repo detection need no 
 | `internal/run` | Subprocess engine (passthrough / stream / capture / plan) |
 | `internal/lanes` | Process orchestration: lane specs, output-glob watching, the Job |
 | `internal/collection` · `internal/collect` | Native Go collection layer: SQLite registry, magic-byte classify, no subprocess |
+| `internal/velociraptor` | Reads the exports of a Velociraptor server: the hosts of `Linux.Triage.UAC` as UAC collections, the rows of every artefact as JSON Lines |
 | `internal/plain` | The line-output presenter: streams progress on stderr, keeps stdout clean |
 | `internal/repo` · `identify` · `health` · `fsx` · `style` | Discovery, classification, readiness, fs helpers, plain-output palette |
 

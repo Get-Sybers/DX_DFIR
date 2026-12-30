@@ -9,7 +9,7 @@
 > live). Runs on the author's corpus; interfaces may still change. Release notes:
 > [CHANGELOG.md](CHANGELOG.md).
 
-**DX_DFIR turns a pile of raw evidence into normalised, searchable forensic leads. Hand it packet captures, disk images, memory dumps, Windows event logs, or UAC triage collections.**
+**DX_DFIR turns a pile of raw evidence into normalised, searchable forensic leads. Hand it packet captures, disk images, memory dumps, Windows event logs, UAC triage collections, or Velociraptor hunts.**
 
 1. **Processes** each kind of evidence with the right specialist tool, in a hardened
    container: Zeek for PCAPs, goevtx for Windows logs, anamnesis (MemProcFS) for memory,
@@ -85,7 +85,7 @@ processed into CAR:
    3.2. process a case with a specific lane
 
    ```bash
-   dx process <case-name> [zeek|gowindowlicker|godaemonhunter|anamnesis|log2timeline|slopmop|signatures]
+   dx process <case-name> [zeek|gowindowlicker|godaemonhunter|anamnesis|log2timeline|slopmop|velociraptor|signatures]
    ```
 
 ### Analyse

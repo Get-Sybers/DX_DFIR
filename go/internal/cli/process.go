@@ -3,12 +3,14 @@ package cli
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	coll "github.com/Get-Sybers/DX_DFIR/go/internal/collection" // aliased: `collection` is a param name here
 	"github.com/Get-Sybers/DX_DFIR/go/internal/lanes"
+	"github.com/Get-Sybers/DX_DFIR/go/internal/plain"
 	"github.com/Get-Sybers/DX_DFIR/go/internal/style"
 )
 
@@ -56,7 +58,8 @@ func newProcessCmd(env *Env) *cobra.Command {
 			laneHelp() +
 			"  all             every tool above\n\n" +
 			"SCOPE is a collection name, or a raw-evidence type:\n" +
-			"  " + strings.Join(evidenceTypes, ", ") + "\n\n" +
+			"  " + strings.Join(evidenceTypes, ", ") + "\n" +
+			"The hosts that Linux.Triage.UAC ran on in a Velociraptor export are read as UAC.\n\n" +
 			"The noun `evidence` is optional, and the two scope/tool positionals may be given in\n" +
 			"either order — a known tool is the tool, a known evidence type scopes to the lanes\n" +
 			"that read it, anything else is treated as a collection:\n" +
@@ -144,13 +147,15 @@ func runProcess(env *Env, tool, collection, evType string, force, noRegister boo
 		}
 		// Sort the collection's evidence into canonical lane subdirs before
 		// counting — idempotent, so already-filed files are skipped.
-		if sr, err := coll.SortInto(r.Root, collection, false, nil); err != nil {
+		sr, err := coll.SortInto(r.Root, collection, false, nil)
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s auto-sort failed for '%s': %v\n",
 				style.Yellow(style.GlyphWarn), collection, err)
 		} else if sr.MovedCount() > 0 {
 			fmt.Fprintf(os.Stderr, "%s sorted %d file(s) into lane subdirs for '%s'\n",
 				style.Green(style.GlyphOK), sr.MovedCount(), collection)
 		}
+		printExports(sr.Exports)
 		cl, ok := coll.ListLanes(r.Root, collection)
 		if !ok {
 			return Fail(2, "invalid collection name %q", collection)
@@ -196,6 +201,12 @@ func runProcess(env *Env, tool, collection, evType string, force, noRegister boo
 		}
 	}
 
+	// A collection's sort wrote the UAC collections in its Velociraptor exports;
+	// for the loose evidence nothing did yet, and a lane that reads them needs them.
+	if collection == "" && slices.ContainsFunc(laneNames, readsUAC) {
+		printExports(coll.SplitExports(r.Root, nil))
+	}
+
 	// Build the lane runs.
 	var runs []lanes.LaneRun
 	for _, ln := range laneNames {
@@ -234,6 +245,24 @@ func runProcess(env *Env, tool, collection, evType string, force, noRegister boo
 	}
 	updates := job.Execute(ctx)
 	return exitFromErr(present(updates, cancel))
+}
+
+// readsUAC reports whether the lane reads UAC collections.
+func readsUAC(lane string) bool {
+	spec, ok := lanes.SpecByName(lane)
+	return ok && toolReadsType(spec, "UAC")
+}
+
+// printExports says which UAC collections were written from the exports of
+// Velociraptor, and why one was not.
+func printExports(res coll.ExportResult) {
+	if n := len(res.Written); n > 0 {
+		fmt.Fprintf(os.Stderr, "%s wrote %d UAC collection(s) from the Velociraptor exports into UAC/\n",
+			style.Green(style.GlyphOK), n)
+	}
+	for _, s := range res.Skipped {
+		fmt.Fprintf(os.Stderr, "%s %s: %s\n", style.Yellow(style.GlyphWarn), plain.Shown(s[0]), plain.Shown(s[1]))
+	}
 }
 
 // laneHelp renders the tool table for `process -h`: every tool with its aliases
