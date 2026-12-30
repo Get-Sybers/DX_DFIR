@@ -88,9 +88,9 @@ live host carries more than a disk does (`live_response/`: ps,
 netstat/ss, systemctl, lsmod, who); that snapshot is not read yet
 ([godaemonhunter#8](https://github.com/Get-Sybers/godaemonhunter/issues/8)).
 Prefer UAC's `tar` output: its `zip` dereferences symlinks at collection time,
-so the systemd `*.wants/` enablement links do not survive it. To build a
-collection from a Linux disk image already in a case (gomount stages the
-root tree, UAC runs over it in a throwaway container), see
+so the systemd `*.wants/` enablement links do not survive it. To build
+collections to test with from the Linux disk and VM images in the data store
+(gomount stages the root tree, UAC runs over it in a throwaway container), see
 [`scripts/dev/make-uac-collection.sh`](../scripts/Scripts-Overview.md#make-uac-collection).
 
 Each tool discovers its items by **content first** (magic bytes / signatures),
