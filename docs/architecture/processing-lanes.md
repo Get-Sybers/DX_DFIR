@@ -106,9 +106,8 @@ Put the zip a [Velociraptor](https://docs.velociraptor.app/) server makes of a h
 content, never by name, and leaves it there as it is.
 
 **Export a hunt of `Linux.Triage.UAC` with *Full Download*, never as a summary.** What it collects
-is files, and a summary holds none: its rows are imported and no UAC collection comes of it. `dx`
-says so when it finds such a summary without the whole hunt. For artefacts that return rows alone
-a summary is enough.
+is files, and a summary holds none: its rows are imported and no UAC collection comes of it. For
+artefacts that return rows alone a summary is enough.
 
 Four kinds are read:
 
