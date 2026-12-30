@@ -15,26 +15,26 @@ The analysis container images are catalogued in [Containers](../Containers.md).
 
 ### make-uac-collection
 
-`scripts/dev/make-uac-collection.sh` builds a **UAC collection** from a Linux
-disk image already in a case — the fixtures the `UAC` lane and godaemonhunter's
-collection support were developed against. It is a dev helper (unsupported,
-like the rest of `scripts/dev/`): gomount (`stream --all`) stages the image's
-root volume into a throwaway container's own filesystem, directories, symlinks
-and ownership intact, and the pinned [UAC](https://github.com/tclahr/uac)
-release runs over that tree in `--mount-point` mode with the network off,
-writing `uac-<host>-linux-<ts>.tar.gz` (and/or `.zip`) plus the acquisition log
-into the lane you name. Nothing runs on the host but docker.
+`scripts/dev/make-uac-collection.sh` builds **UAC collections** to test the
+`UAC` lane with, one from every Linux disk or VM image in the data store. It is
+a dev helper (unsupported, like the rest of `scripts/dev/`) and takes no options:
 
 ```bash
-bash scripts/dev/make-uac-collection.sh --gomount ~/go/bin/gomount --lv ubuntu-vg/ubuntu-lv \
-    --out data_store/raw/collections/LS24/UAC --case LS24 \
-    data_store/raw/collections/LS24/VM_files/5g-image-1.vmdk
+bash scripts/dev/make-uac-collection.sh
 ```
 
-`--formats tar,zip` picks the containers (default `tar`; prefer tar — UAC's zip
-dereferences symlinks), `--profile` the UAC profile (default
-`offline_ir_triage`), `--uac-ref` the UAC release as its full commit (default: that of `v3.4.0`, fetched
-once into `data_store/dependencies/uac/`), `--volume N` addresses a plain
-partition instead of `--lv`. The gomount binary must carry `stream --all`
-(gomount ≥ 0.3.0); a collection takes a few minutes per image (the bodyfile
-and executable hashing dominate).
+It reads the images in `data_store/raw/collections/` and
+`data_store/raw/disk_images/`, and writes each collection to
+`data_store/raw/UAC/` as `uac-<host>-linux-<ts>.tar.gz`, with UAC's acquisition
+log beside it. An image without a Linux root volume (Windows, macOS, a memory
+dump) is skipped, and so is one that already has its collection: the log names
+the image as its evidence number. Delete the log to build that collection again.
+
+[gomount](../Containers.md) is the pinned `get-sybers/gomount` image, pulled and
+verified by `dx build images` and confined as the lanes confine it. Its
+`stream --all` stages the image's root volume into a throwaway docker volume,
+directories, symlinks and ownership intact. The pinned
+[UAC](https://github.com/tclahr/uac) release (`v3.4.0`, fetched once into
+`data_store/dependencies/uac/`) runs its `offline_ir_triage` profile over that
+tree in `--mount-point` mode with the network off. A collection takes a few
+minutes per image (the bodyfile and executable hashing dominate).
