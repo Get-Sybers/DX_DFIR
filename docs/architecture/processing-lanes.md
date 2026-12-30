@@ -103,7 +103,14 @@ read-only rootfs.
 
 Put the zip a [Velociraptor](https://docs.velociraptor.app/) server makes of a hunt
 (*Hunt → Download Results*) into the dropzone or `raw/velociraptor/`. `dx sort` claims it by
-content, never by name, and leaves it there as it is. Four kinds are read:
+content, never by name, and leaves it there as it is.
+
+**Export a hunt of `Linux.Triage.UAC` with *Full Download*, never as a summary.** What it collects
+is files, and a summary holds none: its rows are imported and no UAC collection comes of it. `dx`
+says so when it finds such a summary without the whole hunt. For artefacts that return rows alone
+a summary is enough.
+
+Four kinds are read:
 
 | Export | Holds |
 | --- | --- |
@@ -120,8 +127,7 @@ file for each artefact, client and flow:
 dx process <case> velociraptor
 ```
 
-A summary fills the same files as the whole hunt, so either will do, and both together import
-nothing twice. A file that is there stays, except under `--force`: that is what to use for a hunt
+A summary fills the same files as the whole hunt, and both together import nothing twice. A file that is there stays, except under `--force`: that is what to use for a hunt
 exported again after more rows came in. In Elastic each row is an event of `logs-dxdfir.velociraptor-*`,
 with `velociraptor.artifact`, `.source`, `.client_id` and `.flow_id` beside it. The row stays whole under
 `velociraptor.row`, one `flattened` field, since the columns of one name differ in type from artefact to

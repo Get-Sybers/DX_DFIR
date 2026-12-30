@@ -35,7 +35,8 @@ is `0`, anything may change without notice.
     summary fill the same files.
   - **Hosts that `Linux.Triage.UAC` ran on are UAC collections.** `dx sort` and `dx process` write one
     archive for each into `UAC/`, with the names, times and modes the files had on the host, and
-    godaemonhunter, plaso, slopmop and signatures read it like any other.
+    godaemonhunter, plaso, slopmop and signatures read it like any other. This needs the full
+    export of the hunt: a summary holds no files, and `dx` warns of one without the whole hunt.
   - An export with a password, or with CSV alone, is reported and has to be exported again.
 
 ### Fixed

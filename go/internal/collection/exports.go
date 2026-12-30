@@ -1,8 +1,10 @@
 package collection
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/Get-Sybers/DX_DFIR/go/internal/fsx"
 	"github.com/Get-Sybers/DX_DFIR/go/internal/velociraptor"
@@ -46,11 +48,18 @@ func splitExports(exports []string, root string, gid int, dryRun bool, onItem It
 		res.Skipped = append(res.Skipped, [2]string{item, err.Error()})
 		note(item, err.Error(), "skip")
 	}
+	whole := map[string]bool{}       // the hunts exported with their files
+	summaries := map[string]string{} // the summaries that lack them, and of which hunt
 	for _, path := range exports {
 		x, err := velociraptor.Open(path)
 		if err != nil {
 			skip(filepath.Base(path), err)
 			continue
+		}
+		if x.LacksUAC() {
+			summaries[path] = x.Hunt
+		} else if x.Hunt != "" && len(x.Hosts) > 0 {
+			whole[x.Hunt] = true
 		}
 		for _, h := range x.Hosts {
 			if !h.HasUAC() {
@@ -72,6 +81,12 @@ func splitExports(exports []string, root string, gid int, dryRun bool, onItem It
 			note(name, filepath.Base(path), "written")
 		}
 		x.Close()
+	}
+	// A summary beside the whole hunt takes nothing away; alone, the files are missing.
+	for _, path := range slices.Sorted(maps.Keys(summaries)) {
+		if !whole[summaries[path]] {
+			skip(filepath.Base(path), velociraptor.ErrSummary)
+		}
 	}
 	return res
 }

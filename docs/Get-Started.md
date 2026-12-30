@@ -51,7 +51,8 @@ _Refer to [📁 Setup_Environment](scripts/Setup_Environment.md) for details on 
   DX_DFIR/data_store/raw/pcaps/
   ```
 
-- **Velociraptor Exports (a hunt or its summary, as the server's zip):**
+- **Velociraptor Exports (the server's zip of a hunt; for `Linux.Triage.UAC` the *Full
+  Download*, since a summary holds no files):**
 
   ```bash
   DX_DFIR/data_store/raw/velociraptor/

@@ -39,7 +39,7 @@ func writeHunt(t *testing.T, path string) {
 			t.Fatal(err)
 		}
 	}
-	add("hunt_info.json", "{}")
+	add("hunt_info.json", `{"hunt_id":"H.1"}`)
 	for _, c := range []string{"web01-C.1", "db02-C.2", "win03-C.3"} {
 		_, client, _ := strings.Cut(c, "-")
 		add(c+"/client_info.json", `{"client_id":"`+client+`"}`)
@@ -144,6 +144,50 @@ func TestSplitExportsOfLooseEvidence(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(raw, "UAC", webUAC)); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestSplitExportsWantsTheWholeHunt: the summary of a UAC hunt has rows and no
+// files. That is said, unless the hunt itself is there too.
+func TestSplitExportsWantsTheWholeHunt(t *testing.T) {
+	repo := t.TempDir()
+	dir := filepath.Join(repo, "data_store", "raw", "velociraptor")
+	summary := func(name, artefact string) {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Create(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		zw := zip.NewWriter(f)
+		for member, content := range map[string]string{"hunt_info.json": `{"hunt_id":"H.1"}`, "results/All " + artefact: ""} {
+			w, err := zw.Create(member)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := io.WriteString(w, content); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := zw.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	summary("H.2-summary.zip", "Linux.Sys.Users.json") // collects no files: nothing is missing
+	if res := SplitExports(repo, nil); len(res.Written)+len(res.Skipped) > 0 {
+		t.Errorf("the summary of another artefact: %+v", res)
+	}
+	summary("H.1-summary.zip", "Linux.Triage.UAC%2FUploads.json")
+	summary("csv-H.1-summary.zip", "Linux.Triage.UAC%2FUploads.csv")
+	res := SplitExports(repo, nil)
+	if len(res.Skipped) != 2 || res.Skipped[0][0] != "H.1-summary.zip" || !strings.Contains(res.Skipped[0][1], "whole hunt") {
+		t.Errorf("the summaries alone: %+v", res)
+	}
+	writeHunt(t, filepath.Join(dir, "H.1.zip"))
+	if res := SplitExports(repo, nil); len(res.Written) != 2 || len(res.Skipped) > 0 {
+		t.Errorf("with the whole hunt beside them: %+v", res)
 	}
 }
 

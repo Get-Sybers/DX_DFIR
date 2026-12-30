@@ -35,6 +35,10 @@ import (
 // ErrLocked is an export with a password: its one member is an encrypted zip.
 var ErrLocked = errors.New("the export has a password: export it without one")
 
+// ErrSummary is the summary of a hunt of Linux.Triage.UAC: it lists the files
+// the hunt collected and holds none.
+var ErrSummary = errors.New("a summary holds no files, and Linux.Triage.UAC collects files: export the whole hunt (Full Download)")
+
 // maxInfo bounds what is read of a member that describes a collection.
 const maxInfo = 16 << 20
 
@@ -48,8 +52,10 @@ const (
 // Export is one opened export.
 type Export struct {
 	Hosts    []*Host
+	Hunt     string   // the ID of the hunt, "" for the export of one collection
 	combined []result // the rows of every client, which a summary alone is read for
 	csvOnly  bool
+	ranUAC   bool // the hunt ran Linux.Triage.UAC
 	zr       *zip.ReadCloser
 }
 
@@ -106,6 +112,10 @@ func Open(path string) (*Export, error) {
 // Close releases the export.
 func (x *Export) Close() error { return x.zr.Close() }
 
+// LacksUAC reports whether the export is the summary of a hunt that collected
+// files with Linux.Triage.UAC.
+func (x *Export) LacksUAC() bool { return x.ranUAC && len(x.Hosts) == 0 }
+
 func (x *Export) index() error {
 	hunt, asJSON, asCSV := false, 0, 0
 	hosts := map[string]*Host{} // the collection of a folder that members are added to
@@ -114,7 +124,11 @@ func (x *Export) index() error {
 			return ErrLocked
 		}
 		if f.Name == huntInfo {
-			hunt = true
+			var info struct {
+				HuntID string `json:"hunt_id"`
+			}
+			readInfo(f, &info)
+			hunt, x.Hunt = true, info.HuntID
 			continue
 		}
 		folder, rest, ok := locate(f.Name)
@@ -139,6 +153,9 @@ func (x *Export) index() error {
 			h.uploads = append(h.uploads, f)
 		case strings.HasPrefix(rest, "results/"):
 			name := strings.TrimPrefix(rest, "results/")
+			if folder == "" && strings.HasPrefix(name, "All ") && strings.Contains(name, uacArtefact) {
+				x.ranUAC = true
+			}
 			if strings.HasSuffix(name, ".csv") {
 				asCSV++
 			}
