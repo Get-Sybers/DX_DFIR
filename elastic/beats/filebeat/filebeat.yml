@@ -41,6 +41,8 @@ filebeat.inputs:
       # slopMop's own *.json are arrays over many lines, no NDJSON: their rows are
       # in slopmop.jsonl, which ships through the nested input below
       - '^/ingest/slopmop/.*'
+      # the rows of Velociraptor's artefacts ship through their own nested input below
+      - '^/ingest/velociraptor/.*'
     # File identity by inode+device, not by content fingerprint. Filebeat 9's
     # default fingerprint hashes the first 1024 bytes and treats two files that
     # start alike as ONE file, skipping the second ("points to an already known
@@ -133,6 +135,28 @@ filebeat.inputs:
           add_error_key: true
           overwrite_keys: true
           expand_keys: true
+    processors:
+      - dissect:
+          tokenizer: "/ingest/%{labels.type}/%{?rest}"
+          field: log.file.path
+          target_prefix: ""
+
+  # The rows of Velociraptor's artefacts. Whoever wrote the artefact named its
+  # columns, `host`, `log` and `message` among them, so each row is decoded under
+  # `velociraptor.row`, with its keys as they are
+  # (elastic/elasticsearch/pipelines/logs-dxdfir-velociraptor.json).
+  - type: filestream
+    id: dxdfir-velociraptor
+    enabled: true
+    paths:
+      - /ingest/velociraptor/**/*.jsonl
+    file_identity.native: ~
+    prospector.scanner.fingerprint.enabled: false
+    parsers:
+      - ndjson:
+          target: "velociraptor.row"
+          add_error_key: true
+          overwrite_keys: true
     processors:
       - dissect:
           tokenizer: "/ingest/%{labels.type}/%{?rest}"

@@ -10,6 +10,7 @@ order:
   - logs_linux
   - logs_macos
   - uac
+  - velociraptor
   - disk_images
   - vm_files
   - memory

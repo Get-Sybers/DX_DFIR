@@ -57,6 +57,12 @@
     },
     {
       "pipeline": {
+        "name": "logs-dxdfir-velociraptor",
+        "if": "ctx.labels?.type == 'velociraptor'"
+      }
+    },
+    {
+      "pipeline": {
         "name": "logs-dxdfir-detections",
         "if": "ctx.labels?.type == 'detections'"
       }

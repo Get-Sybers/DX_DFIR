@@ -26,6 +26,17 @@ is `0`, anything may change without notice.
     `godfir_slopmop_folder`, `godfir_slopmop_start` and `godfir_slopmop_stop`
     [narrow a run](docs/architecture/processing-lanes.md#the-scope-of-the-slopmop-lane).
   - Secrets stand in its output, and in Elasticsearch, as they stand in the evidence.
+- **Velociraptor exports.** The zip a Velociraptor server makes of a hunt, of its summary or of one
+  collection goes into the new folder `data_store/raw/velociraptor/`; `dx sort` finds it by content.
+  [Velociraptor exports](docs/architecture/processing-lanes.md#velociraptor-exports) has the details.
+  - **The rows of every artefact.** The new lane `velociraptor` saves them to
+    `processed/velociraptor/[<case>/]<hostname>-<clientID>/<flowID>/<artefact>.jsonl`, and Elastic has
+    them in `logs-dxdfir.velociraptor-*`. `dx` does this itself, without a container. A hunt and its
+    summary fill the same files.
+  - **Hosts that `Linux.Triage.UAC` ran on are UAC collections.** `dx sort` and `dx process` write one
+    archive for each into `UAC/`, with the names, times and modes the files had on the host, and
+    godaemonhunter, plaso, slopmop and signatures read it like any other.
+  - An export with a password, or with CSV alone, is reported and has to be exported again.
 
 ### Fixed
 

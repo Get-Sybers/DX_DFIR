@@ -29,6 +29,7 @@ type ItemFn func(item, subdir, detectedBy, action string)
 type SortResult struct {
 	Moved   map[string][]string
 	Skipped [][2]string
+	Exports ExportResult
 }
 
 // MovedCount is the total files moved across all lanes.
@@ -55,7 +56,8 @@ type RegisterResult struct {
 // oddly-foldered file is filed by what it really is; whatever nothing claims
 // lands in the catch-all lane. A directory that is one multi-file evidence set
 // (a VM export with a .vmx, a mobile extraction) moves WHOLE into its lane so its
-// parts stay together. If the collection isn't materialised yet but a dropzone
+// parts stay together. The UAC collections in an export of Velociraptor are then
+// written into the UAC lane (exports.go). If the collection isn't materialised yet but a dropzone
 // folder data_store/raw/sort/<name>/ is, it is promoted first, so the command
 // works whether evidence was staged in the dropzone or already in the collection.
 // onItem may be nil. Mirrors sort_into's contract; the recursion + content-first
@@ -128,6 +130,7 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 	type setMove struct{ abs, dirName, subdir string }
 	var files []fileMove
 	var sets []setMove
+	var exports []string // where the exports of Velociraptor are in the end
 	control := map[string]bool{markerName: true, logName: true, manifestName: true}
 	_ = filepath.WalkDir(walkRoot, func(p string, d fs.DirEntry, werr error) error {
 		if werr != nil || p == walkRoot {
@@ -151,6 +154,9 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 		}
 		subdir, how := tax.Classify(p)
 		if filepath.Dir(rel) == subdir {
+			if subdir == exportSubdir {
+				exports = append(exports, p)
+			}
 			return nil // already filed directly under its lane
 		}
 		files = append(files, fileMove{p, rel, subdir, how})
@@ -217,14 +223,27 @@ func SortInto(repoRoot, name string, dryRun bool, onItem ItemFn) (SortResult, er
 			if db != nil {
 				recordFile(db, name, root, dest, fm.how, subdirs)
 			}
+			fm.abs = dest
+		}
+		if fm.subdir == exportSubdir {
+			exports = append(exports, fm.abs)
 		}
 		res.Moved[fm.subdir] = append(res.Moved[fm.subdir], base)
 		note(base, fm.subdir, fm.how, "moved")
 	}
+	res.Exports = splitExports(exports, destRoot, rootGID, dryRun, onItem)
 	if !dryRun {
 		pruneEmptyDirs(root, subdirs)
-		if res.MovedCount() > 0 && db != nil {
-			logEvent(db, root, name, now(), "sorted", [][2]any{{"moved", res.MovedCount()}, {"skipped", len(res.Skipped)}})
+		if db != nil {
+			for _, rel := range res.Exports.Written {
+				recordFile(db, name, root, filepath.Join(root, rel), "velociraptor", subdirs)
+			}
+			if res.MovedCount() > 0 {
+				logEvent(db, root, name, now(), "sorted", [][2]any{{"moved", res.MovedCount()}, {"skipped", len(res.Skipped)}})
+			}
+			if n := len(res.Exports.Written); n > 0 {
+				logEvent(db, root, name, now(), "exports", [][2]any{{"uac_collections", n}, {"skipped", len(res.Exports.Skipped)}})
+			}
 		}
 	}
 	return res, nil

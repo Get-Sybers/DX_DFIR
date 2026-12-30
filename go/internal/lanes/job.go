@@ -119,6 +119,9 @@ func (j *Job) run(ctx context.Context, updates chan<- model.Update) {
 // runLane drives one lane's ansible-playbook, watching the filesystem for
 // progress and tailing the long-pole log. Returns non-nil if the lane failed.
 func (j *Job) runLane(ctx context.Context, updates chan<- model.Update, lane *model.Lane, lr LaneRun, emit func(string, []string)) error {
+	if lr.Spec.Native {
+		return j.runExports(ctx, lane, lr, emit)
+	}
 	lane.State = model.Running
 	lane.Started = time.Now()
 	outDir := lr.Spec.outDir(j.Repo.Root, lr.Collection)

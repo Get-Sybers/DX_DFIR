@@ -81,8 +81,8 @@ func FuzzSortInto(f *testing.F) {
 		if made, err := os.ReadDir(outside); err != nil || len(made) > 0 {
 			t.Errorf("%q writes outside the collection: %v (%v)", tree, made, err)
 		}
-		if noted != res.MovedCount()+len(res.Skipped) {
-			t.Errorf("%q: %d files named, %d moved, %d skipped", tree, noted, res.MovedCount(), len(res.Skipped))
+		if noted != res.MovedCount()+len(res.Skipped)+len(res.Exports.Written)+len(res.Exports.Skipped) {
+			t.Errorf("%q: %d files named, %d moved, %d skipped, exports %+v", tree, noted, res.MovedCount(), len(res.Skipped), res.Exports)
 		}
 		for lane, names := range res.Moved {
 			for _, name := range names {

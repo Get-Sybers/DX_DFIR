@@ -35,7 +35,8 @@ func TestResolveNamesAliasesAndGroups(t *testing.T) {
 		"slopMop":        {"slopmop"}, // the tool's own spelling
 		"signatures":     {"signatures"},
 		"godfir-toolz":   {"gowindowlicker", "godaemonhunter"},
-		"all":            {"zeek", "gowindowlicker", "godaemonhunter", "anamnesis", "plaso", "slopmop", "signatures"},
+		"all":            {"zeek", "gowindowlicker", "godaemonhunter", "anamnesis", "plaso", "slopmop", "velociraptor", "signatures"},
+		"velociraptor":   {"velociraptor"},
 	}
 	for word, want := range cases {
 		got, ok := Resolve(word)

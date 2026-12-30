@@ -47,6 +47,8 @@ var LANES = []Lane{
 		[]string{"dxdfir_disk_dir", "dxdfir_vm_dir", "dxdfir_uac_dir"}},
 	{"slopmop", []string{"disk_images", "VM_files", "UAC"},
 		[]string{"dxdfir_disk_dir", "dxdfir_vm_dir", "dxdfir_uac_dir"}},
+	// velociraptor runs in dx itself, so its folder scopes no Ansible variable
+	{"velociraptor", []string{exportSubdir}, []string{""}},
 	{"signatures", []string{"pcaps", "disk_images", "VM_files", "memory", "logs/winevt", "logs/linux", "other_raw_data", "UAC"},
 		[]string{"dxdfir_pcap_dir", "dxdfir_disk_dir",
 			"dxdfir_vm_dir", "dxdfir_memory_dir",

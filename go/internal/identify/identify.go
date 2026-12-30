@@ -18,6 +18,8 @@ import (
 	"os"
 	"path"
 	"strings"
+
+	"github.com/Get-Sybers/DX_DFIR/go/internal/velociraptor"
 )
 
 // readAt reads exactly n bytes at byte offset off; ok=false on a short/failed read.
@@ -93,6 +95,8 @@ func matchSpecial(kind, path string) bool {
 		return isUACArchive(path)
 	case "special:uac-acquisition-log":
 		return isUACAcquisitionLog(path)
+	case "special:velociraptor-export":
+		return velociraptor.IsExport(path)
 	}
 	return false
 }

@@ -51,6 +51,12 @@ _Refer to [📁 Setup_Environment](scripts/Setup_Environment.md) for details on 
   DX_DFIR/data_store/raw/pcaps/
   ```
 
+- **Velociraptor Exports (a hunt or its summary, as the server's zip):**
+
+  ```bash
+  DX_DFIR/data_store/raw/velociraptor/
+  ```
+
 - **Other Raw Data Sources:**
 
   ```bash
@@ -69,6 +75,9 @@ dx process plaso
 - UAC collections in `raw/UAC/` are timelined too. The plaso image reads each
   archive through its baked gomount, timelining the host's files plus UAC's
   `bodyfile`.
+- The hosts that `Linux.Triage.UAC` ran on in a Velociraptor export are read as UAC
+  collections too. See [Velociraptor exports](architecture/processing-lanes.md#velociraptor-exports),
+  also for the rows of all other artefacts (`dx process velociraptor`).
 - Output lands in `data_store/processed/log2timeline/<host>/`: the `.plaso` storage
   file and the rendered `timeline.jsonl` (Plaso `json_line`) side by side, each with
   its tool log; a collection-scoped run one level down (`log2timeline/<collection>/<host>/`).

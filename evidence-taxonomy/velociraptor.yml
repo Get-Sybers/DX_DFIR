@@ -1,0 +1,18 @@
+---
+# Exports of a Velociraptor server. Lane subdir: velociraptor/
+#
+# A hunt downloaded as a zip (H.<id>.zip: a folder <hostname>-<clientID>/ for
+# each client), its summary (H.<id>-summary.zip: the rows of all clients), the
+# download of one collection and the zip of an offline collector. Claimed by
+# their members (hunt_info.json, client_info.json, collection_context.json) and
+# never by the name. An export with a password is claimed too, so that the lane
+# can say it needs one without.
+#
+# The export stays here as it is. `dx sort` writes each host that has files of
+# the artefact Linux.Triage.UAC as a UAC collection into UAC/, for the lanes that
+# read those; the velociraptor lane saves the rows of every artefact as JSON Lines.
+name: velociraptor
+subdir: velociraptor
+ext: []
+signatures:
+  - {hex: "50 4B 03 04", offset: 0, kind: "special:velociraptor-export", ext: zip, desc: "Velociraptor export (hunt, summary, collection or offline collector)"}
